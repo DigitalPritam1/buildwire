@@ -1,0 +1,1316 @@
+# Copyright (C) 2026 Pritam Sonone
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: BuildWire: AI Page Builder MCP Server for Elementor & Block Editor 1.1.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buildwire\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-24T16:23:23+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: buildwire\n"
+
+#. Plugin Name of the plugin
+#: buildwire.php
+msgid "BuildWire: AI Page Builder MCP Server for Elementor & Block Editor"
+msgstr ""
+
+#. Description of the plugin
+#: buildwire.php
+msgid "Free MCP server for WordPress. Let Claude, ChatGPT and other MCP clients build and edit Elementor and block editor pages on your site. Draft first, preview links, one-click undo, activity log and per-key permissions."
+msgstr ""
+
+#. Author of the plugin
+#: buildwire.php
+msgid "Pritam Sonone"
+msgstr ""
+
+#. Author URI of the plugin
+#: buildwire.php
+msgid "https://profiles.wordpress.org/digitalpritam/"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:57
+msgid "BuildWire page building"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:58
+msgid "Build and edit Elementor and block editor pages, with preview links and undo."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:192
+#: includes/class-buildwire-elementor.php:500
+#: includes/class-buildwire-elementor.php:720
+msgid "Elementor is not active on this site."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:221
+msgid "How to use BuildWire"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:231
+msgid "Site overview"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:241
+msgid "Design tokens"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:251
+msgid "List pages"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:282
+msgid "Read a page"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:305
+msgid "Search media"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:328
+msgid "Import an image"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:355
+msgid "Build a page from sections"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:395
+msgid "Write a blog post"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:441
+msgid "Add sections to a page"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:462
+msgid "Duplicate a page as a draft"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:477
+msgid "Cannot read that page."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:484
+msgid "Update page details"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:506
+msgid "Publish or unpublish"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:530
+msgid "Undo a change"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:545
+msgid "Activity log"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:566
+msgid "Elementor: list widgets"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:578
+msgid "Elementor: widget schema"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:595
+msgid "Elementor: replace the whole layout"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:621
+msgid "Elementor: update an element"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:640
+msgid "Elementor: insert elements"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:662
+msgid "Elementor: remove an element"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:678
+msgid "Elementor: move an element"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:696
+msgid "Blocks: list block types"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:708
+msgid "Blocks: replace page content"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:724
+msgid "Blocks: change text in a block"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:742
+msgid "Blocks: replace one block"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:759
+msgid "Blocks: insert blocks"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:777
+msgid "Blocks: remove a block"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:793
+msgid "Inspect the rendered page"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:805
+msgid "Share a preview link"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:836
+msgid "Add a font"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:854
+#: includes/class-buildwire-auth.php:264
+#: includes/class-buildwire-auth.php:284
+#: includes/class-buildwire-auth.php:321
+msgid "This key is read only."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:856
+msgid "The connected user cannot add site fonts."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:863
+msgid "Search openly licensed images"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:891
+msgid "Elementor: update many elements"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:921
+msgid "Blocks: change text in many blocks"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1046
+msgid "That change id was not found."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1051
+msgid "Pass change_id or post_id."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1070
+msgid "No BuildWire changes to undo on that page."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1085
+#: includes/class-buildwire-auth.php:281
+#: includes/class-buildwire-inspect.php:28
+msgid "No post with that id."
+msgstr ""
+
+#. translators: %s: page title.
+#: includes/class-buildwire-abilities.php:1087
+#, php-format
+msgid "%s (draft copy)"
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1162
+msgid "style applies to atomic elements only. For classic widgets, set style controls in settings."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1166
+msgid "This Elementor version has no CSS converter. Write atomic styles directly."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1268
+msgid "Pass settings, style or both."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1276
+msgid "No element with that id. Read ids with buildwire/get-page."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1298
+#: includes/class-buildwire-abilities.php:1356
+msgid "No parent element with that id."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1321
+#: includes/class-buildwire-abilities.php:1339
+#: includes/class-buildwire-site.php:320
+msgid "No element with that id."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1342
+msgid "An element cannot be moved inside itself."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1370
+#: includes/class-buildwire-abilities.php:1387
+msgid "This page is built with Elementor. Use the elementor-* tools."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1406
+msgid "find must not be empty."
+msgstr ""
+
+#: includes/class-buildwire-abilities.php:1415
+msgid "That text was not found in the block. Read the block with get-page detail \"full\" or \"markup\"."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:72
+#: includes/class-buildwire-admin.php:73
+#: includes/class-buildwire-admin.php:557
+msgid "BuildWire"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:89
+msgid "Connect AI"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:129
+msgid "Copied"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:130
+#: includes/class-buildwire-admin.php:631
+#: includes/class-buildwire-admin.php:773
+msgid "Copy"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/class-buildwire-admin.php:207
+#, php-format
+msgid "Activate %s"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/class-buildwire-admin.php:211
+#, php-format
+msgid "Install %s"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:231
+msgid "BuildWire is switched off."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:231
+msgid "The MCP Adapter plugin is installed but not active, so AI clients can't connect."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:231
+msgid "It needs the free MCP Adapter plugin from WordPress.org before AI clients can connect."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:231
+msgid "Open BuildWire setup"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:245
+msgid "BuildWire is installed."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:245
+msgid "Open the setup screen to connect your AI client."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:245
+msgid "Start setup"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:245
+msgid "Dismiss"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:261
+msgid "HTTPS"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:261
+msgid "The site runs on HTTPS."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:261
+msgid "AI apps such as Claude.ai only connect to HTTPS sites. Turn on SSL with your host."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:263
+msgid "Permalinks"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:263
+msgid "Pretty permalinks are on."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:263
+msgid "Plain permalinks can hide the sign-in addresses. Pick any other option under Settings, Permalinks."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:274
+#: includes/class-buildwire-admin.php:276
+#: includes/class-buildwire-admin.php:278
+#: includes/class-buildwire-admin.php:759
+#: includes/class-buildwire-admin.php:782
+msgid "MCP endpoint"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:274
+msgid "The endpoint answers, and AI apps can reach it."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:276
+msgid "The endpoint is missing. Check that the MCP Adapter is active and that a security plugin is not blocking the REST API."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:278
+msgid "This server could not reach its own endpoint, so the check could not finish. Apps on the internet may still connect."
+msgstr ""
+
+#. translators: %d: HTTP status.
+#: includes/class-buildwire-admin.php:278
+#, php-format
+msgid "The endpoint answered with HTTP %d. A firewall or security plugin may be in the way."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:283
+#: includes/class-buildwire-admin.php:285
+msgid "Authorization header"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:283
+msgid "Your host passes the Authorization header to WordPress."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:285
+msgid "Your host seems to strip the Authorization header. Connect with OAuth sign-in, or ask your host to pass the header through."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:291
+msgid "OAuth sign-in"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:291
+msgid "Claude.ai can find this site's own sign-in screen."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:291
+msgid "The sign-in address did not answer. Re-save Settings, Permalinks, and clear any page cache for /.well-known/ addresses."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:302
+#: includes/class-buildwire-admin.php:332
+#: includes/class-buildwire-admin.php:361
+#: includes/class-buildwire-admin.php:452
+#: includes/class-buildwire-admin.php:472
+#: includes/class-buildwire-admin.php:485
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:350
+msgid "Activate and return to BuildWire setup"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:501
+msgid "You are not allowed to undo this change."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:546
+msgid "Setup"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:547
+msgid "Activity"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:548
+msgid "Settings"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:559
+msgid "Claude and other AI clients build and edit your pages through MCP. Every page starts as a draft, and every change can be undone."
+msgstr ""
+
+#. translators: 1: key name, 2: time ago.
+#: includes/class-buildwire-admin.php:564
+#, php-format
+msgid "Connected: %1$s, %2$s ago"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/class-buildwire-admin.php:569
+#, php-format
+msgid "MCP Adapter via %s"
+msgstr ""
+
+#. translators: %s: version.
+#: includes/class-buildwire-admin.php:571
+#, php-format
+msgid "MCP Adapter %s"
+msgstr ""
+
+#. translators: %s: version.
+#: includes/class-buildwire-admin.php:571
+msgid "MCP Adapter missing"
+msgstr ""
+
+#. translators: %d: count.
+#: includes/class-buildwire-admin.php:573
+#, php-format
+msgid "%d tools"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:582
+msgid "Block theme"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:582
+msgid "Classic theme"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:584
+msgid "BuildWire sections"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:598
+msgid "BuildWire is free and unlimited. No account, no tracking, no cloud relay."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:608
+msgid "Key created. Copy it now. It won't be shown again."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:609
+msgid "The key couldn't be created. The key user must be able to edit pages."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:610
+msgid "Key revoked. Clients using it are disconnected."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:611
+msgid "Change undone. The undo is in the log too, so you can reverse it."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:612
+msgid "That change couldn't be undone. Its snapshot may have expired."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:613
+msgid "Font removed. Pages that used it now show their fallback font."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:614
+msgid "Plugin activated. BuildWire picks it up straight away."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:615
+msgid "Site check ran again. Results are below."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:616
+msgid "That plugin couldn't be activated. Open the Plugins screen to see why."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:643
+msgid "Done"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:671
+msgid "Connect an AI client"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:671
+msgid "Five steps, about two minutes."
+msgstr ""
+
+#. translators: %d: steps done.
+#: includes/class-buildwire-admin.php:671
+#, php-format
+msgid "%d of 5 done"
+msgstr ""
+
+#. translators: %s: plugin name, for example Elementor.
+#: includes/class-buildwire-admin.php:676
+#, php-format
+msgid "Working: %s ships its own copy of the MCP Adapter. Activate the standalone plugin too, so BuildWire keeps working if you switch that plugin off."
+msgstr ""
+
+#. translators: %s: version.
+#: includes/class-buildwire-admin.php:679
+#, php-format
+msgid "MCP Adapter %s is active. It is the official WordPress plugin that lets AI clients talk to your site."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:681
+msgid "Required. The official, free MCP Adapter plugin lets AI clients talk to your site. BuildWire stays switched off until it is active."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:683
+msgid "Install the MCP Adapter"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:688
+msgid "Ask a site administrator to install and activate the MCP Adapter plugin."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:692
+msgid "Pick your page builder"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:692
+msgid "The block editor works out of the box. Add Elementor, Kadence Blocks or GenerateBlocks if you build with them."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:694
+#: includes/class-buildwire-admin.php:926
+msgid "Block editor"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:694
+msgid "Built in"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:696
+msgid "Active"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:697
+msgid "Installed, not active"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:698
+msgid "Not installed"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:706
+msgid "Create a connection key"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:706
+msgid "You have a key already. Create one more for each extra AI client."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:706
+msgid "One key per AI client. Pick how much it may do."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:710
+msgid "Name"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:710
+msgid "Claude on my laptop"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:711
+#: includes/class-buildwire-oauth.php:594
+msgid "Permission"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:713
+#: includes/class-buildwire-oauth.php:596
+msgid "Recommended"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:716
+msgid "Acts as user"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:724
+msgid "Limit to page ids (optional)"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:725
+msgid "Create key"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:728
+msgid "Connect your AI client"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:728
+msgid "Your key is filled in below. Copy it now: it won't be shown again."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:728
+msgid "Replace YOUR_BUILDWIRE_KEY with the key you saved when you created it."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:728
+msgid "Create a key first. It replaces YOUR_BUILDWIRE_KEY in these snippets."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:730
+msgid "Your new key"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:751
+msgid "Terminal"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:752
+msgid "Start a new Claude Code session after adding it, so it loads the full tool list."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:754
+msgid "MCP config JSON"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:758
+msgid "In Claude.ai open Settings, Connectors, Add custom connector."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:758
+msgid "Paste the MCP endpoint below. Leave the OAuth Client ID and Secret empty."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:758
+msgid "Click Connect, sign in here, pick a permission and click Allow."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:760
+msgid "No key needed: the sign-in creates one, listed under Keys, where you can revoke it."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:762
+msgid "Claude.ai can't send custom headers. Turn on OAuth sign-in in Settings to connect it."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:766
+msgid "Try a first prompt"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:766
+msgid "Paste one into your AI client."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:769
+msgid "Use buildwire to read my design tokens, then build a draft home page for my business and give me the share link."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:770
+msgid "Use buildwire to build a draft services page with a hero, three service cards and a contact section. Inspect it and fix every warning."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:771
+msgid "Use buildwire to make the hero on page [id] full width, with a 64px heading, and undo it if I say so."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:782
+msgid "Live"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:782
+msgid "Off"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:788
+msgid "Off until the MCP Adapter is active. Step 1 has the button."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:797
+msgid "Site check"
+msgstr ""
+
+#. translators: %d: issues.
+#: includes/class-buildwire-admin.php:797
+#, php-format
+msgid "%d to look at"
+msgid_plural "%d to look at"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: issues.
+#: includes/class-buildwire-admin.php:797
+msgid "All good"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:801
+msgid "Check again"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:803
+msgid "Keys"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:805
+msgid "No keys yet. Create one to connect a client."
+msgstr ""
+
+#. translators: %s: time.
+#: includes/class-buildwire-admin.php:821
+#, php-format
+msgid "used %s ago"
+msgstr ""
+
+#. translators: %s: time.
+#: includes/class-buildwire-admin.php:821
+msgid "never used"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:823
+msgid "pages"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:823
+msgid "Revoke"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:829
+msgid "How BuildWire keeps you safe"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:831
+msgid "New pages are always drafts"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:832
+msgid "Every change has one-click undo"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:833
+msgid "Keys carry their own permission"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:834
+msgid "Raw HTML, shortcodes and scripts are blocked"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:858
+msgid "Changes recorded"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:859
+msgid "Pages touched"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:860
+msgid "Undo window"
+msgstr ""
+
+#. translators: %d: days.
+#: includes/class-buildwire-admin.php:860
+#, php-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-buildwire-admin.php:865
+msgid "Every AI change, newest first"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:865
+msgid "Undo restores the page exactly as it was before that change."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:867
+msgid "Your activity log starts here"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:867
+msgid "Connect a client and ask it to build a draft. Each change shows up here with an undo button."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:870
+msgid "When"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:870
+msgid "Client"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:870
+msgid "Change"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:870
+msgid "Page"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:870
+msgid "Actions"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:875
+msgid "Undone"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:887
+msgid "Undo"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:901
+msgid "Newer"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:902
+msgid "Older"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:917
+msgid "Behaviour"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:919
+msgid "Allow connections without a BuildWire key"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:919
+msgid "Application Passwords, WP-CLI and other MCP servers can use BuildWire with the full rights of their user."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:920
+msgid "Allow sign-in with OAuth"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:920
+msgid "Claude.ai and other apps connect with just the endpoint URL. You approve each one on a BuildWire screen, and it gets its own key."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:921
+msgid "Keep undo snapshots for (days)"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:922
+msgid "New pages are built with"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:924
+msgid "Auto: Elementor when active, otherwise blocks (posts always use the block editor)"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:925
+msgid "Elementor"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:931
+msgid "Elementor output"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:933
+msgid "Auto: atomic elements when the site has them on"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:934
+msgid "Classic flexbox containers and widgets"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:935
+msgid "Atomic elements (editor v4)"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:940
+msgid "Save settings"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:944
+msgid "Self-hosted fonts"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:945
+msgid "Downloaded once from Google Fonts and served from your uploads folder. Visitors never connect to Google."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:947
+msgid "None yet. Your AI client adds them with add-font."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:961
+msgid "Remove"
+msgstr ""
+
+#: includes/class-buildwire-auth.php:46
+msgid "Read only"
+msgstr ""
+
+#: includes/class-buildwire-auth.php:47
+msgid "Inspect pages, design tokens and media. No changes."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:51
+msgid "Build drafts"
+msgstr ""
+
+#: includes/class-buildwire-auth.php:52
+msgid "Create and edit draft pages, upload media, undo. Cannot touch published pages."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:56
+msgid "Edit live pages"
+msgstr ""
+
+#: includes/class-buildwire-auth.php:57
+msgid "Everything in Build drafts, plus edits to published pages. Cannot publish or unpublish."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:61
+msgid "Full access"
+msgstr ""
+
+#: includes/class-buildwire-auth.php:62
+msgid "Everything, including publishing and unpublishing pages."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:90
+msgid "Unknown permission profile."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:94
+msgid "The key user must be able to edit pages."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:101
+msgid "AI client"
+msgstr ""
+
+#: includes/class-buildwire-auth.php:234
+msgid "Authenticate with a BuildWire key (Authorization: Bearer bw_...) or a WordPress Application Password."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:239
+msgid "This site only accepts BuildWire keys. Create one under BuildWire in wp-admin."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:243
+msgid "The connected user cannot edit pages."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:254
+msgid "Reading requires a user who can edit pages."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:267
+msgid "This key is limited to specific pages and cannot create new ones."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:269
+msgid "The connected user cannot create pages."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:287
+msgid "This key is not allowed to edit that page."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:291
+msgid "This key can only edit drafts. Ask the site owner for the \"Edit live pages\" profile, or duplicate the page as a draft first."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:293
+msgid "The connected user cannot edit this post."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:308
+msgid "This key cannot publish. Share the preview link with the site owner instead."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:311
+msgid "The connected user cannot publish this post type."
+msgstr ""
+
+#: includes/class-buildwire-auth.php:323
+msgid "The connected user cannot upload files."
+msgstr ""
+
+#: includes/class-buildwire-blocks.php:142
+msgid "Block markup is empty."
+msgstr ""
+
+#: includes/class-buildwire-blocks.php:145
+msgid "Send serialized block markup with <!-- wp:... --> comments. To build from sections instead, use buildwire/build-page or buildwire/add-sections."
+msgstr ""
+
+#: includes/class-buildwire-blocks.php:151
+msgid "The block markup has problems."
+msgstr ""
+
+#: includes/class-buildwire-blocks.php:306
+msgid "Paths look like 0 or 2.1.0. Read them from buildwire/get-page."
+msgstr ""
+
+#. translators: %s: path.
+#: includes/class-buildwire-blocks.php:310
+#, php-format
+msgid "No block at path %s."
+msgstr ""
+
+#: includes/class-buildwire-blocks.php:387
+msgid "A path is required."
+msgstr ""
+
+#: includes/class-buildwire-composer.php:262
+msgid "Provide at least one section."
+msgstr ""
+
+#: includes/class-buildwire-composer.php:265
+msgid "A page can have at most 40 sections per call."
+msgstr ""
+
+#. translators: %d: section number.
+#: includes/class-buildwire-composer.php:271
+#, php-format
+msgid "Section %d has no type."
+msgstr ""
+
+#. translators: 1: section number, 2: type list.
+#: includes/class-buildwire-composer.php:275
+#, php-format
+msgid "Section %1$d has an unknown type. Use one of: %2$s"
+msgstr ""
+
+#. translators: %d: bytes.
+#: includes/class-buildwire-css.php:82
+#, php-format
+msgid "Page CSS is limited to %d bytes."
+msgstr ""
+
+#. translators: %s: blocked text.
+#: includes/class-buildwire-css.php:87
+#, php-format
+msgid "Page CSS may not contain \"%s\"."
+msgstr ""
+
+#: includes/class-buildwire-css.php:91
+msgid "Page CSS may not use the behavior property or escaped angle brackets."
+msgstr ""
+
+#: includes/class-buildwire-css.php:98
+msgid "url() in page CSS must point to a file on this site, such as a media library image. Add fonts with buildwire/add-font."
+msgstr ""
+
+#: includes/class-buildwire-css.php:103
+msgid "Page CSS has unbalanced braces."
+msgstr ""
+
+#: includes/class-buildwire-elementor.php:210
+#: includes/class-buildwire-elementor.php:233
+msgid "The Elementor layout has problems. Fix them and send it again."
+msgstr ""
+
+#: includes/class-buildwire-elementor.php:504
+msgid "Elementor could not load this post. Check that its post type supports Elementor."
+msgstr ""
+
+#: includes/class-buildwire-elementor.php:511
+msgid "Elementor refused to save the layout for this user."
+msgstr ""
+
+#: includes/class-buildwire-elementor.php:515
+msgid "Elementor saved a different number of elements than were sent. Read the page and check the result."
+msgstr ""
+
+#: includes/class-buildwire-elementor.php:729
+msgid "No widget or element type with that name."
+msgstr ""
+
+#: includes/class-buildwire-fonts.php:123
+msgid "Give a Google Fonts family name such as \"Inter\" or \"Funnel Sans\"."
+msgstr ""
+
+#. translators: %s: font family.
+#: includes/class-buildwire-fonts.php:150
+#, php-format
+msgid "Google Fonts has no family called \"%s\" with those weights. Check the exact name on fonts.google.com."
+msgstr ""
+
+#: includes/class-buildwire-fonts.php:154
+msgid "Google Fonts returned no font files."
+msgstr ""
+
+#: includes/class-buildwire-fonts.php:161
+msgid "Could not create the uploads/buildwire-fonts folder."
+msgstr ""
+
+#: includes/class-buildwire-fonts.php:173
+msgid "Could not save a font file."
+msgstr ""
+
+#: includes/class-buildwire-history.php:259
+msgid "The page created by this change could not be moved to the trash."
+msgstr ""
+
+#: includes/class-buildwire-history.php:266
+msgid "The page for this change no longer exists."
+msgstr ""
+
+#: includes/class-buildwire-history.php:300
+msgid "That change id was not found. List changes with buildwire/activity-log."
+msgstr ""
+
+#: includes/class-buildwire-history.php:303
+msgid "This change has already been undone. Undo the undo record to redo it."
+msgstr ""
+
+#: includes/class-buildwire-history.php:307
+msgid "The snapshot for this change has expired."
+msgstr ""
+
+#. translators: 1: change id, 2: original summary.
+#: includes/class-buildwire-history.php:317
+#, php-format
+msgid "Undid change #%1$d: %2$s"
+msgstr ""
+
+#. translators: %d: number of changes.
+#: includes/class-buildwire-history.php:343
+#, php-format
+msgid "%d later change(s) on this page were made after the undone change; the page is now back to its state before the undone change, so those later edits are gone too. Undo this undo record to bring them back."
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/class-buildwire-oauth.php:208
+#, php-format
+msgid "BuildWire on %s"
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:323
+msgid "MCP client"
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:429
+msgid "This app is not registered with this site, or its details could not be loaded."
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:432
+msgid "The app sent a return address that does not match its registration, so the request was stopped."
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:448
+msgid "Your account cannot edit pages, so it cannot connect BuildWire. Sign in as an editor or administrator."
+msgstr ""
+
+#. translators: 1: app name, 2: date.
+#: includes/class-buildwire-oauth.php:518
+#, php-format
+msgid "%1$s (signed in %2$s)"
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:548
+msgid "Secured by BuildWire"
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:569
+msgid "Connection stopped"
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:569
+msgid "Close this tab and start the connection again from your AI app."
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:583
+#: includes/class-buildwire-oauth.php:604
+msgid "Connect an AI app"
+msgstr ""
+
+#. translators: %s: host name.
+#: includes/class-buildwire-oauth.php:584
+#, php-format
+msgid "Returns to %s"
+msgstr ""
+
+#. translators: 1: app name, 2: site name.
+#: includes/class-buildwire-oauth.php:587
+#, php-format
+msgid "%1$s wants to build and edit pages on %2$s through BuildWire. Choose what it may do. You can revoke it any time under BuildWire, Keys."
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:598
+msgid "Allow"
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:598
+msgid "Deny"
+msgstr ""
+
+#. translators: %s: user name.
+#: includes/class-buildwire-oauth.php:601
+#, php-format
+msgid "Signed in as %s."
+msgstr ""
+
+#: includes/class-buildwire-oauth.php:603
+msgid "Use another account"
+msgstr ""
+
+#: includes/class-buildwire-site.php:304
+msgid "No editable post with that id."
+msgstr ""
+
+#: includes/class-buildwire-site.php:419
+msgid "A page title is required."
+msgstr ""
+
+#: includes/class-buildwire-site.php:424
+msgid "Elementor is not active on this site, so the page was not built. Ask the user to install and activate Elementor (Plugins > Add New > search \"Elementor\"), or confirm they want the block editor instead and call again with builder \"blocks\"."
+msgstr ""
+
+#. translators: %s: block library.
+#: includes/class-buildwire-site.php:476
+#, php-format
+msgid "The %s block library is not active. Use block_style \"core\" or \"auto\"."
+msgstr ""
+
+#: includes/class-buildwire-site.php:670
+msgid "featured_image_id is not an image in the media library."
+msgstr ""
+
+#: includes/class-buildwire-site.php:675
+msgid "Pass at least one of title, slug, excerpt, parent_id, menu_order, template, featured_image_id."
+msgstr ""
+
+#: includes/class-buildwire-site.php:713
+msgid "Status must be publish, draft, pending or private."
+msgstr ""
+
+#: includes/class-buildwire-site.php:812
+msgid "Give an openverse_id from buildwire/search-images, or the URL of an image on this site."
+msgstr ""
+
+#: includes/class-buildwire-site.php:815
+msgid "BuildWire only imports images from this site or from Openverse. For any other image, ask the user to upload it to the media library, then use buildwire/list-media."
+msgstr ""
+
+#: includes/class-buildwire-site.php:819
+msgid "The image URL is not valid."
+msgstr ""
+
+#: includes/class-buildwire-site.php:835
+msgid "WordPress blocks SVG uploads for security, so BuildWire does too. Import a PNG or WebP version of the logo instead (for example a 2x PNG export)."
+msgstr ""
+
+#: includes/class-buildwire-site.php:835
+msgid "Only JPEG, PNG, GIF, WebP and AVIF images can be imported."
+msgstr ""
+
+#: includes/class-buildwire-stock.php:29
+msgid "Give a search query."
+msgstr ""
+
+#: includes/class-buildwire-stock.php:90
+msgid "Give an openverse_id from buildwire/search-images."
+msgstr ""
+
+#: includes/class-buildwire-stock.php:104
+msgid "Openverse has no image with that id."
+msgstr ""
+
+#: includes/class-buildwire-writer.php:477
+msgid "A post title is required."
+msgstr ""
+
+#: includes/class-buildwire-writer.php:481
+msgid "Post content is required."
+msgstr ""
+
+#: includes/class-buildwire-writer.php:491
+msgid "The content had no headings, paragraphs, lists or images to write."
+msgstr ""

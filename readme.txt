@@ -1,0 +1,261 @@
+=== BuildWire: AI Page Builder MCP Server for Elementor & Block Editor ===
+Contributors: digitalpritam
+Tags: mcp, ai, elementor, page builder, block editor
+Requires at least: 6.9
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.1.4
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Free MCP server that lets Claude, ChatGPT and other AI clients build and edit Elementor and block editor pages. Drafts first, one-click undo.
+
+== Description ==
+
+**BuildWire** is a free WordPress MCP server (Model Context Protocol) and AI page builder. It connects Claude, ChatGPT, Cursor and any other MCP client or AI agent to your WordPress site so they can build and edit real pages in the builder you already use: **Elementor** (classic containers or the new atomic editor) or the **block editor** (core blocks, **Kadence Blocks** or **GenerateBlocks**).
+
+[Try BuildWire in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/DigitalPritam1/buildwire/main/.wordpress-org/blueprints/blueprint.json): a temporary WordPress site in your browser with BuildWire and the MCP Adapter installed and a sample page built by BuildWire. Source code: [github.com/DigitalPritam1/buildwire](https://github.com/DigitalPritam1/buildwire).
+
+Every page an AI builds is a normal, fully editable page made of native containers, widgets and blocks. No HTML widgets, no shortcodes, no lock-in. Open it in Elementor or the block editor and keep editing by hand.
+
+BuildWire is built on the official WordPress **Abilities API** (WordPress 6.9+) and the official **MCP Adapter** plugin, so it uses the same secure, standard connection layer WordPress itself ships.
+
+= Free and unlimited =
+
+* No action limits, no credits, no account, no cloud relay, no API key to buy. Your site talks to your AI client directly.
+* No BuildWire server, no licence check and no tracking. A few tools contact outside services only when your AI client calls them; every one is listed under Privacy and external services.
+
+= What your AI can do =
+
+* **Write blog posts in the normal editor**: write-post turns the AI's text into plain paragraph, heading, list, quote, code, image and table blocks in the block editor, never a page builder. It sets the excerpt, categories, tags, featured image and the SEO title, description and focus keyword in Rank Math or Yoast.
+* **Build a page from sections**: header, hero (centred or split with image), features, numbered services, process steps, pricing, FAQ (stacked or split), testimonials, stats, logos, gallery, image with text, call to action, contact, footer. One call returns a styled, responsive draft. Each section takes exact padding, width, gap, type sizes, letter-spacing, colours, fonts, gradient backgrounds and button style when you need to match a design.
+* **Edit precisely**: change one Elementor element by id, or one block by path. Insert, move and remove elements and blocks. Change text inside a block without breaking it.
+* **Batch edits**: apply up to 100 element or text changes in one call and one undo step, with short responses that list only what changed.
+* **Warnings instead of silent failures**: every write reports settings Elementor will not use, fonts the site cannot load, values Elementor ignores, links to anchors that do not exist, template problems on block themes, and edits made outside BuildWire since its last change.
+* **Check its own work**: inspect-page renders the page on the server and reports headings, links, images, fonts and warnings. share-preview creates a time-limited link so the AI client's own browser can screenshot and measure a draft without logging in.
+* **Fonts**: add-font downloads a Google Fonts family once and serves it from your site, registered in Elementor and the block editor. Visitors never connect to Google.
+* **Licensed images**: search-images finds openly licensed photos on Openverse, and upload-media imports one by its Openverse id, recording the creator, licence and source on the attachment.
+* **Complete widget schemas**: every Elementor control, including style, hover and responsive controls, with defaults and options.
+* **Match your brand**: BuildWire reads your colours and fonts from the Elementor kit, theme.json, Kadence and GeneratePress, and uses them in every layout. Elementor colours stay linked to your kit globals. It also reports the layout defaults that change spacing: Elementor widget gap, container padding and width, theme content width and block gap.
+* **Use your media library**: search your images and use them with alt text, or import openly licensed images from Openverse. BuildWire does not copy images, text or styles from other websites.
+* **Manage pages**: list pages, read any page in its builder format, update title, slug, template and featured image, duplicate a page as a draft.
+
+= Safe by design =
+
+* **Draft first**: every new page is a draft. Publishing is a separate tool the AI only uses after you approve the preview link.
+* **One-click undo**: BuildWire snapshots the page before every change. Undo from the activity log in wp-admin, or ask the AI to undo. Undo is recorded too, so it can be reversed.
+* **Activity log**: every AI change, which key made it, and what changed.
+* **Per-key permissions**: give each AI client its own key with a profile: Read only, Build drafts, Edit live pages, or Full access. Optionally limit a key to specific pages.
+* **No raw code**: HTML, shortcode and code widgets or blocks, inline CSS, custom CSS, scripts and event handlers are refused, so a prompt cannot add code to your pages. Styling comes from your theme presets or from a fixed list of checked values.
+* **Validated output**: Elementor atomic elements are checked with Elementor's own prop parser before saving, and block markup matches what the block editor itself saves, so pages open without "invalid block" warnings.
+
+= Works with =
+
+* Elementor 3.x and 4.x (Free is enough; Pro widgets work when Pro is installed)
+* Elementor atomic editor (v4) elements: div block, flexbox, heading, paragraph, button, image
+* Block editor with core blocks, Kadence Blocks 3.x, GenerateBlocks 2.x
+* Block themes and classic themes, including Kadence, GeneratePress, Astra, Hello Elementor
+* ChatGPT (custom MCP server), Claude.ai custom connectors, Claude Code, Claude Desktop, Cursor, Windsurf, VS Code, and other MCP clients
+
+= Quick start =
+
+1. Install and activate the **MCP Adapter** plugin (WordPress asks for it automatically) and BuildWire. A welcome notice opens the five-step setup.
+2. **Claude.ai or ChatGPT:** paste your MCP endpoint as a custom connector (see Connect your AI app below). Sign in to your site, pick a permission and click Allow.
+3. **Claude Code, Cursor and others:** create a key in BuildWire > Setup and copy the ready-made command, for example:
+   `claude mcp add --transport http buildwire https://your-site.com/wp-json/buildwire/mcp --header "Authorization: Bearer YOUR_KEY"`
+4. The setup page turns green as each step completes, and its site check tests HTTPS, permalinks, the endpoint, the Authorization header and the sign-in addresses.
+5. Ask: "Use BuildWire to read my design tokens, then build a draft home page for my bakery and give me the preview link."
+
+= Connect your AI app =
+
+Your MCP endpoint is `https://your-site.com/wp-json/buildwire/mcp`. BuildWire > Setup shows it with copy buttons.
+
+* **ChatGPT:** open Plugins, Add, Add custom MCP server. Paste the endpoint, keep Authentication on OAuth, then sign in to your site and click Allow.
+* **Claude.ai:** Settings, Connectors, Add custom connector. Paste the endpoint, click Connect, sign in and click Allow.
+* **Claude Code:** `claude mcp add --transport http buildwire https://your-site.com/wp-json/buildwire/mcp --header "Authorization: Bearer YOUR_KEY"`
+* **Claude Desktop, Cursor and Windsurf:** add a server to the app's JSON config that runs `npx mcp-remote` with the endpoint and an `Authorization: Bearer YOUR_KEY` header. BuildWire > Setup gives the exact JSON.
+* **VS Code and other clients:** add an HTTP MCP server with the endpoint and the same Authorization header.
+
+Each app gets its own key, so you can see its changes in the activity log and revoke it on its own. A Read only key only lists the tools that read.
+
+= Tools (abilities) =
+
+get-started, site-overview, design-tokens, list-pages, get-page, inspect-page, share-preview, list-media, search-images, upload-media, add-font, write-post, build-page, add-sections, duplicate-page, update-page, publish-page, undo, activity-log, elementor-list-widgets, elementor-widget-schema, elementor-set-layout, elementor-update-element, elementor-batch-update, elementor-insert-element, elementor-remove-element, elementor-move-element, blocks-list-types, blocks-set-content, blocks-update-text, blocks-batch-text, blocks-replace-block, blocks-insert-block, blocks-remove-block.
+
+All tools are registered as WordPress abilities in the `buildwire/` namespace, so other MCP servers and Abilities API clients can use them too.
+
+= Privacy and external services =
+
+BuildWire never phones home, has no licence check and does no tracking. It contacts other services only when your AI client calls one of these tools:
+
+* **upload-media** with an Openverse id asks the Openverse API (api.openverse.org) for that image's licence record, then downloads the openly licensed image file from the address Openverse gives, which is the image's original host (for example Flickr or Wikimedia Commons). With a URL, it only accepts images already on your own site; other websites are refused. WordPress sends its standard request headers with the download, which include your site's address.
+* **add-font** downloads the requested family from Google Fonts (fonts.googleapis.com and fonts.gstatic.com) once, then serves the files from your own site. No visitor data is sent. Google Fonts terms: https://developers.google.com/fonts/terms, privacy: https://policies.google.com/privacy
+* **search-images** sends the search words to Openverse (api.openverse.org), the openly licensed media search run by WordPress.org. Terms: https://docs.openverse.org/terms_of_service.html, privacy: https://wordpress.org/about/privacy/
+* **OAuth sign-in**: when an app identifies itself with a client metadata URL (Claude.ai and ChatGPT do), BuildWire fetches that public document from the address the app gives, at most once a day per app and only after a signed-in editor opens the sign-in screen, to read the app's name and return addresses. The request carries no data about your site or users. Anthropic privacy: https://www.anthropic.com/legal/privacy, OpenAI privacy: https://openai.com/policies/privacy-policy/
+
+BuildWire stores connection key hashes, settings, page snapshots, font files and image credits on your own site. Shared preview links expire and are not indexed. Uninstalling removes BuildWire's data; pages you built stay.
+
+== Installation ==
+
+1. In wp-admin go to Plugins > Add New, search for BuildWire, install and activate. WordPress will also offer to install the required MCP Adapter plugin.
+2. Open BuildWire in the admin menu and create a connection key.
+3. Paste the configuration shown on that screen into your AI client.
+
+Requirements: WordPress 6.9 or newer (for the Abilities API), PHP 7.4 or newer, the MCP Adapter plugin, and HTTPS for remote AI clients.
+
+== Frequently Asked Questions ==
+
+= How do I connect Claude.ai? =
+
+Paste your MCP endpoint into Claude.ai under Settings, Connectors, Add custom connector, and click Connect. BuildWire is its own OAuth sign-in server: you sign in to your site, pick what Claude may do and click Allow, and BuildWire creates a key for it that you can revoke under Keys.
+
+= How do I connect ChatGPT? =
+
+In ChatGPT open Plugins, Add, Add custom MCP server. Enter a name and your MCP endpoint, keep Authentication on OAuth and continue. Sign in to your site, pick a permission and click Allow. BuildWire creates a key named after ChatGPT that you can revoke under Keys. ChatGPT also asks you to approve each action unless you choose Always allow.
+
+= Is my site data sent to a third-party server? =
+
+No. BuildWire has no cloud relay and no account. Your AI app talks straight to your own site, keys are stored hashed in your own database, and the OAuth sign-in runs on your own site. Nothing about your site passes through a BuildWire server, because there isn't one.
+
+= My host strips the Authorization header. What can I do? =
+
+The site check on BuildWire > Setup tests this for you. If the header is stripped, connect with OAuth sign-in, which does not need it, or ask your host to pass the header through to PHP.
+
+= Does it write blog posts in the normal editor? =
+
+Yes. For articles the AI uses write-post, which writes normal paragraphs, headings, lists and images in the standard block editor, and fills in the excerpt, categories, tags and your SEO plugin's title and description. Posts never go to Elementor unless you ask for it.
+
+= Can I connect more than one site or more than one AI app? =
+
+Yes. Install BuildWire on each site and add each one as its own connector. On one site, give each AI app its own key or sign-in, so you can see and revoke each one separately.
+
+= Do I need to know how to code? =
+
+No. You connect once, then ask in plain words. Every page starts as a draft with a preview link, and every change can be undone from the Activity screen.
+
+= Is BuildWire really free? Are there limits? =
+
+Yes. There is no limit on pages, edits or AI actions, and no account.
+
+= Which AI clients work? =
+
+Any client that speaks the Model Context Protocol over HTTP: ChatGPT, Claude.ai custom connectors, Claude Code, Claude Desktop (through mcp-remote), Cursor, Windsurf, VS Code and other AI agents.
+
+= Does it work without Elementor? =
+
+Yes. Without Elementor, BuildWire builds with the block editor. If Kadence Blocks or GenerateBlocks is active, it can use them for layout.
+
+= Can the AI break my live site? =
+
+New pages are drafts. Keys with the Build drafts profile cannot touch published pages or publish anything. Every change can be undone in one click from BuildWire > Activity.
+
+= How long are undo snapshots kept? =
+
+30 days by default. Change it under BuildWire > Settings (1 to 365 days).
+
+= Does it support Elementor's new atomic editor? =
+
+Yes. On sites with atomic elements enabled, new pages use div blocks, flexboxes and atomic widgets, with styles converted by Elementor's own CSS converter. You can force classic containers in Settings or per call.
+
+= Can I use Application Passwords instead of keys? =
+
+Yes, by default. Keys are recommended because they carry a permission profile. You can switch off key-less connections under Settings.
+
+= Why does a write return warnings? =
+
+An AI client can save settings that look valid but do nothing, such as a font your site cannot load or a setting name Elementor does not know. BuildWire reports these right away, so they are fixed in the same session instead of in the next review round.
+
+= Can my AI client see what the page looks like? =
+
+inspect-page reports the rendered structure, fonts and problems. For pixel checks, share-preview gives a temporary link that your client's browser tool can open without logging in.
+
+= I use a block theme with Elementor. Why Canvas? =
+
+Block themes have no PHP header or footer, so Elementor's "Header and Footer" template shows a fallback header there, and the default template narrows content to the theme width. On block themes BuildWire uses Elementor Canvas for new Elementor pages and tells the client to build the header and footer as sections.
+
+= Does it support Elementor Pro widgets, WooCommerce or Theme Builder templates? =
+
+Elementor Pro widgets that are installed on your site can be written with the raw Elementor tools. WooCommerce and Theme Builder templates are not covered.
+
+== Screenshots ==
+
+1. Five-step setup: MCP Adapter, page builder, key, client connection and first prompt, with a live site check.
+2. Claude.ai signs in on your own site: pick what it may do, then Allow or Deny.
+3. Activity log with one-click undo for every AI change.
+4. A blog post written by Claude in the normal block editor.
+5. A landing page built by Claude with BuildWire, open in Elementor.
+6. Settings: OAuth sign-in, undo window and default builder.
+
+== Changelog ==
+
+= 1.1.4 =
+* Security: block markup with inline style attributes, the style attribute or custom colour attributes is refused; colours and sizes come from presets or from build-page sections. GenerateBlocks styles are limited to a fixed list of validated fields.
+* Security: HTML in Elementor settings can no longer carry inline style attributes.
+* Security: Elementor elements sent by a client cannot bring their own style objects; atomic elements are styled with the same fixed list of named fields, and styles already on the page are kept only when sent back unchanged.
+* Security: settings and block attributes that look like CSS or script (braces, url(), expression(), @import, javascript:) are refused.
+* Changed: OAuth app requests are read from the request body and address, and the sign-in decision only after its nonce check.
+* Changed: admin notices appear only on the Plugins screen and on BuildWire's own screen.
+* Changed: the plugin is published by Pritam Sonone.
+* Security: block markup is checked with WordPress's own HTML tag processor; text edits can change visible text only.
+* Security: Elementor values that end up in generated CSS must be plain values; custom units and nested custom attributes are refused or removed, and widgets that fetch remote content or run code are not written.
+* Security: a BuildWire key signs in to BuildWire routes only, and always acts as the user who created it.
+* Security: a key limited to some pages can read, list and see the activity of those pages only.
+* Changed: signing in again with the same app replaces its earlier key instead of adding another.
+* Security: undo cannot publish a page the key could not publish itself.
+* Changed: OAuth token and client registration moved to REST routes; the sign-in screen fetches an app's details only for a signed-in editor.
+* Changed: Google Fonts rules are built from checked values; section gradients are stored as values, not CSS.
+* Changed: images from other websites are no longer placed on pages; use media library or Openverse images.
+* Changed: uninstall also removes BuildWire transients, and works on every site of a network.
+
+= 1.1.3 =
+* Removed: read-reference. BuildWire no longer reads pages or stylesheets from other websites.
+* Removed: set-page-css. The AI client can no longer add CSS to a page; pages use native widget and block settings only.
+* Changed: upload-media imports Openverse images by id, with the licence recorded automatically, and images already on your site. Other URLs are refused.
+* Removed: the option to put a key in the connector URL. Apps that cannot send headers connect with OAuth sign-in.
+* Changed: Elementor atomic element updates take named style values (padding, colours, font size and so on) instead of free-form CSS.
+* Changed: section gradients take named values (type, angle, colours) instead of CSS text.
+* Security: block markup with style tags, scripts or event handlers is refused, and free-form CSS attributes from block plugins are removed. HTML in Elementor settings is cleaned with wp_kses_post.
+* Security: admin screen links carry a nonce, and the shared preview token is read as a registered query variable.
+* Docs: the privacy section lists every outside service.
+
+= 1.1.1 =
+* Improved: a Read only key now lists only the tools it can run, instead of all 36.
+* Docs: connection steps for ChatGPT, Claude.ai, Claude Code, Claude Desktop, Cursor, Windsurf and VS Code, with a guide for each.
+
+= 1.1.0 =
+* New: write-post tool for blog posts and articles in the block editor, with categories, tags, excerpt, featured image and Rank Math or Yoast SEO fields.
+* Fix: posts built with build-page now use the block editor by default instead of Elementor.
+* New: site check on the setup page (HTTPS, permalinks, endpoint, Authorization header, sign-in addresses) and a live Connected status.
+* New: OAuth sign-in for Claude.ai and other MCP apps, with a BuildWire consent screen. Each approval becomes a revocable key. Works on sites installed in a subfolder.
+* New: five-step setup screen that checks the MCP Adapter, shows which page builders are active, and installs or activates them in one click.
+* New: welcome notice after activation, and a notice on every admin screen while the MCP Adapter is not active.
+* New: light admin design, new icon and menu icon.
+* New: warnings on every write for unknown Elementor settings, fonts the site cannot load, values Elementor ignores, broken in-page links, block theme template problems and edits made outside BuildWire.
+* New: inspect-page, share-preview, read-reference, set-page-css, add-font, search-images, elementor-batch-update and blocks-batch-text.
+* New: section presets for header, footer, numbered services, process steps and logos, a split FAQ layout, and exact padding, width, gap, type sizes, colours and fonts per section.
+* New: design-tokens reports Elementor and theme layout defaults.
+* Improved: widget schemas now include style, hover and responsive controls.
+* Improved: element updates return only what changed; get-page can return one element.
+* Improved: build-page stops with a clear message when Elementor is requested but not active, instead of falling back.
+* Improved: new Elementor pages on block themes use the Canvas template.
+* Fixed: an FAQ setting the nested accordion does not use.
+
+= 1.0.0 =
+* First release: 27 abilities for Elementor (classic and atomic) and the block editor (core, Kadence Blocks, GenerateBlocks), design tokens, media, draft-first publishing, undo, activity log and per-key permissions on the official MCP Adapter.
+
+== Upgrade Notice ==
+
+= 1.1.4 =
+No inline CSS in block markup or Elementor HTML; quieter admin notices.
+
+= 1.1.3 =
+Removes read-reference, set-page-css, free-form element CSS and the key in the URL; upload-media accepts Openverse ids and your own site's images only.
+
+= 1.1.1 =
+Read only keys see only read tools. ChatGPT connection guide.
+
+= 1.1.0 =
+Warnings, page inspection, shareable previews, fonts, page CSS and batch edits.
+
+= 1.0.0 =
+First release.

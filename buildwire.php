@@ -1,0 +1,81 @@
+<?php
+/**
+ * Plugin Name:       BuildWire: AI Page Builder MCP Server for Elementor & Block Editor
+ * Description:       Free MCP server that lets Claude, ChatGPT and other AI clients build and edit Elementor and block editor pages. Drafts first, one-click undo.
+ * Version:           1.1.4
+ * Requires at least: 6.9
+ * Requires PHP:      7.4
+ * Requires Plugins:  mcp-adapter
+ * Author:            Pritam Sonone
+ * Author URI:        https://profiles.wordpress.org/digitalpritam/
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       buildwire
+ * Domain Path:       /languages
+ *
+ * @package BuildWire
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'BUILDWIRE_VERSION', '1.1.4' );
+define( 'BUILDWIRE_DB_VERSION', '1' );
+define( 'BUILDWIRE_FILE', __FILE__ );
+define( 'BUILDWIRE_DIR', plugin_dir_path( __FILE__ ) );
+define( 'BUILDWIRE_URL', plugin_dir_url( __FILE__ ) );
+
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-util.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-history.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-auth.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-tokens.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-composer.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-checks.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-fonts.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-css.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-style.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-preview.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-inspect.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-stock.php';
+require_once BUILDWIRE_DIR . 'includes/emitters/class-buildwire-emitter-elementor.php';
+require_once BUILDWIRE_DIR . 'includes/emitters/class-buildwire-emitter-atomic.php';
+require_once BUILDWIRE_DIR . 'includes/emitters/class-buildwire-emitter-blocks.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-elementor.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-blocks.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-site.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-writer.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-abilities.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-server.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-oauth.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-admin.php';
+
+register_activation_hook( __FILE__, 'buildwire_activate' );
+register_deactivation_hook( __FILE__, array( 'BuildWire_History', 'deactivate' ) );
+
+add_action( 'plugins_loaded', 'buildwire_boot' );
+
+/**
+ * Activation: create the history table and queue the setup welcome.
+ */
+function buildwire_activate() {
+	BuildWire_History::install();
+	update_option( 'buildwire_onboarding', 1, false );
+}
+
+/**
+ * Wire up every component once all plugins are loaded.
+ */
+function buildwire_boot() {
+	BuildWire_History::init();
+	BuildWire_Auth::init();
+	BuildWire_Fonts::init();
+	BuildWire_CSS::init();
+	BuildWire_Preview::init();
+	BuildWire_Abilities::init();
+	BuildWire_Server::init();
+	BuildWire_OAuth::init();
+	if ( is_admin() ) {
+		BuildWire_Admin::init();
+	}
+}

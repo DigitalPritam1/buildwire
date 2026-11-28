@@ -1,0 +1,28 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "BuildWire demo",
+		"description": "BuildWire with the MCP Adapter, signed in, on the BuildWire setup screen, with a sample draft page built by BuildWire.",
+		"author": "digitalpritam"
+	},
+	"landingPage": "/wp-admin/admin.php?page=buildwire",
+	"preferredVersions": { "php": "8.3", "wp": "latest" },
+	"features": { "networking": true },
+	"login": true,
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": { "resource": "url", "url": "https://downloads.wordpress.org/plugin/mcp-adapter.0.7.2.zip" },
+			"options": { "activate": true }
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": { "resource": "git:directory", "url": "https://github.com/DigitalPritam1/buildwire", "ref": "main", "refType": "branch", "path": "/" },
+			"options": { "activate": true, "targetFolderName": "buildwire" }
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; wp_set_current_user( 1 ); delete_option( 'buildwire_onboarding' ); $r = wp_get_ability( 'buildwire/build-page' )->execute( array( 'title' => 'BuildWire sample page', 'builder' => 'blocks', 'sections' => array( array( 'type' => 'hero', 'heading' => 'Built by an AI client with BuildWire', 'text' => 'This draft was made with one build-page call. Open it in the block editor and keep editing by hand.' ), array( 'type' => 'features', 'heading' => 'What BuildWire does', 'items' => array( array( 'title' => 'Drafts first', 'text' => 'Every new page is a draft.' ), array( 'title' => 'One-click undo', 'text' => 'Every change can be undone.' ), array( 'title' => 'Native blocks', 'text' => 'No HTML blocks, no lock-in.' ) ) ) ) ) ); if ( is_wp_error( $r ) ) { throw new Exception( $r->get_error_message() ); }"
+		}
+	]
+}
