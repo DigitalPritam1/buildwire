@@ -1,4 +1,4 @@
-# BuildWire: AI Page Builder MCP Server for Elementor & Block Editor
+# BuildWire – AI Page Builder MCP Server for Elementor & Block Editor
 
 Free MCP server that lets Claude, ChatGPT and other AI clients build and edit Elementor and block editor pages. Drafts first, one-click undo.
 

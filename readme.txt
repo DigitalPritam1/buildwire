@@ -1,10 +1,10 @@
-=== BuildWire: AI Page Builder MCP Server for Elementor & Block Editor ===
+=== BuildWire – AI Page Builder MCP Server for Elementor & Block Editor ===
 Contributors: digitalpritam
 Tags: mcp, ai, elementor, page builder, block editor
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -188,6 +188,9 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 
 == Changelog ==
 
+= 1.1.5 =
+* Changed: the plugin name now reads "BuildWire – AI Page Builder MCP Server for Elementor & Block Editor".
+
 = 1.1.4 =
 * Security: block markup with inline style attributes, the style attribute or custom colour attributes is refused; colours and sizes come from presets or from build-page sections. GenerateBlocks styles are limited to a fixed list of validated fields.
 * Security: HTML in Elementor settings can no longer carry inline style attributes.
@@ -244,6 +247,9 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 * First release: 27 abilities for Elementor (classic and atomic) and the block editor (core, Kadence Blocks, GenerateBlocks), design tokens, media, draft-first publishing, undo, activity log and per-key permissions on the official MCP Adapter.
 
 == Upgrade Notice ==
+
+= 1.1.5 =
+Name change only; no functional changes.
 
 = 1.1.4 =
 No inline CSS in block markup or Elementor HTML; quieter admin notices.
