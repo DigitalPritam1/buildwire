@@ -2,6 +2,11 @@
 
 All notable changes to BuildWire. Releases are published on [WordPress.org](https://wordpress.org/plugins/buildwire/).
 
+## 1.1.6
+* Fixed: blocks-update-text and blocks-batch-text refused text edits on pages made with build-page, because the section styles build-page writes were counted as new inline CSS. Text edits are now checked only for problems they add.
+* Fixed: publish-page and the edit tools no longer work on a page in the trash, which could publish it with a "__trashed" slug. Undo still restores a trashed page.
+* Tested with WordPress 7.2.
+
 ## 1.1.5
 * Changed: the plugin name now reads "BuildWire – AI Page Builder MCP Server for Elementor & Block Editor".
 

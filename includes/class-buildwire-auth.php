@@ -346,13 +346,17 @@ final class BuildWire_Auth {
 	/**
 	 * May the client change an existing post.
 	 *
-	 * @param int $post_id Post id.
+	 * @param int  $post_id     Post id.
+	 * @param bool $allow_trash Allow a post in the trash (undo restores it).
 	 * @return bool|WP_Error
 	 */
-	public static function can_edit( $post_id ) {
+	public static function can_edit( $post_id, $allow_trash = false ) {
 		$post = get_post( $post_id );
 		if ( ! $post ) {
 			return BuildWire_Util::error( 'not_found', __( 'No post with that id.', 'buildwire' ), array( 'status' => 404 ) );
+		}
+		if ( 'trash' === $post->post_status && ! $allow_trash ) {
+			return BuildWire_Util::error( 'in_trash', __( 'This page is in the trash. Restore it with buildwire/undo or in wp-admin first.', 'buildwire' ) );
 		}
 		if ( ! self::profile_allows( 'draft' ) ) {
 			return self::deny( __( 'This key is read only.', 'buildwire' ) );
@@ -370,11 +374,12 @@ final class BuildWire_Auth {
 	/**
 	 * May the client change publish status.
 	 *
-	 * @param int $post_id Post id.
+	 * @param int  $post_id     Post id.
+	 * @param bool $allow_trash Allow a post in the trash (undo restores it).
 	 * @return bool|WP_Error
 	 */
-	public static function can_publish( $post_id ) {
-		$edit = self::can_edit( $post_id );
+	public static function can_publish( $post_id, $allow_trash = false ) {
+		$edit = self::can_edit( $post_id, $allow_trash );
 		if ( is_wp_error( $edit ) ) {
 			return $edit;
 		}
