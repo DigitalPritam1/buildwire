@@ -187,6 +187,8 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 6. Settings: OAuth sign-in, undo window and default builder.
 7. A full landing page built with one build-page call, using native blocks.
 
+Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openverse, imported with upload-media: Sourdough loaf by muffinn, Walnut Bread by grongar, Sourdough Loaf by Key West Wedding Photography, Croissant by danxoneil and Pastry display by 6SN7 (CC BY 2.0); Pig's Ear cinnamon bun by avlxyz (CC BY-SA 2.0). Sources: https://openverse.org
+
 == Changelog ==
 
 = 1.1.5 =

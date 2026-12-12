@@ -338,4 +338,6 @@ See the [changelog](CHANGELOG.md) or the [Development tab on WordPress.org](http
 
 GPLv2 or later. See [LICENSE](LICENSE).
 
+Sample photos in the screenshots come from Openverse and were imported with BuildWire's own `upload-media` tool: [Sourdough loaf](https://www.flickr.com/photos/26445715@N00/8742390414) by muffinn, [Walnut Bread](https://www.flickr.com/photos/70757891@N00/5625343231) by grongar, [Sourdough Loaf](https://www.flickr.com/photos/58003213@N00/51393975509) by Key West Wedding Photography, [Croissant](https://www.flickr.com/photos/36521980095@N01/14912664000) by danxoneil and [Pastry display](https://www.flickr.com/photos/47800690@N03/4672522083) by 6SN7, all [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/); [Pig's Ear cinnamon bun](https://www.flickr.com/photos/10559879@N00/2476031058) by avlxyz, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+
 Made by [Pritam Sonone](https://profiles.wordpress.org/digitalpritam/). If BuildWire saves you time, a [review on WordPress.org](https://wordpress.org/support/plugin/buildwire/reviews/#new-post) helps other people find it.
