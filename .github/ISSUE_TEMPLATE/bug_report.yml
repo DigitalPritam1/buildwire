@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in BuildWire does not work as described.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for the report. Never paste connection keys, passwords or private page content."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The tool you used, what you asked for, what happened and what you expected. Include any warning BuildWire returned.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "WordPress 7.2, PHP 8.3, BuildWire 1.1.5, MCP Adapter 0.7.2"
+    validations:
+      required: true
+  - type: input
+    id: builder
+    attributes:
+      label: Page builder and theme
+      placeholder: "Elementor 4.4 atomic, Hello Elementor"
+  - type: dropdown
+    id: client
+    attributes:
+      label: AI client
+      options:
+        - Claude.ai
+        - ChatGPT
+        - Claude Code
+        - Claude Desktop
+        - Cursor
+        - Windsurf
+        - VS Code
+        - Other

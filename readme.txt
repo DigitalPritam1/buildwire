@@ -1,10 +1,10 @@
-=== BuildWire: AI Page Builder MCP Server for Elementor & Block Editor ===
+=== BuildWire – AI Page Builder MCP Server for Elementor & Block Editor ===
 Contributors: digitalpritam
 Tags: mcp, ai, elementor, page builder, block editor
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Free MCP server that lets Claude, ChatGPT and other AI clients build and edit El
 
 **BuildWire** is a free WordPress MCP server (Model Context Protocol) and AI page builder. It connects Claude, ChatGPT, Cursor and any other MCP client or AI agent to your WordPress site so they can build and edit real pages in the builder you already use: **Elementor** (classic containers or the new atomic editor) or the **block editor** (core blocks, **Kadence Blocks** or **GenerateBlocks**).
 
-[Try BuildWire in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/DigitalPritam1/buildwire/main/.wordpress-org/blueprints/blueprint.json): a temporary WordPress site in your browser with BuildWire and the MCP Adapter installed and a sample page built by BuildWire. Source code: [github.com/DigitalPritam1/buildwire](https://github.com/DigitalPritam1/buildwire).
+[Try BuildWire in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/DigitalPritam1/buildwire/main/.wordpress-org/blueprints/blueprint.json): a temporary WordPress site in your browser with BuildWire from WordPress.org, the MCP Adapter and a sample page built by BuildWire. Source code: [github.com/DigitalPritam1/buildwire](https://github.com/DigitalPritam1/buildwire).
 
 Every page an AI builds is a normal, fully editable page made of native containers, widgets and blocks. No HTML widgets, no shortcodes, no lock-in. Open it in Elementor or the block editor and keep editing by hand.
 
@@ -180,13 +180,17 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 == Screenshots ==
 
 1. Five-step setup: MCP Adapter, page builder, key, client connection and first prompt, with a live site check.
-2. Claude.ai signs in on your own site: pick what it may do, then Allow or Deny.
+2. Claude.ai and ChatGPT sign in on your own site: pick what the app may do, then Allow or Deny.
 3. Activity log with one-click undo for every AI change.
-4. A blog post written by Claude in the normal block editor.
-5. A landing page built by Claude with BuildWire, open in Elementor.
+4. A blog post written with write-post in the normal block editor, with excerpt and featured image.
+5. A landing page built with BuildWire, open in the Elementor editor.
 6. Settings: OAuth sign-in, undo window and default builder.
+7. A full landing page built with one build-page call, using native blocks.
 
 == Changelog ==
+
+= 1.1.5 =
+* Changed: the plugin name now reads "BuildWire – AI Page Builder MCP Server for Elementor & Block Editor".
 
 = 1.1.4 =
 * Security: block markup with inline style attributes, the style attribute or custom colour attributes is refused; colours and sizes come from presets or from build-page sections. GenerateBlocks styles are limited to a fixed list of validated fields.
@@ -244,6 +248,9 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 * First release: 27 abilities for Elementor (classic and atomic) and the block editor (core, Kadence Blocks, GenerateBlocks), design tokens, media, draft-first publishing, undo, activity log and per-key permissions on the official MCP Adapter.
 
 == Upgrade Notice ==
+
+= 1.1.5 =
+Name change only; no functional changes.
 
 = 1.1.4 =
 No inline CSS in block markup or Elementor HTML; quieter admin notices.
