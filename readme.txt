@@ -1,4 +1,4 @@
-=== BuildWire AI – Page Builder MCP Server for Elementor & Block Editor ===
+=== BuildWire – AI Page Builder MCP Server for Elementor & Block Editor ===
 Contributors: digitalpritam
 Tags: mcp, ai, elementor, page builder, block editor
 Requires at least: 6.9
@@ -200,7 +200,6 @@ Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openvers
 == Changelog ==
 
 = 1.2.0 =
-* Changed: the plugin name now reads "BuildWire AI – Page Builder MCP Server for Elementor & Block Editor".
 * Changed: new light blue look for the admin screens, the sign-in screen and the plugin icon.
 * Changed: BuildWire installs and activates without waiting for the MCP Adapter. Its setup screen installs and activates the adapter from WordPress.org in one click, so a fresh install takes 6 steps instead of 15.
 * New: after a single activation from wp-admin, BuildWire opens its setup screen once. Bulk, network and command-line activations are left alone.
@@ -272,7 +271,7 @@ Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openvers
 == Upgrade Notice ==
 
 = 1.2.0 =
-New name (BuildWire AI) and look. Simpler setup: one click installs the MCP Adapter, and the setup screen opens after activation.
+New look. Simpler setup: one click installs the MCP Adapter, and the setup screen opens after activation.
 
 = 1.1.6 =
 Text edits work again on pages built with build-page; trashed pages can no longer be published by mistake.
