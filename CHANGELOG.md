@@ -3,7 +3,6 @@
 All notable changes to BuildWire. Releases are published on [WordPress.org](https://wordpress.org/plugins/buildwire/).
 
 ## 1.2.0
-* Changed: the plugin name now reads "BuildWire AI – Page Builder MCP Server for Elementor & Block Editor".
 * Changed: new light blue look for the admin screens, the sign-in screen and the plugin icon.
 * Changed: BuildWire installs and activates without waiting for the MCP Adapter. Its setup screen installs and activates the adapter from WordPress.org in one click, so a fresh install takes 6 steps instead of 15.
 * New: after a single activation from wp-admin, BuildWire opens its setup screen once. Bulk, network and command-line activations are left alone.

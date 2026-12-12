@@ -2,7 +2,7 @@
 
 <a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: build WordPress pages with AI prompts. Free MCP server for Claude, ChatGPT, Cursor and AI agents." width="100%"></a>
 
-<h1>BuildWire AI</h1>
+<h1>BuildWire</h1>
 
 <p><b>The free AI page builder MCP server for Elementor and the block editor.</b><br>
 Claude, ChatGPT, Cursor and any MCP client build and edit real WordPress pages.<br>
