@@ -1,10 +1,10 @@
-=== BuildWire – AI Page Builder MCP Server for Elementor & Block Editor ===
+=== BuildWire AI – Page Builder MCP Server for Elementor & Block Editor ===
 Contributors: digitalpritam
 Tags: mcp, ai, elementor, page builder, block editor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.6
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ BuildWire is built on the official WordPress **Abilities API** (WordPress 6.9+) 
 
 = Quick start =
 
-1. Install and activate the **MCP Adapter** plugin (WordPress asks for it automatically) and BuildWire. A welcome notice opens the five-step setup.
+1. Install and activate BuildWire. Its setup screen opens, and one click installs and activates the free **MCP Adapter** plugin from WordPress.org.
 2. **Claude.ai or ChatGPT:** paste your MCP endpoint as a custom connector (see Connect your AI app below). Sign in to your site, pick a permission and click Allow.
 3. **Claude Code, Cursor and others:** create a key in BuildWire > Setup and copy the ready-made command, for example:
    `claude mcp add --transport http buildwire https://your-site.com/wp-json/buildwire/mcp --header "Authorization: Bearer YOUR_KEY"`
@@ -97,13 +97,21 @@ BuildWire stores connection key hashes, settings, page snapshots, font files and
 
 == Installation ==
 
-1. In wp-admin go to Plugins > Add New, search for BuildWire, install and activate. WordPress will also offer to install the required MCP Adapter plugin.
-2. Open BuildWire in the admin menu and create a connection key.
-3. Paste the configuration shown on that screen into your AI client.
+1. In wp-admin go to Plugins > Add New, search for BuildWire, then click Install Now and Activate. The BuildWire setup screen opens.
+2. Click "Install and activate MCP Adapter". BuildWire installs the free, official MCP Adapter plugin from WordPress.org and activates it.
+3. Connect your AI app: paste the MCP endpoint into Claude.ai or ChatGPT, or create a key for Claude Code, Cursor and other clients.
 
-Requirements: WordPress 6.9 or newer (for the Abilities API), PHP 7.4 or newer, the MCP Adapter plugin, and HTTPS for remote AI clients.
+Requirements: WordPress 6.9 or newer (for the Abilities API), PHP 7.4 or newer, the MCP Adapter plugin (installed from the setup screen), and HTTPS for remote AI clients.
 
 == Frequently Asked Questions ==
+
+= Why does BuildWire need the MCP Adapter? =
+
+The MCP Adapter is the official WordPress plugin that lets AI clients talk to a site over MCP. BuildWire adds its page-building tools on top of it. BuildWire's setup screen installs and activates the adapter from WordPress.org in one click; until it is active, BuildWire stays switched off and changes nothing.
+
+= Can I install the MCP Adapter myself? =
+
+Yes. Install and activate "MCP Adapter" from Plugins > Add New, and BuildWire uses it straight away. If your host does not allow installing plugins from the dashboard, ask them to install it.
 
 = How do I connect Claude.ai? =
 
@@ -191,6 +199,13 @@ Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openvers
 
 == Changelog ==
 
+= 1.2.0 =
+* Changed: the plugin name now reads "BuildWire AI – Page Builder MCP Server for Elementor & Block Editor".
+* Changed: new light blue look for the admin screens, the sign-in screen and the plugin icon.
+* Changed: BuildWire installs and activates without waiting for the MCP Adapter. Its setup screen installs and activates the adapter from WordPress.org in one click, so a fresh install takes 6 steps instead of 15.
+* New: after a single activation from wp-admin, BuildWire opens its setup screen once. Bulk, network and command-line activations are left alone.
+* Changed: clear messages when the adapter cannot be installed, for example when the host does not allow installing plugins.
+
 = 1.1.6 =
 * Fixed: blocks-update-text and blocks-batch-text refused text edits on pages made with build-page, because the section styles build-page writes were counted as new inline CSS. Text edits are now checked only for problems they add.
 * Fixed: publish-page and the edit tools no longer work on a page in the trash, which could publish it with a "__trashed" slug. Undo still restores a trashed page.
@@ -255,6 +270,9 @@ Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openvers
 * First release: 27 abilities for Elementor (classic and atomic) and the block editor (core, Kadence Blocks, GenerateBlocks), design tokens, media, draft-first publishing, undo, activity log and per-key permissions on the official MCP Adapter.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+New name (BuildWire AI) and look. Simpler setup: one click installs the MCP Adapter, and the setup screen opens after activation.
 
 = 1.1.6 =
 Text edits work again on pages built with build-page; trashed pages can no longer be published by mistake.

@@ -16,7 +16,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  */
 function buildwire_uninstall_site() {
 	global $wpdb, $wp_filesystem;
-	foreach ( array( 'buildwire_settings', 'buildwire_keys', 'buildwire_db_version', 'buildwire_server_error', 'buildwire_fonts', 'buildwire_onboarding', 'buildwire_oauth_clients' ) as $buildwire_option ) {
+	foreach ( array( 'buildwire_settings', 'buildwire_keys', 'buildwire_db_version', 'buildwire_server_error', 'buildwire_fonts', 'buildwire_onboarding', 'buildwire_activation_redirect', 'buildwire_oauth_clients' ) as $buildwire_option ) {
 		delete_option( $buildwire_option );
 	}
 	foreach ( array( '_buildwire_css', '_buildwire_layout', '_buildwire_preview', '_buildwire_state', '_buildwire_credit' ) as $buildwire_meta_key ) {

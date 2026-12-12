@@ -1,11 +1,10 @@
 <?php
 /**
- * Plugin Name:       BuildWire – AI Page Builder MCP Server for Elementor & Block Editor
+ * Plugin Name:       BuildWire AI – Page Builder MCP Server for Elementor & Block Editor
  * Description:       Free MCP server that lets Claude, ChatGPT and other AI clients build and edit Elementor and block editor pages. Drafts first, one-click undo.
- * Version:           1.1.6
+ * Version:           1.2.0
  * Requires at least: 6.9
  * Requires PHP:      7.4
- * Requires Plugins:  mcp-adapter
  * Author:            Pritam Sonone
  * Author URI:        https://profiles.wordpress.org/digitalpritam/
  * License:           GPL-2.0-or-later
@@ -20,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BUILDWIRE_VERSION', '1.1.6' );
+define( 'BUILDWIRE_VERSION', '1.2.0' );
 define( 'BUILDWIRE_DB_VERSION', '1' );
 define( 'BUILDWIRE_FILE', __FILE__ );
 define( 'BUILDWIRE_DIR', plugin_dir_path( __FILE__ ) );
@@ -56,11 +55,19 @@ register_deactivation_hook( __FILE__, array( 'BuildWire_History', 'deactivate' )
 add_action( 'plugins_loaded', 'buildwire_boot' );
 
 /**
- * Activation: create the history table and queue the setup welcome.
+ * Activation: create the history table, queue the setup welcome, and on a first, single
+ * activation from wp-admin open the setup screen once. The MCP Adapter is not a hard plugin
+ * dependency: BuildWire loads safely without it, and its setup screen installs the adapter
+ * from WordPress.org in one click.
+ *
+ * @param bool $network_wide Whether the plugin is being network activated.
  */
-function buildwire_activate() {
+function buildwire_activate( $network_wide = false ) {
 	BuildWire_History::install();
 	update_option( 'buildwire_onboarding', 1, false );
+	if ( ! $network_wide && ! ( defined( 'WP_CLI' ) && WP_CLI ) && ! BuildWire_Auth::keys() ) {
+		update_option( 'buildwire_activation_redirect', 1, false );
+	}
 }
 
 /**

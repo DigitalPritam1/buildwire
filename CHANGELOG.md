@@ -2,6 +2,13 @@
 
 All notable changes to BuildWire. Releases are published on [WordPress.org](https://wordpress.org/plugins/buildwire/).
 
+## 1.2.0
+* Changed: the plugin name now reads "BuildWire AI – Page Builder MCP Server for Elementor & Block Editor".
+* Changed: new light blue look for the admin screens, the sign-in screen and the plugin icon.
+* Changed: BuildWire installs and activates without waiting for the MCP Adapter. Its setup screen installs and activates the adapter from WordPress.org in one click, so a fresh install takes 6 steps instead of 15.
+* New: after a single activation from wp-admin, BuildWire opens its setup screen once. Bulk, network and command-line activations are left alone.
+* Changed: clear messages when the adapter cannot be installed, for example when the host does not allow installing plugins.
+
 ## 1.1.6
 * Fixed: blocks-update-text and blocks-batch-text refused text edits on pages made with build-page, because the section styles build-page writes were counted as new inline CSS. Text edits are now checked only for problems they add.
 * Fixed: publish-page and the edit tools no longer work on a page in the trash, which could publish it with a "__trashed" slug. Undo still restores a trashed page.
