@@ -4,7 +4,7 @@ Tags: mcp, ai, elementor, page builder, block editor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -191,6 +191,11 @@ Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openvers
 
 == Changelog ==
 
+= 1.1.6 =
+* Fixed: blocks-update-text and blocks-batch-text refused text edits on pages made with build-page, because the section styles build-page writes were counted as new inline CSS. Text edits are now checked only for problems they add.
+* Fixed: publish-page and the edit tools no longer work on a page in the trash, which could publish it with a "__trashed" slug. Undo still restores a trashed page.
+* Tested with WordPress 7.2.
+
 = 1.1.5 =
 * Changed: the plugin name now reads "BuildWire – AI Page Builder MCP Server for Elementor & Block Editor".
 
@@ -250,6 +255,9 @@ Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openvers
 * First release: 27 abilities for Elementor (classic and atomic) and the block editor (core, Kadence Blocks, GenerateBlocks), design tokens, media, draft-first publishing, undo, activity log and per-key permissions on the official MCP Adapter.
 
 == Upgrade Notice ==
+
+= 1.1.6 =
+Text edits work again on pages built with build-page; trashed pages can no longer be published by mistake.
 
 = 1.1.5 =
 Name change only; no functional changes.

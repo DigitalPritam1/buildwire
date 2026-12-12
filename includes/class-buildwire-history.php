@@ -312,7 +312,7 @@ final class BuildWire_History {
 		$restored = isset( $snapshot['post']['post_status'] ) ? (string) $snapshot['post']['post_status'] : '';
 		$now      = get_post_status( $post_id );
 		if ( ! empty( $snapshot['exists'] ) && in_array( $restored, $live, true ) && ! in_array( $now, $live, true ) ) {
-			$allowed = BuildWire_Auth::can_publish( $post_id );
+			$allowed = BuildWire_Auth::can_publish( $post_id, true );
 			if ( is_wp_error( $allowed ) ) {
 				return $allowed;
 			}

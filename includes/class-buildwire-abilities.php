@@ -1072,7 +1072,7 @@ final class BuildWire_Abilities {
 		if ( ! get_post( $post_id ) ) {
 			return BuildWire_Auth::can_create();
 		}
-		return BuildWire_Auth::can_edit( $post_id );
+		return BuildWire_Auth::can_edit( $post_id, true );
 	}
 
 	/**
@@ -1260,6 +1260,7 @@ final class BuildWire_Abilities {
 				return BuildWire_Util::error( 'batch_failed', sprintf( 'Edit %1$d: %2$s Nothing was saved.', $i, $bad->get_error_message() ) );
 			}
 			$count  = 0;
+			$before = $blocks;
 			$blocks = BuildWire_Blocks::replace_text( $blocks, (string) $edit['path'], $find, $replace, $count );
 			if ( is_wp_error( $blocks ) ) {
 				return $blocks;
@@ -1267,7 +1268,7 @@ final class BuildWire_Abilities {
 			if ( 0 === $count ) {
 				return BuildWire_Util::error( 'text_not_found', sprintf( 'Edit %1$d: "%2$s" not found in block %3$s. Nothing was saved.', $i, $find, $edit['path'] ) );
 			}
-			$problems = BuildWire_Blocks::problems_at( $blocks, (string) $edit['path'] );
+			$problems = self::new_problems( $before, $blocks, (string) $edit['path'] );
 			if ( $problems ) {
 				return BuildWire_Util::error( 'batch_failed', sprintf( 'Edit %1$d: %2$s Nothing was saved.', $i, implode( ' ', $problems ) ) );
 			}
@@ -1439,6 +1440,7 @@ final class BuildWire_Abilities {
 			return $bad;
 		}
 		$count  = 0;
+		$before = $blocks;
 		$blocks = BuildWire_Blocks::replace_text( $blocks, (string) $args['path'], $find, $replace, $count );
 		if ( is_wp_error( $blocks ) ) {
 			return $blocks;
@@ -1446,11 +1448,32 @@ final class BuildWire_Abilities {
 		if ( 0 === $count ) {
 			return BuildWire_Util::error( 'text_not_found', __( 'That text was not found in the block. Read the block with get-page detail "full" or "markup".', 'buildwire' ) );
 		}
-		$problems = BuildWire_Blocks::problems_at( $blocks, (string) $args['path'] );
+		$problems = self::new_problems( $before, $blocks, (string) $args['path'] );
 		if ( $problems ) {
 			return BuildWire_Util::error( 'invalid_blocks', __( 'The edited block has problems. Nothing was saved.', 'buildwire' ), array( 'problems' => $problems ) );
 		}
 		return BuildWire_Site::write_blocks( 'buildwire/blocks-update-text', $post_id, $blocks, sprintf( 'Changed text in block %1$s on page %2$d', $args['path'], $post_id ) );
+	}
+
+	/**
+	 * Problems a text edit added to a block. A text edit changes visible text only, so the
+	 * section styles build-page wrote earlier are already on the block and are not counted
+	 * again; any problem the edit adds is.
+	 *
+	 * @param array  $before Blocks before the edit.
+	 * @param array  $after  Blocks after the edit.
+	 * @param string $path   Edited block path.
+	 * @return string[]
+	 */
+	private static function new_problems( array $before, array $after, $path ) {
+		$old = array_count_values( BuildWire_Blocks::problems_at( $before, $path ) );
+		$out = array();
+		foreach ( array_count_values( BuildWire_Blocks::problems_at( $after, $path ) ) as $problem => $times ) {
+			if ( $times > ( isset( $old[ $problem ] ) ? $old[ $problem ] : 0 ) ) {
+				$out[] = $problem;
+			}
+		}
+		return $out;
 	}
 
 	/**
