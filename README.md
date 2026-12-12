@@ -2,7 +2,7 @@
 
 <a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: build WordPress pages with AI prompts. Free MCP server for Claude, ChatGPT, Cursor and AI agents." width="100%"></a>
 
-<h1>BuildWire</h1>
+<h1>BuildWire AI</h1>
 
 <p><b>The free AI page builder MCP server for Elementor and the block editor.</b><br>
 Claude, ChatGPT, Cursor and any MCP client build and edit real WordPress pages.<br>
@@ -162,10 +162,10 @@ Every AI change, which client made it and on which page. Undo restores the page 
 
 ## Quick start
 
-**Requirements:** WordPress 6.9 or newer, PHP 7.4 or newer, the [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, and HTTPS for remote AI clients.
+**Requirements:** WordPress 6.9 or newer, PHP 7.4 or newer, the [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin (BuildWire installs it for you), and HTTPS for remote AI clients.
 
-1. In wp-admin go to **Plugins > Add New**, search for **BuildWire**, install and activate. WordPress offers to install the MCP Adapter too.
-2. Open **BuildWire** in the admin menu. The setup screen walks you through five steps and turns green as each one completes.
+1. In wp-admin go to **Plugins > Add New**, search for **BuildWire**, click **Install Now** and **Activate**. The BuildWire setup screen opens.
+2. Click **Install and activate MCP Adapter**. One click installs the free, official adapter from WordPress.org.
 3. Connect your AI app (below), then try a first prompt:
 
    > Use BuildWire to read my design tokens, then build a draft home page for my business and give me the preview link.

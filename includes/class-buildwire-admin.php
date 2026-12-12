@@ -58,6 +58,10 @@ final class BuildWire_Admin {
 		add_action( 'admin_notices', array( __CLASS__, 'adapter_notice' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'welcome_notice' ) );
 		add_action( 'admin_post_buildwire_dismiss_welcome', array( __CLASS__, 'dismiss_welcome' ) );
+		add_action( 'admin_post_buildwire_setup_adapter', array( __CLASS__, 'setup_adapter' ) );
+		add_action( 'admin_init', array( __CLASS__, 'maybe_redirect' ), 1 );
+		add_action( 'activated_plugin', array( __CLASS__, 'forget_site_check' ) );
+		add_action( 'deactivated_plugin', array( __CLASS__, 'forget_site_check' ) );
 		add_action( 'admin_post_buildwire_activate_plugin', array( __CLASS__, 'activate_companion' ) );
 		add_action( 'admin_post_buildwire_recheck', array( __CLASS__, 'recheck' ) );
 		add_filter( 'install_plugin_complete_actions', array( __CLASS__, 'install_actions' ), 10, 3 );
@@ -69,8 +73,8 @@ final class BuildWire_Admin {
 	 */
 	public static function menu() {
 		self::$hook = add_menu_page(
-			__( 'BuildWire', 'buildwire' ),
-			__( 'BuildWire', 'buildwire' ),
+			__( 'BuildWire AI', 'buildwire' ),
+			__( 'BuildWire AI', 'buildwire' ),
 			self::CAP,
 			self::SLUG,
 			array( __CLASS__, 'render' ),
@@ -201,7 +205,11 @@ final class BuildWire_Admin {
 		$all   = self::companions();
 		$file  = $all[ $slug ][0];
 		$state = self::plugin_state( $file );
-		if ( 'installed' === $state && current_user_can( 'activate_plugin', $file ) ) {
+		if ( 'mcp-adapter' === $slug && 'missing' === $state && current_user_can( 'install_plugins' ) ) {
+			// The required adapter installs and activates in one click; optional builders use the core screen.
+			$url  = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_setup_adapter' ), 'buildwire_setup_adapter' );
+			$text = __( 'Install and activate MCP Adapter', 'buildwire' );
+		} elseif ( 'installed' === $state && current_user_can( 'activate_plugin', $file ) ) {
 			$url  = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_activate_plugin&plugin=' . $slug ), 'buildwire_activate_plugin' );
 			/* translators: %s: plugin name. */
 			$text = sprintf( __( 'Activate %s', 'buildwire' ), $label );
@@ -225,6 +233,10 @@ final class BuildWire_Admin {
 		}
 		// Shown only where it is relevant: the Plugins screen and BuildWire's own screen.
 		if ( ! self::is_screen() && ! self::is_plugins_screen() ) {
+			return;
+		}
+		// The setup tab shows the same button as its first step.
+		if ( self::is_screen() && in_array( sanitize_key( self::nav_arg( 'tab' ) ), array( '', 'connect' ), true ) ) {
 			return;
 		}
 		$installed = 'installed' === self::plugin_state( 'mcp-adapter/mcp-adapter.php' );
@@ -332,6 +344,8 @@ final class BuildWire_Admin {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
 		}
 		$result = activate_plugin( $all[ $slug ][0] );
+		// The site check result depends on active plugins, so run it fresh next time.
+		delete_transient( 'buildwire_site_check' );
 		self::back( 'connect', is_wp_error( $result ) ? 'plugin_error' : 'plugin_active' );
 	}
 
@@ -351,6 +365,88 @@ final class BuildWire_Admin {
 			}
 		}
 		return $actions;
+	}
+
+	/**
+	 * Run the site check fresh after any plugin is switched on or off, since a security
+	 * plugin or the MCP Adapter changes its result.
+	 */
+	public static function forget_site_check() {
+		delete_transient( 'buildwire_site_check' );
+	}
+
+	/**
+	 * Open the setup screen once after a single activation from wp-admin. Never on bulk or
+	 * network activation, AJAX, REST, cron, or for users who cannot use the screen.
+	 */
+	public static function maybe_redirect() {
+		if ( ! get_option( 'buildwire_activation_redirect' ) ) {
+			return;
+		}
+		// Clear the flag first, so the screen opens at most once.
+		delete_option( 'buildwire_activation_redirect' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- core flag for bulk activation; only read to skip the redirect.
+		$bulk = isset( $_GET['activate-multi'] );
+		if ( $bulk || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_network_admin() || headers_sent() || ! current_user_can( self::CAP ) ) {
+			return;
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG ) );
+		exit;
+	}
+
+	/**
+	 * Install the MCP Adapter from WordPress.org and activate it, after a click on the setup
+	 * screen. Only this one plugin, only from WordPress.org, only for users who may install
+	 * and activate plugins.
+	 */
+	public static function setup_adapter() {
+		check_admin_referer( 'buildwire_setup_adapter' );
+		$file = 'mcp-adapter/mcp-adapter.php';
+		// The site check result depends on the adapter, so run it fresh next time.
+		delete_transient( 'buildwire_site_check' );
+		if ( BuildWire_Server::adapter_active() ) {
+			self::back( 'connect', 'adapter_ready' );
+		}
+		$state = self::plugin_state( $file );
+		if ( 'installed' === $state ) {
+			if ( ! current_user_can( 'activate_plugin', $file ) ) {
+				self::back( 'connect', 'adapter_no_permission' );
+			}
+			$active = activate_plugin( $file );
+			self::back( 'connect', is_wp_error( $active ) ? 'adapter_activate_failed' : 'adapter_ready' );
+		}
+		if ( ! current_user_can( 'install_plugins' ) || ! current_user_can( 'activate_plugins' ) ) {
+			self::back( 'connect', 'adapter_no_permission' );
+		}
+		if ( ! wp_is_file_mod_allowed( 'buildwire_setup_adapter' ) ) {
+			self::back( 'connect', 'adapter_file_mods_off' );
+		}
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		if ( 'direct' !== get_filesystem_method() ) {
+			// The host needs FTP or SSH details: let the core install screen ask for them.
+			wp_safe_redirect( wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=mcp-adapter' ), 'install-plugin_mcp-adapter' ) );
+			exit;
+		}
+		$api = plugins_api(
+			'plugin_information',
+			array(
+				'slug'   => 'mcp-adapter',
+				'fields' => array( 'sections' => false ),
+			)
+		);
+		if ( is_wp_error( $api ) || empty( $api->download_link ) ) {
+			self::back( 'connect', 'adapter_install_failed' );
+		}
+		$upgrader = new Plugin_Upgrader( new WP_Ajax_Upgrader_Skin() );
+		$result   = $upgrader->install( $api->download_link );
+		if ( is_wp_error( $result ) || ! $result ) {
+			self::back( 'connect', 'adapter_install_failed' );
+		}
+		wp_clean_plugins_cache();
+		$active = activate_plugin( $file );
+		self::back( 'connect', is_wp_error( $active ) ? 'adapter_activate_failed' : 'adapter_ready' );
 	}
 
 	/**
@@ -555,9 +651,9 @@ final class BuildWire_Admin {
 		$adapter  = BuildWire_Server::adapter_active();
 		delete_option( 'buildwire_onboarding' );
 		echo '<div class="wrap bw-app">';
-		echo '<h1 class="screen-reader-text">' . esc_html__( 'BuildWire', 'buildwire' ) . '</h1>';
+		echo '<h1 class="screen-reader-text">' . esc_html__( 'BuildWire AI', 'buildwire' ) . '</h1>';
 		echo '<header class="bw-hero"><div class="bw-hero__top">';
-		echo '<div class="bw-hero__brand">' . wp_kses_post( self::mark() ) . '<div><p class="bw-hero__title">BuildWire <span class="bw-version">v' . esc_html( BUILDWIRE_VERSION ) . '</span></p><p class="bw-hero__lede">' . esc_html__( 'Claude and other AI clients build and edit your pages through MCP. Every page starts as a draft, and every change can be undone.', 'buildwire' ) . '</p></div></div>';
+		echo '<div class="bw-hero__brand">' . wp_kses_post( self::mark() ) . '<div><p class="bw-hero__title">' . esc_html__( 'BuildWire AI', 'buildwire' ) . ' <span class="bw-version">v' . esc_html( BUILDWIRE_VERSION ) . '</span></p><p class="bw-hero__lede">' . esc_html__( 'Claude and other AI clients build and edit your pages through MCP. Every page starts as a draft, and every change can be undone.', 'buildwire' ) . '</p></div></div>';
 		echo '<div class="bw-hero__status">';
 		$live_key = self::live_key();
 		if ( $live_key ) {
@@ -615,6 +711,11 @@ final class BuildWire_Admin {
 			'plugin_active' => array( 'ok', __( 'Plugin activated. BuildWire picks it up straight away.', 'buildwire' ) ),
 			'rechecked'     => array( 'ok', __( 'Site check ran again. Results are below.', 'buildwire' ) ),
 			'plugin_error'  => array( 'warn', __( 'That plugin couldn\'t be activated. Open the Plugins screen to see why.', 'buildwire' ) ),
+			'adapter_ready'           => array( 'ok', __( 'MCP Adapter is installed and active. Next, create a key or connect Claude.ai or ChatGPT.', 'buildwire' ) ),
+			'adapter_install_failed'  => array( 'warn', __( 'WordPress could not download the MCP Adapter. Try again, or install it from Plugins, Add New.', 'buildwire' ) ),
+			'adapter_activate_failed' => array( 'warn', __( 'The MCP Adapter was installed but could not be activated. Activate it on the Plugins screen.', 'buildwire' ) ),
+			'adapter_file_mods_off'   => array( 'warn', __( 'This site does not allow installing plugins from the dashboard. Ask your host to install the MCP Adapter plugin.', 'buildwire' ) ),
+			'adapter_no_permission'   => array( 'warn', __( 'Only a site administrator can install plugins. Ask them to install and activate the MCP Adapter plugin.', 'buildwire' ) ),
 		);
 		if ( isset( $messages[ $code ] ) ) {
 			echo '<div class="bw-toast bw-toast--' . esc_attr( $messages[ $code ][0] ) . '" role="status">' . wp_kses_post( self::icon( 'ok' === $messages[ $code ][0] ? 'yes-alt' : 'warning' ) ) . esc_html( $messages[ $code ][1] ) . '</div>';
@@ -679,7 +780,7 @@ final class BuildWire_Admin {
 			/* translators: %s: version. */
 			$help = sprintf( __( 'MCP Adapter %s is active. It is the official WordPress plugin that lets AI clients talk to your site.', 'buildwire' ), BuildWire_Server::adapter_version() );
 		} else {
-			$help = __( 'Required. The official, free MCP Adapter plugin lets AI clients talk to your site. BuildWire stays switched off until it is active.', 'buildwire' );
+			$help = __( 'BuildWire needs the free, official MCP Adapter plugin from WordPress.org to talk to AI clients. One click installs and activates it.', 'buildwire' );
 		}
 		self::step_open( 1, $adapter, __( 'Install the MCP Adapter', 'buildwire' ), $help );
 		if ( $host ) {
