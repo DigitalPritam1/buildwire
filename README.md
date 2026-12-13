@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: build WordPress pages with AI prompts. Free MCP server for Claude, ChatGPT, Cursor and AI agents." width="100%"></a>
+<img src="assets/icon-animated.svg" alt="BuildWire logo" width="140" height="140">
 
 <h1>BuildWire</h1>
 
@@ -30,6 +30,8 @@ Drafts first. One-click undo. No account, no cloud relay, no limits.</p>
 </p>
 
 </div>
+
+<a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: build WordPress pages with AI prompts. Free MCP server for Claude, ChatGPT, Cursor and AI agents." width="100%"></a>
 
 ---
 
