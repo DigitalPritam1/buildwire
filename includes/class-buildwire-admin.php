@@ -1110,6 +1110,11 @@ final class BuildWire_Admin {
 		foreach ( BuildWire_Auth::grantable_profiles() as $slug => $profile ) {
 			echo '<label class="bw-choice"><input type="radio" name="key_profile" value="' . esc_attr( $slug ) . '"' . checked( 'draft', $slug, false ) . ' /><span><strong>' . esc_html( $profile['label'] ) . ( 'draft' === $slug ? ' <span class="bw-tag bw-tag--accent">' . esc_html__( 'Recommended', 'buildwire' ) . '</span>' : '' ) . '</strong><em>' . esc_html( $profile['help'] ) . '</em></span></label>';
 		}
+		$all_profiles = BuildWire_Auth::profiles();
+		if ( isset( $all_profiles['admin'] ) && ! isset( BuildWire_Auth::grantable_profiles()['admin'] ) && current_user_can( 'manage_options' ) ) {
+			// Show why Site admin is missing instead of hiding it silently.
+			echo '<div class="bw-choice is-disabled" aria-disabled="true"><input type="radio" disabled /><span><strong>' . esc_html( $all_profiles['admin']['label'] ) . ' <span class="bw-tag">' . esc_html__( 'Off', 'buildwire' ) . '</span></strong><em>' . esc_html( $all_profiles['admin']['help'] ) . '</em><em class="bw-choice__why">' . esc_html__( 'Turn on "Allow admin tools" on the Safety screen to create Site admin keys.', 'buildwire' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG . '-safety' ) ) . '">' . esc_html__( 'Open Safety', 'buildwire' ) . '</a></em></span></div>';
+		}
 		echo '</div></fieldset>';
 		echo '<div class="bw-row"><label class="bw-field"><span>' . esc_html__( 'Limit to page ids (optional)', 'buildwire' ) . '</span><input name="key_pages" type="text" placeholder="12, 48" /></label></div>';
 		echo '<button type="submit" class="bw-btn bw-btn--primary">' . wp_kses_post( self::icon( 'admin-network' ) ) . esc_html__( 'Create key', 'buildwire' ) . '</button>';
@@ -1345,7 +1350,7 @@ final class BuildWire_Admin {
 			echo '<h1>' . esc_html__( 'Which AI app will you use?', 'buildwire' ) . '</h1><p class="bw-lede">' . esc_html__( 'Apps marked "Paste a URL" sign in on your site, so you do not need a key. For the others, create a key on the next step.', 'buildwire' ) . '</p>';
 			echo '<div class="bw-wizard__apps">';
 			foreach ( BuildWire_Clients::all() as $id => $c ) {
-				echo '<a class="bw-client-card" href="' . esc_url( add_query_arg( 'client', $id, $goto( 3 ) ) ) . '"><strong>' . esc_html( $c[0] ) . '</strong><span class="bw-tag' . ( 'oauth' === $c[1] ? ' bw-tag--accent' : '' ) . '">' . esc_html( 'oauth' === $c[1] ? __( 'Paste a URL', 'buildwire' ) : __( 'Needs a key', 'buildwire' ) ) . '</span></a>';
+				echo '<a class="bw-client-card" href="' . esc_url( add_query_arg( 'client', $id, $goto( 3 ) ) ) . '">' . wp_kses_post( BuildWire_Clients::mark( $id ) ) . '<strong>' . esc_html( $c[0] ) . '</strong><span class="bw-tag' . ( 'oauth' === $c[1] ? ' bw-tag--accent' : '' ) . '">' . esc_html( 'oauth' === $c[1] ? __( 'Paste a URL', 'buildwire' ) : __( 'Needs a key', 'buildwire' ) ) . '</span></a>';
 			}
 			echo '</div>';
 		} elseif ( 3 === $step ) {

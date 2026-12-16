@@ -86,6 +86,36 @@ final class BuildWire_Clients {
 	}
 
 	/**
+	 * Small lettered badge for an AI app card. BuildWire's own marks, not the apps' logos,
+	 * so nothing trademarked or non-GPL ships with the plugin.
+	 *
+	 * @param string $id App id.
+	 * @return string HTML.
+	 */
+	public static function mark( $id ) {
+		$marks = array(
+			'claude-ai'      => array( 'C', '#a8502a' ),
+			'chatgpt'        => array( 'G', '#0b7a5f' ),
+			'claude-code'    => array( 'CC', '#a8502a' ),
+			'claude-desktop' => array( 'CD', '#a8502a' ),
+			'cursor'         => array( 'Cu', '#1f2328' ),
+			'vscode'         => array( 'VS', '#0067b8' ),
+			'windsurf'       => array( 'W', '#0b6f66' ),
+			'gemini-cli'     => array( 'Ge', '#1a66d6' ),
+			'codex'          => array( 'Cx', '#0b7a5f' ),
+			'cline'          => array( 'Cl', '#6d4fc2' ),
+			'zed'            => array( 'Z', '#084ccf' ),
+			'lm-studio'      => array( 'LM', '#4f46e5' ),
+			'goose'          => array( 'Go', '#1f2328' ),
+			'continue'       => array( 'Co', '#b4400b' ),
+			'le-chat'        => array( 'M', '#b4400b' ),
+			'custom'         => array( '+', '#5b6275' ),
+		);
+		$m = isset( $marks[ $id ] ) ? $marks[ $id ] : array( strtoupper( substr( $id, 0, 1 ) ), '#5b6275' );
+		return '<span class="bw-mark" style="background:' . esc_attr( $m[1] ) . '" aria-hidden="true">' . esc_html( $m[0] ) . '</span>';
+	}
+
+	/**
 	 * Claude Desktop extension: one file to double-click, with this site's address filled in.
 	 */
 	private static function render_extension_box() {
@@ -192,7 +222,7 @@ final class BuildWire_Clients {
 		echo '<div class="bw-clients"><input type="search" class="bw-clients__search" placeholder="' . esc_attr__( 'Find your AI app', 'buildwire' ) . '" aria-label="' . esc_attr__( 'Find your AI app', 'buildwire' ) . '" /><div class="bw-clients__grid" role="tablist">';
 		$first = true;
 		foreach ( self::all( $key ) as $id => $c ) {
-			echo '<button type="button" role="tab" class="bw-client-card' . ( $first ? ' is-active' : '' ) . '" data-client="' . esc_attr( $id ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '"><strong>' . esc_html( $c[0] ) . '</strong><span class="bw-tag' . ( 'oauth' === $c[1] ? ' bw-tag--accent' : '' ) . '">' . esc_html( $kinds[ $c[1] ] ) . '</span></button>';
+			echo '<button type="button" role="tab" class="bw-client-card' . ( $first ? ' is-active' : '' ) . '" data-client="' . esc_attr( $id ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '">' . self::mark( $id ) . '<strong>' . esc_html( $c[0] ) . '</strong><span class="bw-tag' . ( 'oauth' === $c[1] ? ' bw-tag--accent' : '' ) . '">' . esc_html( $kinds[ $c[1] ] ) . '</span></button>';
 			$first = false;
 		}
 		echo '</div>';

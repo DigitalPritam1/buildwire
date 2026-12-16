@@ -360,3 +360,9 @@
 .bw-ext img{flex:none;border-radius:10px}
 .bw-ext strong{display:block;font-size:14px}
 .bw-ext .bw-howto{margin-top:8px}
+.bw-choice.is-disabled{opacity:.75;cursor:default;background:var(--soft)}
+.bw-choice__why{display:block;margin-top:6px;color:var(--warn)!important;font-style:normal}
+.bw-choice__why a{color:var(--accent)}
+.bw-app .bw-client-card{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:4px;align-items:center}
+.bw-client-card>strong,.bw-client-card>.bw-tag{grid-column:2;justify-self:start}
+.bw-mark{grid-row:span 2;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;color:#fff;font-size:13px;font-weight:700;letter-spacing:-.02em;line-height:1}
