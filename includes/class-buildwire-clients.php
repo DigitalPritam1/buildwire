@@ -86,6 +86,102 @@ final class BuildWire_Clients {
 	}
 
 	/**
+	 * Claude Desktop extension: one file to double-click, with this site's address filled in.
+	 */
+	private static function render_extension_box() {
+		$url = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_mcpb' ), 'buildwire_mcpb' );
+		echo '<div class="bw-ext"><img src="' . esc_url( BUILDWIRE_URL . 'assets/mcpb/icon.png' ) . '" alt="" width="44" height="44" loading="lazy" /><div><strong>' . esc_html__( 'Easiest: install the BuildWire extension', 'buildwire' ) . '</strong><ol class="bw-howto"><li>' . esc_html__( 'Download the extension below. Your site address is already in it.', 'buildwire' ) . '</li><li>' . esc_html__( 'Double-click the file, or in Claude Desktop open Settings, Extensions, Install Extension.', 'buildwire' ) . '</li><li>' . esc_html__( 'Click Install and paste a BuildWire key from this screen when Claude asks.', 'buildwire' ) . '</li></ol><p><a class="bw-btn bw-btn--primary" href="' . esc_url( $url ) . '">' . esc_html__( 'Download for Claude Desktop', 'buildwire' ) . '</a></p><p class="bw-hint">' . esc_html__( 'Works with sites on localhost too, because the extension runs on your computer. Or add BuildWire by hand with the config below.', 'buildwire' ) . '</p></div></div>';
+	}
+
+	/**
+	 * The manifest of the Claude Desktop extension (MCPB format).
+	 *
+	 * @return array
+	 */
+	public static function mcpb_manifest() {
+		return array(
+			'manifest_version' => '0.3',
+			'name'             => 'buildwire',
+			'display_name'     => 'BuildWire',
+			'version'          => BUILDWIRE_VERSION,
+			'description'      => 'Run your WordPress site from Claude: pages, posts, media, menus and more, through the BuildWire plugin.',
+			'long_description' => 'Connects Claude Desktop to the BuildWire plugin on your WordPress site. New pages start as drafts, page changes can be undone, and each key only gets the access you give it. Needs the free BuildWire plugin and a BuildWire key from BuildWire, Setup.',
+			'author'           => array(
+				'name' => 'Pritam Sonone',
+				'url'  => 'https://profiles.wordpress.org/digitalpritam/',
+			),
+			'homepage'         => 'https://wordpress.org/plugins/buildwire/',
+			'support'          => 'https://wordpress.org/support/plugin/buildwire/',
+			'icon'             => 'icon.png',
+			'license'          => 'GPL-2.0-or-later',
+			'keywords'         => array( 'wordpress', 'elementor', 'blocks', 'website', 'cms' ),
+			'server'           => array(
+				'type'        => 'node',
+				'entry_point' => 'server/index.js',
+				'mcp_config'  => array(
+					'command' => 'node',
+					'args'    => array( '${__dirname}/server/index.js' ),
+					'env'     => array(
+						'BUILDWIRE_SITE' => '${user_config.site_url}',
+						'BUILDWIRE_KEY'  => '${user_config.api_key}',
+					),
+				),
+			),
+			'tools_generated'  => true,
+			'compatibility'    => array(
+				'platforms' => array( 'darwin', 'win32', 'linux' ),
+				'runtimes'  => array( 'node' => '>=18.0.0' ),
+			),
+			'user_config'      => array(
+				'site_url' => array(
+					'type'        => 'string',
+					'title'       => 'Site address',
+					'description' => 'Your WordPress site address, for example https://example.com',
+					'required'    => true,
+					'default'     => home_url( '/' ),
+				),
+				'api_key'  => array(
+					'type'        => 'string',
+					'title'       => 'BuildWire key',
+					'description' => 'Create one in WordPress under BuildWire, Setup. It starts with bw_.',
+					'sensitive'   => true,
+					'required'    => true,
+				),
+			),
+		);
+	}
+
+	/**
+	 * Send the Claude Desktop extension (.mcpb, a zip) for this site.
+	 */
+	public static function download_mcpb() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
+		}
+		check_admin_referer( 'buildwire_mcpb' );
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			wp_die( esc_html__( 'This server cannot create zip files (the PHP zip extension is missing). Add BuildWire to Claude Desktop with the config on the Setup screen instead.', 'buildwire' ) );
+		}
+		$tmp = wp_tempnam( 'buildwire.mcpb' );
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $tmp, ZipArchive::OVERWRITE ) ) {
+			wp_die( esc_html__( 'The extension file could not be created.', 'buildwire' ) );
+		}
+		$zip->addFromString( 'manifest.json', (string) wp_json_encode( self::mcpb_manifest(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
+		$zip->addFile( BUILDWIRE_DIR . 'assets/mcpb/server/index.js', 'server/index.js' );
+		$zip->addFile( BUILDWIRE_DIR . 'assets/mcpb/icon.png', 'icon.png' );
+		$zip->close();
+		$host = sanitize_file_name( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		nocache_headers();
+		header( 'Content-Type: application/zip' );
+		header( 'Content-Disposition: attachment; filename="buildwire-' . $host . '.mcpb"' );
+		header( 'Content-Length: ' . filesize( $tmp ) );
+		readfile( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming a generated download.
+		wp_delete_file( $tmp );
+		exit;
+	}
+
+	/**
 	 * Render the grid and the per-client panels.
 	 *
 	 * @param string $key Key for the snippets.
@@ -102,7 +198,11 @@ final class BuildWire_Clients {
 		echo '</div>';
 		$first = true;
 		foreach ( self::all( $key ) as $id => $c ) {
-			echo '<div class="bw-client-panel' . ( $first ? ' is-active' : '' ) . '" id="bw-cl-' . esc_attr( $id ) . '"><p class="bw-muted">' . esc_html( $c[2] ) . '</p><ol class="bw-howto">';
+			echo '<div class="bw-client-panel' . ( $first ? ' is-active' : '' ) . '" id="bw-cl-' . esc_attr( $id ) . '">';
+			if ( 'claude-desktop' === $id ) {
+				self::render_extension_box();
+			}
+			echo '<p class="bw-muted">' . esc_html( $c[2] ) . '</p><ol class="bw-howto">';
 			foreach ( $c[3] as $step ) {
 				echo '<li>' . esc_html( $step ) . '</li>';
 			}

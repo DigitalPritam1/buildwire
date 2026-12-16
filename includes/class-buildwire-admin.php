@@ -76,6 +76,7 @@ final class BuildWire_Admin {
 		add_action( 'admin_notices', array( __CLASS__, 'news_notice' ) );
 		add_action( 'admin_post_buildwire_dismiss_news', array( __CLASS__, 'dismiss_news' ) );
 		add_action( 'admin_post_buildwire_hide_more', array( __CLASS__, 'hide_more' ) );
+		add_action( 'admin_post_buildwire_mcpb', array( 'BuildWire_Clients', 'download_mcpb' ) );
 		add_filter( 'plugin_row_meta', array( __CLASS__, 'row_meta' ), 10, 2 );
 		add_action( 'admin_post_buildwire_dismiss_welcome', array( __CLASS__, 'dismiss_welcome' ) );
 		add_action( 'admin_post_buildwire_setup_adapter', array( __CLASS__, 'setup_adapter' ) );

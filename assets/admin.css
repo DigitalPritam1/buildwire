@@ -356,3 +356,7 @@
 .bw-app.is-loading .bw-tabs::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:35%;border-radius:3px;background:var(--accent);animation:bw-progress 1s ease-in-out infinite}
 @keyframes bw-progress{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 @media (prefers-reduced-motion:reduce){.bw-app.is-loading .bw-tabs::after{animation:none;width:100%;opacity:.6}}
+.bw-ext{display:flex;gap:14px;align-items:flex-start;padding:16px;margin:0 0 16px;border:1px solid #c9d4fb;border-radius:14px;background:linear-gradient(180deg,#f5f7ff,#fff)}
+.bw-ext img{flex:none;border-radius:10px}
+.bw-ext strong{display:block;font-size:14px}
+.bw-ext .bw-howto{margin-top:8px}
