@@ -198,11 +198,11 @@ final class BuildWire_Toolsets {
 			$allowed = array_merge( $allowed, self::elementor_native() );
 		}
 		if ( ! in_array( $ability, $allowed, true ) ) {
-			return BuildWire_Util::error( 'buildwire_unknown_tool', __( 'That tool is not in this toolset, or it is switched off. Call action "discover" to list the tools.', 'buildwire' ) );
+			return BuildWire_Util::error( 'unknown_tool', __( 'That tool is not in this toolset, or it is switched off. Call action "discover" to list the tools.', 'buildwire' ) );
 		}
 		$object = wp_get_ability( $ability );
 		if ( ! $object ) {
-			return BuildWire_Util::error( 'buildwire_unknown_tool', __( 'That tool is not registered on this site.', 'buildwire' ) );
+			return BuildWire_Util::error( 'unknown_tool', __( 'That tool is not registered on this site.', 'buildwire' ) );
 		}
 		if ( 'info' === $action ) {
 			BuildWire_Log::add( 'buildwire/toolset-' . $set, 'info', true, '', 0, 0 );
@@ -222,7 +222,7 @@ final class BuildWire_Toolsets {
 		// and the AI client needs the reason to tell the user what to change.
 		$allowed_now = $object->check_permissions( $input );
 		if ( true !== $allowed_now ) {
-			return is_wp_error( $allowed_now ) ? $allowed_now : BuildWire_Util::error( 'buildwire_forbidden', __( 'This key cannot run that tool.', 'buildwire' ) );
+			return is_wp_error( $allowed_now ) ? $allowed_now : BuildWire_Util::error( 'forbidden', __( 'This key cannot run that tool.', 'buildwire' ) );
 		}
 		if ( 0 === strpos( $ability, 'elementor/' ) ) {
 			return BuildWire_Log::timed(
