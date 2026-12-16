@@ -404,7 +404,10 @@ final class BuildWire_Ab_Structure {
 		$r   = 'BuildWire_Reg';
 		$cap = $r::cap( 'edit_theme_options' );
 		$sidebars = static function () {
-			return (array) wp_get_sidebars_widgets();
+			$all = get_option( 'sidebars_widgets', array() );
+			$all = is_array( $all ) ? $all : array();
+			unset( $all['array_version'] );
+			return $all;
 		};
 		$save = static function ( array $all ) {
 			wp_set_sidebars_widgets( $all );
