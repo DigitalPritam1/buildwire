@@ -783,7 +783,7 @@ final class BuildWire_Admin {
 	 */
 	private static function current_tab() {
 		$tab = self::screen_tab();
-		if ( 'connect' === $tab ) {
+		if ( 'connect' === $tab || '' === $tab ) {
 			$arg = sanitize_key( self::nav_arg( 'tab' ) );
 			$tab = isset( self::tabs()[ $arg ] ) ? $arg : 'connect';
 		}
@@ -947,13 +947,23 @@ final class BuildWire_Admin {
 		}
 		echo wp_kses_post( self::pill( wp_is_block_theme() ? __( 'Block theme', 'buildwire' ) : __( 'Classic theme', 'buildwire' ), 'off' ) );
 		echo '</div></div>';
+		$news_label = __( "What's new", 'buildwire' );
+		$tour_label = __( 'Take the tour', 'buildwire' );
 		echo '<nav class="bw-tabs" aria-label="' . esc_attr__( 'BuildWire sections', 'buildwire' ) . '">';
 		foreach ( $tabs as $slug => $item ) {
 			$url = self::url( $slug );
 			echo '<a class="bw-tab' . ( $slug === $tab ? ' is-active' : '' ) . '" data-bw-tab="' . esc_attr( $slug ) . '" href="' . esc_url( $url ) . '"' . ( $slug === $tab ? ' aria-current="page"' : '' ) . '>' . wp_kses_post( self::icon( $item[1] ) ) . esc_html( $item[0] ) . '</a>';
 		}
-		echo '<span class="bw-tabs__extra"><button type="button" class="bw-link" data-bw-news-open>' . esc_html__( "What's new", 'buildwire' ) . '</button><button type="button" class="bw-link" data-bw-tour-start>' . esc_html__( 'Take the tour', 'buildwire' ) . '</button></span>';
-		echo '</nav></header>';
+		echo '<span class="bw-tabs__extra">';
+		echo '<button type="button" class="bw-pillbtn" data-bw-news-open title="' . esc_attr( $news_label ) . '" aria-label="' . esc_attr( $news_label ) . '">' . wp_kses_post( self::icon( 'megaphone' ) ) . '<span class="bw-pillbtn__text">' . esc_html( $news_label ) . '</span>' . ( self::news_due() ? '<i class="bw-pillbtn__dot" aria-hidden="true"></i>' : '' ) . '</button>';
+		echo '<button type="button" class="bw-pillbtn" data-bw-tour-start title="' . esc_attr( $tour_label ) . '" aria-label="' . esc_attr( $tour_label ) . '">' . wp_kses_post( self::icon( 'controls-play' ) ) . '<span class="bw-pillbtn__text">' . esc_html( $tour_label ) . '</span></button>';
+		echo '</span>';
+		echo '</nav>';
+		// The same two buttons in the header corner for narrow screens, where the tab row scrolls.
+		echo '<span class="bw-hero__help">';
+		echo '<button type="button" class="bw-pillbtn" data-bw-news-open title="' . esc_attr( $news_label ) . '" aria-label="' . esc_attr( $news_label ) . '">' . wp_kses_post( self::icon( 'megaphone' ) ) . ( self::news_due() ? '<i class="bw-pillbtn__dot" aria-hidden="true"></i>' : '' ) . '</button>';
+		echo '<button type="button" class="bw-pillbtn" data-bw-tour-start title="' . esc_attr( $tour_label ) . '" aria-label="' . esc_attr( $tour_label ) . '">' . wp_kses_post( self::icon( 'controls-play' ) ) . '</button>';
+		echo '</span></header>';
 		self::notice();
 		self::render_whats_new();
 		if ( 'activity' === $tab ) {
