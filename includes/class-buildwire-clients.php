@@ -222,7 +222,7 @@ final class BuildWire_Clients {
 		echo '<div class="bw-clients"><input type="search" class="bw-clients__search" placeholder="' . esc_attr__( 'Find your AI app', 'buildwire' ) . '" aria-label="' . esc_attr__( 'Find your AI app', 'buildwire' ) . '" /><div class="bw-clients__grid" role="tablist">';
 		$first = true;
 		foreach ( self::all( $key ) as $id => $c ) {
-			echo '<button type="button" role="tab" class="bw-client-card' . ( $first ? ' is-active' : '' ) . '" data-client="' . esc_attr( $id ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '">' . self::mark( $id ) . '<strong>' . esc_html( $c[0] ) . '</strong><span class="bw-tag' . ( 'oauth' === $c[1] ? ' bw-tag--accent' : '' ) . '">' . esc_html( $kinds[ $c[1] ] ) . '</span></button>';
+			echo '<button type="button" role="tab" class="bw-client-card' . ( $first ? ' is-active' : '' ) . '" data-client="' . esc_attr( $id ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '">' . wp_kses_post( self::mark( $id ) ) . '<strong>' . esc_html( $c[0] ) . '</strong><span class="bw-tag' . ( 'oauth' === $c[1] ? ' bw-tag--accent' : '' ) . '">' . esc_html( $kinds[ $c[1] ] ) . '</span></button>';
 			$first = false;
 		}
 		echo '</div>';
