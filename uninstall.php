@@ -16,9 +16,10 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  */
 function buildwire_uninstall_site() {
 	global $wpdb, $wp_filesystem;
-	foreach ( array( 'buildwire_settings', 'buildwire_keys', 'buildwire_db_version', 'buildwire_server_error', 'buildwire_fonts', 'buildwire_onboarding', 'buildwire_activation_redirect', 'buildwire_oauth_clients', 'buildwire_safety', 'buildwire_tools_off', 'buildwire_maintenance', 'buildwire_robots', 'buildwire_site_context' ) as $buildwire_option ) {
+	foreach ( array( 'buildwire_settings', 'buildwire_keys', 'buildwire_db_version', 'buildwire_server_error', 'buildwire_fonts', 'buildwire_onboarding', 'buildwire_activation_redirect', 'buildwire_oauth_clients', 'buildwire_safety', 'buildwire_tools_off', 'buildwire_maintenance', 'buildwire_robots', 'buildwire_site_context', 'buildwire_whats_new' ) as $buildwire_option ) {
 		delete_option( $buildwire_option );
 	}
+	delete_metadata( 'user', 0, 'buildwire_seen_news', '', true );
 	foreach ( array( '_buildwire_css', '_buildwire_layout', '_buildwire_preview', '_buildwire_state', '_buildwire_credit' ) as $buildwire_meta_key ) {
 		delete_post_meta_by_key( $buildwire_meta_key );
 	}

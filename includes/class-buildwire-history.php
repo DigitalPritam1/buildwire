@@ -59,6 +59,8 @@ final class BuildWire_History {
 		$installed = get_option( 'buildwire_db_version' );
 		if ( $installed !== BUILDWIRE_DB_VERSION ) {
 			if ( $installed && version_compare( (string) $installed, '2', '<' ) ) {
+				// Show the "What's new in 1.3" window once to each admin after the update.
+				update_option( 'buildwire_whats_new', '1.3.0', false );
 				// Sites upgrading from 1.2 keep the direct tool list their clients already know.
 				$settings = get_option( BuildWire_Admin::OPTION, array() );
 				$settings = is_array( $settings ) ? $settings : array();

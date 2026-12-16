@@ -713,6 +713,9 @@ final class BuildWire_Ab_Structure {
 			return $r::cap( $c );
 		};
 		$self_guard = static function ( $id ) {
+			if ( ! get_userdata( (int) $id ) ) {
+				return BuildWire_Util::error( 'not_found', __( 'No user with that id.', 'buildwire' ) );
+			}
 			return (int) $id === get_current_user_id() ? BuildWire_Util::error( 'self', __( 'A key cannot change or remove its own user. Do that in wp-admin.', 'buildwire' ) ) : true;
 		};
 		$role_ok = static function ( $role ) {
@@ -796,6 +799,9 @@ final class BuildWire_Ab_Structure {
 				);
 				if ( is_wp_error( $id ) ) {
 					return $id;
+				}
+				if ( ! $id || ! get_userdata( (int) $id ) ) {
+					return BuildWire_Util::error( 'not_saved', __( 'The user could not be saved.', 'buildwire' ) );
 				}
 				wp_new_user_notification( $id, null, 'user' );
 				return array(

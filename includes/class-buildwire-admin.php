@@ -83,6 +83,7 @@ final class BuildWire_Admin {
 		add_action( 'admin_post_buildwire_save_tools', array( __CLASS__, 'save_tools' ) );
 		add_action( 'admin_post_buildwire_purge_log', array( __CLASS__, 'purge_log' ) );
 		add_action( 'wp_ajax_buildwire_status', array( 'BuildWire_Clients', 'ajax_status' ) );
+		add_action( 'wp_ajax_buildwire_seen_news', array( __CLASS__, 'ajax_seen_news' ) );
 		add_filter( 'admin_body_class', array( __CLASS__, 'wizard_body_class' ) );
 		add_filter( 'install_plugin_complete_actions', array( __CLASS__, 'install_actions' ), 10, 3 );
 		add_filter( 'plugin_action_links_' . plugin_basename( BUILDWIRE_FILE ), array( __CLASS__, 'action_links' ) );
@@ -217,7 +218,80 @@ final class BuildWire_Admin {
 				'waiting' => __( 'Waiting for the first call from your AI app...', 'buildwire' ),
 				/* translators: 1: client, 2: time, 3: tool. */
 				'working' => __( 'It works: %1$s connected at %2$s and ran %3$s.', 'buildwire' ),
+				'news'    => wp_create_nonce( 'buildwire_news' ),
+				'tour'    => self::tour_steps(),
+				'next'    => __( 'Next', 'buildwire' ),
+				'back'    => __( 'Back', 'buildwire' ),
+				'done'    => __( 'Done', 'buildwire' ),
+				'skip'    => __( 'Skip tour', 'buildwire' ),
+				/* translators: 1: step, 2: total. */
+				'stepOf'  => __( 'Step %1$d of %2$d', 'buildwire' ),
 			)
+		);
+	}
+
+	/**
+	 * Whether the "What's new" window should open by itself for this user.
+	 *
+	 * @return bool
+	 */
+	private static function news_due() {
+		$version = (string) get_option( 'buildwire_whats_new', '' );
+		return '' !== $version && current_user_can( 'manage_options' ) && get_user_meta( get_current_user_id(), 'buildwire_seen_news', true ) !== $version;
+	}
+
+	/**
+	 * Remember that this user closed the "What's new" window.
+	 */
+	public static function ajax_seen_news() {
+		check_ajax_referer( 'buildwire_news' );
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		update_user_meta( get_current_user_id(), 'buildwire_seen_news', (string) get_option( 'buildwire_whats_new', BUILDWIRE_VERSION ) );
+		wp_send_json_success();
+	}
+
+	/**
+	 * The "What's new in 1.3" window. Opens by itself once after the update; the header link
+	 * opens it any time.
+	 */
+	private static function render_whats_new() {
+		$items = array(
+			array( 'admin-tools', __( '474 tools in 24 toolsets', 'buildwire' ), __( 'Beyond page building, your AI app can now manage posts, menus, media, comments, users, plugins, settings and site health.', 'buildwire' ) ),
+			array( 'performance', __( 'Compact mode', 'buildwire' ), __( 'One tool per toolset instead of hundreds, so your AI app keeps more room for your conversation. Your apps keep the full list until you switch.', 'buildwire' ) ),
+			array( 'shield', __( 'Safety screen', 'buildwire' ), __( 'Read-only mode in one click. Admin tools stay off until you allow them, and only Site admin keys can use them.', 'buildwire' ) ),
+			array( 'chart-area', __( 'Logs and Tools screens', 'buildwire' ), __( 'See every request your AI apps make, and switch off any tool you do not want them to use.', 'buildwire' ) ),
+			array( 'admin-links', __( 'Easier setup', 'buildwire' ), __( 'Ready-made steps for 16 AI apps, and a check that turns green when your app makes its first call.', 'buildwire' ) ),
+			array( 'editor-textcolor', __( 'Theme fonts fixed', 'buildwire' ), __( 'On block themes, fonts added through BuildWire no longer hide the theme\'s own fonts.', 'buildwire' ) ),
+		);
+		echo '<div class="bw-modal" data-bw-news' . ( self::news_due() ? ' data-bw-news-auto' : '' ) . ' hidden><div class="bw-modal__box" role="dialog" aria-modal="true" aria-labelledby="bw-news-title" tabindex="-1">';
+		echo '<button type="button" class="bw-modal__close" data-bw-news-close aria-label="' . esc_attr__( 'Close', 'buildwire' ) . '">&times;</button>';
+		echo '<p class="bw-modal__kicker">' . esc_html( sprintf( /* translators: %s: version. */ __( 'BuildWire %s', 'buildwire' ), BUILDWIRE_VERSION ) ) . '</p>';
+		echo '<h2 id="bw-news-title" class="bw-modal__title">' . esc_html__( "What's new: one plugin for your whole site", 'buildwire' ) . '</h2>';
+		echo '<ul class="bw-news">';
+		foreach ( $items as $item ) {
+			echo '<li>' . wp_kses_post( self::icon( $item[0] ) ) . '<div><strong>' . esc_html( $item[1] ) . '</strong><span>' . esc_html( $item[2] ) . '</span></div></li>';
+		}
+		echo '</ul><div class="bw-modal__actions"><button type="button" class="bw-btn bw-btn--primary" data-bw-news-tour>' . esc_html__( 'Take the 1-minute tour', 'buildwire' ) . '</button><button type="button" class="bw-btn" data-bw-news-close>' . esc_html__( 'Got it', 'buildwire' ) . '</button></div>';
+		echo '</div></div>';
+	}
+
+	/**
+	 * Steps of the dashboard tour: target selector, title, text.
+	 *
+	 * @return array
+	 */
+	private static function tour_steps() {
+		return array(
+			array( '.bw-hero__status', __( 'Your status at a glance', 'buildwire' ), __( 'Which AI app connected last, the MCP Adapter, how many tools your apps see and how much room they take.', 'buildwire' ) ),
+			array( '[data-bw-tab="connect"]', __( 'Setup', 'buildwire' ), __( 'Connect an AI app: copy your endpoint, create a key for each app and run the site check.', 'buildwire' ) ),
+			array( '[data-bw-tab="activity"]', __( 'Activity', 'buildwire' ), __( 'Every change an AI app made to your pages, with one-click undo.', 'buildwire' ) ),
+			array( '[data-bw-tab="logs"]', __( 'Logs', 'buildwire' ), __( 'Every request, which app sent it and whether it worked, for the last 24 hours, 7 days and 30 days.', 'buildwire' ) ),
+			array( '[data-bw-tab="tools"]', __( 'Tools', 'buildwire' ), __( 'Choose compact or direct mode, and switch any tool or whole toolset off.', 'buildwire' ) ),
+			array( '[data-bw-tab="safety"]', __( 'Safety', 'buildwire' ), __( 'Read-only mode, and the switch that allows admin tools for Site admin keys.', 'buildwire' ) ),
+			array( '[data-bw-tab="settings"]', __( 'Settings', 'buildwire' ), __( 'How long undo snapshots and logs are kept, and other defaults.', 'buildwire' ) ),
+			array( '[data-bw-tour-start]', __( 'Come back any time', 'buildwire' ), __( "Open this tour or the What's new window again from here.", 'buildwire' ) ),
 		);
 	}
 
@@ -829,10 +903,12 @@ final class BuildWire_Admin {
 		echo '<nav class="bw-tabs" aria-label="' . esc_attr__( 'BuildWire sections', 'buildwire' ) . '">';
 		foreach ( $tabs as $slug => $item ) {
 			$url = self::url( $slug );
-			echo '<a class="bw-tab' . ( $slug === $tab ? ' is-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $slug === $tab ? ' aria-current="page"' : '' ) . '>' . wp_kses_post( self::icon( $item[1] ) ) . esc_html( $item[0] ) . '</a>';
+			echo '<a class="bw-tab' . ( $slug === $tab ? ' is-active' : '' ) . '" data-bw-tab="' . esc_attr( $slug ) . '" href="' . esc_url( $url ) . '"' . ( $slug === $tab ? ' aria-current="page"' : '' ) . '>' . wp_kses_post( self::icon( $item[1] ) ) . esc_html( $item[0] ) . '</a>';
 		}
+		echo '<span class="bw-tabs__extra"><button type="button" class="bw-link" data-bw-news-open>' . esc_html__( "What's new", 'buildwire' ) . '</button><button type="button" class="bw-link" data-bw-tour-start>' . esc_html__( 'Take the tour', 'buildwire' ) . '</button></span>';
 		echo '</nav></header>';
 		self::notice();
+		self::render_whats_new();
 		if ( 'activity' === $tab ) {
 			self::render_activity();
 		} elseif ( 'logs' === $tab ) {
@@ -1239,7 +1315,7 @@ final class BuildWire_Admin {
 			echo '<h1>' . esc_html__( 'Check that it works', 'buildwire' ) . '</h1><p class="bw-lede">' . esc_html__( 'Ask your AI app this. The box below turns green as soon as BuildWire gets its first call.', 'buildwire' ) . '</p>';
 			echo '<div class="bw-code bw-prompt"><code>' . esc_html__( 'Use buildwire to read my site overview and tell me which page builder this site uses. Do not change anything.', 'buildwire' ) . '</code><button type="button" class="bw-btn bw-btn--ghost bw-copy">' . esc_html__( 'Copy', 'buildwire' ) . '</button></div>';
 			echo '<div class="bw-live bw-live--big" data-bw-live="1" data-bw-since="' . esc_attr( (string) time() ) . '"><span class="bw-live__dot" aria-hidden="true"></span><span class="bw-live__text">' . esc_html__( 'Waiting for the first call from your AI app...', 'buildwire' ) . '</span></div>';
-			echo '<div class="bw-wizard__actions"><a class="bw-btn bw-btn--primary bw-btn--lg" href="' . esc_url( $skip ) . '">' . esc_html__( 'Go to the dashboard', 'buildwire' ) . '</a></div>';
+			echo '<div class="bw-wizard__actions"><a class="bw-btn bw-btn--primary bw-btn--lg" href="' . esc_url( $skip . '#bw-tour' ) . '">' . esc_html__( 'Go to the dashboard', 'buildwire' ) . '</a></div>';
 		}
 		echo '</main><footer class="bw-wizard__foot">' . esc_html__( 'Free and unlimited. No account, no tracking, no cloud relay.', 'buildwire' ) . '</footer></div>';
 	}

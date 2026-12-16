@@ -129,3 +129,145 @@
 		fallback();
 	} );
 }() );
+
+/* What's new window and dashboard tour. */
+( function () {
+	var labels = window.buildwireAdmin || {};
+	var app = document.querySelector( '.bw-app' );
+	var modal = document.querySelector( '[data-bw-news]' );
+	if ( ! app ) {
+		return;
+	}
+	var lastFocus = null;
+	var openNews = function () {
+		if ( ! modal ) {
+			return;
+		}
+		lastFocus = document.activeElement;
+		modal.hidden = false;
+		modal.querySelector( '.bw-modal__box' ).focus();
+	};
+	var closeNews = function () {
+		if ( ! modal || modal.hidden ) {
+			return;
+		}
+		modal.hidden = true;
+		if ( modal.hasAttribute( 'data-bw-news-auto' ) && labels.ajax ) {
+			modal.removeAttribute( 'data-bw-news-auto' );
+			var body = new FormData();
+			body.append( 'action', 'buildwire_seen_news' );
+			body.append( '_ajax_nonce', labels.news );
+			fetch( labels.ajax, { method: 'POST', credentials: 'same-origin', body: body } );
+		}
+		if ( lastFocus && lastFocus.focus ) {
+			lastFocus.focus();
+		}
+	};
+
+	var steps = ( labels.tour || [] ).filter( function ( s ) {
+		return document.querySelector( s[ 0 ] );
+	} );
+	var tip = null;
+	var ring = null;
+	var at = 0;
+	var place = function () {
+		var target = document.querySelector( steps[ at ][ 0 ] );
+		var r = target.getBoundingClientRect();
+		var pad = 6;
+		ring.style.top = ( r.top - pad ) + 'px';
+		ring.style.left = ( r.left - pad ) + 'px';
+		ring.style.width = ( r.width + pad * 2 ) + 'px';
+		ring.style.height = ( r.height + pad * 2 ) + 'px';
+		var w = Math.min( 340, window.innerWidth - 24 );
+		var left = Math.max( 12, Math.min( r.left, window.innerWidth - w - 12 ) );
+		tip.style.width = w + 'px';
+		tip.style.left = left + 'px';
+		var below = r.bottom + 14 + tip.offsetHeight < window.innerHeight || r.top < tip.offsetHeight + 20;
+		tip.style.top = Math.max( 12, below ? r.bottom + 14 : r.top - tip.offsetHeight - 14 ) + 'px';
+	};
+	var show = function ( i ) {
+		at = i;
+		var s = steps[ at ];
+		var target = document.querySelector( s[ 0 ] );
+		target.scrollIntoView( { block: 'center', behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
+		tip.querySelector( '.bw-tour__step' ).textContent = ( labels.stepOf || '%1$d / %2$d' ).replace( '%1$d', at + 1 ).replace( '%2$d', steps.length );
+		tip.querySelector( '.bw-tour__title' ).textContent = s[ 1 ];
+		tip.querySelector( '.bw-tour__text' ).textContent = s[ 2 ];
+		tip.querySelector( '[data-bw-tour-back]' ).hidden = 0 === at;
+		tip.querySelector( '[data-bw-tour-next]' ).textContent = at === steps.length - 1 ? labels.done : labels.next;
+		window.setTimeout( place, 320 );
+		place();
+		tip.focus();
+	};
+	var end = function () {
+		if ( tip ) {
+			tip.remove();
+			ring.remove();
+			tip = null;
+			ring = null;
+			window.removeEventListener( 'resize', place );
+			window.removeEventListener( 'scroll', place );
+		}
+	};
+	var start = function () {
+		if ( ! steps.length ) {
+			return;
+		}
+		end();
+		ring = document.createElement( 'div' );
+		ring.className = 'bw-tour__ring';
+		tip = document.createElement( 'div' );
+		tip.className = 'bw-tour';
+		tip.setAttribute( 'role', 'dialog' );
+		tip.setAttribute( 'aria-live', 'polite' );
+		tip.tabIndex = -1;
+		tip.innerHTML = '<p class="bw-tour__step"></p><p class="bw-tour__title"></p><p class="bw-tour__text"></p><div class="bw-tour__actions"><button type="button" class="bw-link" data-bw-tour-end></button><span><button type="button" class="bw-btn" data-bw-tour-back></button> <button type="button" class="bw-btn bw-btn--primary" data-bw-tour-next></button></span></div>';
+		tip.querySelector( '[data-bw-tour-end]' ).textContent = labels.skip;
+		tip.querySelector( '[data-bw-tour-back]' ).textContent = labels.back;
+		document.body.appendChild( ring );
+		document.body.appendChild( tip );
+		window.addEventListener( 'resize', place );
+		window.addEventListener( 'scroll', place, { passive: true } );
+		show( 0 );
+	};
+
+	document.addEventListener( 'click', function ( e ) {
+		var t = e.target.closest ? e.target : e.target.parentNode;
+		if ( t.closest( '[data-bw-news-open]' ) ) {
+			openNews();
+		} else if ( t.closest( '[data-bw-news-tour]' ) ) {
+			closeNews();
+			start();
+		} else if ( t.closest( '[data-bw-news-close]' ) || t === modal ) {
+			closeNews();
+		} else if ( t.closest( '[data-bw-tour-start]' ) ) {
+			start();
+		} else if ( t.closest( '[data-bw-tour-next]' ) ) {
+			if ( at < steps.length - 1 ) {
+				show( at + 1 );
+			} else {
+				end();
+			}
+		} else if ( t.closest( '[data-bw-tour-back]' ) ) {
+			show( Math.max( 0, at - 1 ) );
+		} else if ( t.closest( '[data-bw-tour-end]' ) ) {
+			end();
+		}
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' !== e.key ) {
+			return;
+		}
+		if ( tip ) {
+			end();
+		} else {
+			closeNews();
+		}
+	} );
+	if ( modal && modal.hasAttribute( 'data-bw-news-auto' ) ) {
+		openNews();
+	} else if ( '#bw-tour' === window.location.hash ) {
+		window.history.replaceState( null, '', window.location.pathname + window.location.search );
+		window.setTimeout( start, 400 );
+	}
+}() );
