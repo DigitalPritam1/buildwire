@@ -445,6 +445,20 @@ final class BuildWire_Admin {
 	}
 
 	/**
+	 * Return from the adapter setup to the wizard when it started there.
+	 *
+	 * @param string $notice Notice code.
+	 */
+	private static function adapter_back( $notice ) {
+		$ref = (string) wp_get_referer();
+		if ( false !== strpos( $ref, 'page=' . self::SLUG . '-welcome' ) ) {
+			wp_safe_redirect( add_query_arg( array( 'page' => self::SLUG . '-welcome', 'step' => 'adapter_ready' === $notice ? '2' : '1', '_bwnav' => wp_create_nonce( 'buildwire_nav' ) ), admin_url( 'admin.php' ) ) );
+			exit;
+		}
+		self::back( 'connect', $notice );
+	}
+
+	/**
 	 * Install the MCP Adapter from WordPress.org and activate it, after a click on the setup
 	 * screen. Only this one plugin, only from WordPress.org, only for users who may install
 	 * and activate plugins.
@@ -455,21 +469,21 @@ final class BuildWire_Admin {
 		// The site check result depends on the adapter, so run it fresh next time.
 		delete_transient( 'buildwire_site_check' );
 		if ( BuildWire_Server::adapter_active() ) {
-			self::back( 'connect', 'adapter_ready' );
+			self::adapter_back( 'adapter_ready' );
 		}
 		$state = self::plugin_state( $file );
 		if ( 'installed' === $state ) {
 			if ( ! current_user_can( 'activate_plugin', $file ) ) {
-				self::back( 'connect', 'adapter_no_permission' );
+				self::adapter_back( 'adapter_no_permission' );
 			}
 			$active = activate_plugin( $file );
-			self::back( 'connect', is_wp_error( $active ) ? 'adapter_activate_failed' : 'adapter_ready' );
+			self::adapter_back( is_wp_error( $active ) ? 'adapter_activate_failed' : 'adapter_ready' );
 		}
 		if ( ! current_user_can( 'install_plugins' ) || ! current_user_can( 'activate_plugins' ) ) {
-			self::back( 'connect', 'adapter_no_permission' );
+			self::adapter_back( 'adapter_no_permission' );
 		}
 		if ( ! wp_is_file_mod_allowed( 'buildwire_setup_adapter' ) ) {
-			self::back( 'connect', 'adapter_file_mods_off' );
+			self::adapter_back( 'adapter_file_mods_off' );
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
@@ -487,16 +501,16 @@ final class BuildWire_Admin {
 			)
 		);
 		if ( is_wp_error( $api ) || empty( $api->download_link ) ) {
-			self::back( 'connect', 'adapter_install_failed' );
+			self::adapter_back( 'adapter_install_failed' );
 		}
 		$upgrader = new Plugin_Upgrader( new WP_Ajax_Upgrader_Skin() );
 		$result   = $upgrader->install( $api->download_link );
 		if ( is_wp_error( $result ) || ! $result ) {
-			self::back( 'connect', 'adapter_install_failed' );
+			self::adapter_back( 'adapter_install_failed' );
 		}
 		wp_clean_plugins_cache();
 		$active = activate_plugin( $file );
-		self::back( 'connect', is_wp_error( $active ) ? 'adapter_activate_failed' : 'adapter_ready' );
+		self::adapter_back( is_wp_error( $active ) ? 'adapter_activate_failed' : 'adapter_ready' );
 	}
 
 	/**
