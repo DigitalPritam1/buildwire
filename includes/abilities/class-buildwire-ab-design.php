@@ -105,18 +105,25 @@ final class BuildWire_Ab_Design {
 					return $model;
 				}
 				$weights = array( 'high' => 8, 'medium' => 4, 'low' => 1 );
-				$score   = 100;
+				$cap     = 12;
+				$penalty = 0;
 				$all     = array();
 				$by      = array();
-				foreach ( self::audits() as $slug => $def ) {
-					$findings     = call_user_func( array( __CLASS__, 'check_' . $def[2] ), $model );
-					$by[ $slug ]  = count( $findings );
+				$audits  = self::audits();
+				foreach ( $audits as $slug => $def ) {
+					$findings    = call_user_func( array( __CLASS__, 'check_' . $def[2] ), $model );
+					$by[ $slug ] = count( $findings );
+					$worst       = 0;
 					foreach ( $findings as $f ) {
-						$score -= $weights[ $f['severity'] ];
+						$worst      = max( $worst, $weights[ $f['severity'] ] );
 						$f['audit'] = $slug;
 						$all[]      = $f;
 					}
+					// Each audit costs its worst finding plus one point per extra finding, up to a cap,
+					// so one noisy audit cannot sink the whole score.
+					$penalty += $findings ? min( $cap, $worst + count( $findings ) - 1 ) : 0;
 				}
+				$score = 100 - $penalty * 100 / ( count( $audits ) * $cap );
 				usort(
 					$all,
 					static function ( $x, $y ) use ( $weights ) {
@@ -124,7 +131,7 @@ final class BuildWire_Ab_Design {
 					}
 				);
 				return array(
-					'score'    => max( 0, $score ),
+					'score'    => (int) max( 0, round( $score ) ),
 					'by_audit' => $by,
 					'top'      => array_slice( $all, 0, 10 ),
 					'note'     => 'Heuristic score from the rendered page. Check the preview at desktop and mobile widths too.',
@@ -344,8 +351,7 @@ final class BuildWire_Ab_Design {
 			}
 			$st    = self::styles_for( $child, $model );
 			$color = isset( $st['desktop']['color'] ) ? self::hex( $st['desktop']['color'] ) : ( isset( $inherit['color'] ) ? $inherit['color'] : '' );
-			$bg    = isset( $st['desktop']['background-color'] ) ? self::hex( $st['desktop']['background-color'] ) : ( isset( $st['desktop']['background'] ) ? self::hex( $st['desktop']['background'] ) : '' );
-			$bg    = '' !== $bg ? $bg : ( isset( $inherit['bg'] ) ? $inherit['bg'] : '' );
+			$bg    = self::bg_of( $st['desktop'] ?? array(), isset( $inherit['bg'] ) ? $inherit['bg'] : '' );
 			$tag   = strtolower( $child->nodeName );
 			$text  = trim( preg_replace( '/\s+/', ' ', $child->textContent ) );
 			$size  = isset( $st['desktop']['font-size'] ) ? self::px( $st['desktop']['font-size'] ) : 0;
@@ -358,6 +364,7 @@ final class BuildWire_Ab_Design {
 				'bg'      => $bg,
 				'size'    => $size,
 				'text'    => wp_html_excerpt( $text, 80, '...' ),
+				'own'     => self::own_text( $child ),
 				'align'   => isset( $st['desktop']['text-align'] ) ? $st['desktop']['text-align'] : '',
 			);
 			$model['nodes'][] = $node_info;
@@ -403,6 +410,93 @@ final class BuildWire_Ab_Design {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Whether an element has text of its own, not only inside child elements.
+	 *
+	 * @param DOMElement $el Element.
+	 * @return bool
+	 */
+	private static function own_text( DOMElement $el ) {
+		foreach ( $el->childNodes as $c ) {
+			if ( XML_TEXT_NODE === $c->nodeType && '' !== trim( $c->textContent ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Effective background colour of an element: '#rrggbb', '' when none is known, or '?'
+	 * when it sits on an image, so contrast cannot be judged. Gradients count as the average
+	 * of their colours; translucent colours are blended over the parent background.
+	 *
+	 * @param array  $decl   Desktop declarations.
+	 * @param string $parent Parent background.
+	 * @return string
+	 */
+	private static function bg_of( array $decl, $parent ) {
+		$raw = strtolower( trim( ( $decl['background-image'] ?? '' ) . ' ' . ( $decl['background'] ?? '' ) ) );
+		if ( false !== strpos( $raw, 'url(' ) ) {
+			return '?';
+		}
+		if ( false !== strpos( $raw, 'gradient(' ) ) {
+			preg_match_all( '/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/', $raw, $m );
+			$sum = array( 0, 0, 0 );
+			$n   = 0;
+			foreach ( $m[0] as $c ) {
+				$h = self::blend( $c, $parent );
+				if ( '' !== $h && '?' !== $h ) {
+					$sum[0] += hexdec( substr( $h, 1, 2 ) );
+					$sum[1] += hexdec( substr( $h, 3, 2 ) );
+					$sum[2] += hexdec( substr( $h, 5, 2 ) );
+					++$n;
+				}
+			}
+			return $n ? sprintf( '#%02x%02x%02x', round( $sum[0] / $n ), round( $sum[1] / $n ), round( $sum[2] / $n ) ) : '?';
+		}
+		$color = $decl['background-color'] ?? ( $decl['background'] ?? '' );
+		if ( '' === trim( (string) $color ) ) {
+			return $parent;
+		}
+		$h = self::blend( $color, $parent );
+		return '' === $h ? $parent : $h;
+	}
+
+	/**
+	 * A CSS colour as #rrggbb, blended over the parent colour when translucent.
+	 *
+	 * @param string $c      Colour.
+	 * @param string $parent Parent colour.
+	 * @return string '' for none or transparent, '?' when the parent is unknown.
+	 */
+	private static function blend( $c, $parent ) {
+		$c = strtolower( trim( (string) $c ) );
+		if ( 'transparent' === $c ) {
+			return '';
+		}
+		$alpha = 1.0;
+		if ( preg_match( '/rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*[,\/]\s*([0-9.]+)(%?)/', $c, $m ) ) {
+			$alpha = (float) $m[1] / ( '%' === $m[2] ? 100 : 1 );
+		} elseif ( preg_match( '/#[0-9a-f]{6}([0-9a-f]{2})\b/', $c, $m ) ) {
+			$alpha = hexdec( $m[1] ) / 255;
+		}
+		$h = self::hex( $c );
+		if ( '' === $h || $alpha <= 0.01 ) {
+			return '';
+		}
+		if ( $alpha >= 0.99 ) {
+			return $h;
+		}
+		if ( '' === $parent || '?' === $parent ) {
+			return '?';
+		}
+		$mix = array();
+		for ( $i = 1; $i <= 5; $i += 2 ) {
+			$mix[] = round( hexdec( substr( $h, $i, 2 ) ) * $alpha + hexdec( substr( $parent, $i, 2 ) ) * ( 1 - $alpha ) );
+		}
+		return vsprintf( '#%02x%02x%02x', $mix );
 	}
 
 	/**
@@ -602,7 +696,7 @@ final class BuildWire_Ab_Design {
 		$out  = array();
 		$seen = array();
 		foreach ( $m['nodes'] as $n ) {
-			if ( '' === $n['text'] || '' === $n['color'] || '' === $n['bg'] ) {
+			if ( empty( $n['own'] ) || '' === $n['color'] || '' === $n['bg'] || '?' === $n['bg'] ) {
 				continue;
 			}
 			$ratio = BuildWire_Util::contrast( $n['color'], $n['bg'] );

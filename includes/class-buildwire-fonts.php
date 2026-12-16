@@ -121,11 +121,29 @@ final class BuildWire_Fonts {
 		if ( ! $families || ! is_object( $data ) || ! method_exists( $data, 'update_with' ) ) {
 			return $data;
 		}
-		$items = array();
+		// update_with() replaces lists, so start from the theme's own families and add ours,
+		// or the theme loses its fonts (and every page falls back to the browser default).
+		$raw   = method_exists( $data, 'get_data' ) ? $data->get_data() : array();
+		$items = isset( $raw['settings']['typography']['fontFamilies'] ) && is_array( $raw['settings']['typography']['fontFamilies'] ) ? $raw['settings']['typography']['fontFamilies'] : array();
+		// Theme data keeps presets per origin ("theme" => list); theme.json files use a plain list.
+		$items = isset( $items['theme'] ) && is_array( $items['theme'] ) ? $items['theme'] : $items;
+		$items = array_values(
+			array_filter(
+				$items,
+				static function ( $item ) {
+					return is_array( $item ) && isset( $item['slug'] );
+				}
+			)
+		);
+		$slugs = wp_list_pluck( $items, 'slug' );
 		foreach ( $families as $family ) {
+			$slug = 'buildwire-' . sanitize_title( $family );
+			if ( in_array( $slug, $slugs, true ) ) {
+				continue;
+			}
 			$items[] = array(
 				'name'       => $family,
-				'slug'       => 'buildwire-' . sanitize_title( $family ),
+				'slug'       => $slug,
 				'fontFamily' => '"' . $family . '", sans-serif',
 			);
 		}
