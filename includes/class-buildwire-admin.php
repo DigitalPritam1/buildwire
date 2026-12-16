@@ -75,6 +75,7 @@ final class BuildWire_Admin {
 		add_action( 'admin_notices', array( __CLASS__, 'welcome_notice' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'news_notice' ) );
 		add_action( 'admin_post_buildwire_dismiss_news', array( __CLASS__, 'dismiss_news' ) );
+		add_action( 'admin_post_buildwire_hide_more', array( __CLASS__, 'hide_more' ) );
 		add_filter( 'plugin_row_meta', array( __CLASS__, 'row_meta' ), 10, 2 );
 		add_action( 'admin_post_buildwire_dismiss_welcome', array( __CLASS__, 'dismiss_welcome' ) );
 		add_action( 'admin_post_buildwire_setup_adapter', array( __CLASS__, 'setup_adapter' ) );
@@ -209,6 +210,10 @@ final class BuildWire_Admin {
 		}
 		wp_enqueue_style( 'buildwire-admin', BUILDWIRE_URL . 'assets/admin.css', array(), BUILDWIRE_VERSION . '.' . filemtime( BUILDWIRE_DIR . 'assets/admin.css' ) );
 		BuildWire_Fonts::enqueue();
+		if ( in_array( $hook, self::$tab_hooks, true ) && isset( self::$tab_hooks['settings'] ) && self::$tab_hooks['settings'] === $hook ) {
+			add_thickbox();
+			wp_enqueue_script( 'plugin-install' );
+		}
 		wp_enqueue_script( 'buildwire-admin', BUILDWIRE_URL . 'assets/admin.js', array(), BUILDWIRE_VERSION . '.' . filemtime( BUILDWIRE_DIR . 'assets/admin.js' ), true );
 		wp_localize_script(
 			'buildwire-admin',
@@ -1700,5 +1705,50 @@ final class BuildWire_Admin {
 			echo '</ul>';
 		}
 		echo '</section></aside></div>';
+		self::render_more_plugins();
+	}
+
+	/**
+	 * "More free plugins" card at the bottom of Settings: the author's other plugins on
+	 * WordPress.org. Icons ship with BuildWire, nothing is fetched, nothing is tracked, and
+	 * "Hide" removes the card for this user.
+	 */
+	private static function render_more_plugins() {
+		if ( ! current_user_can( 'install_plugins' ) || get_user_meta( get_current_user_id(), 'buildwire_hide_more', true ) ) {
+			return;
+		}
+		$plugins = array(
+			'compatwise'    => array( 'Compatwise', __( 'Check if your plugins and themes will work on the next PHP and WordPress versions before you update.', 'buildwire' ), 'compatwise/compatwise.php' ),
+			'smartusername' => array( 'SmartUsername', __( 'Change any username safely, including admin, and hide login names from bots.', 'buildwire' ), 'smartusername/smartusername.php' ),
+		);
+		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_hide_more' ), 'buildwire_hide_more' );
+		echo '<section class="bw-card bw-more"><div class="bw-more__head"><h2>' . esc_html__( 'More free plugins by Pritam Sonone', 'buildwire' ) . '</h2><a class="bw-link" href="' . esc_url( $hide ) . '">' . esc_html__( 'Hide', 'buildwire' ) . '</a></div><ul class="bw-more__list">';
+		foreach ( $plugins as $slug => $p ) {
+			$state = self::plugin_state( $p[2] );
+			$info  = admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $slug . '&TB_iframe=true&width=772&height=650' );
+			echo '<li><img src="' . esc_url( BUILDWIRE_URL . 'assets/more/' . $slug . '.svg' ) . '" alt="" width="48" height="48" /><div><strong>' . esc_html( $p[0] ) . '</strong><span class="bw-muted">' . esc_html( $p[1] ) . '</span></div>';
+			if ( 'active' === $state ) {
+				echo '<span class="bw-tag bw-tag--ok">' . esc_html__( 'Active', 'buildwire' ) . '</span>';
+			} elseif ( 'installed' === $state ) {
+				echo '<span class="bw-tag">' . esc_html__( 'Installed', 'buildwire' ) . '</span>';
+			} else {
+				echo '<a class="bw-btn bw-btn--ghost thickbox open-plugin-details-modal" href="' . esc_url( $info ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: plugin name. */ __( 'More details about %s', 'buildwire' ), $p[0] ) ) . '">' . esc_html__( 'Details', 'buildwire' ) . '</a>';
+			}
+			echo '</li>';
+		}
+		echo '</ul></section>';
+	}
+
+	/**
+	 * Hide the "More free plugins" card for this user.
+	 */
+	public static function hide_more() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
+		}
+		check_admin_referer( 'buildwire_hide_more' );
+		update_user_meta( get_current_user_id(), 'buildwire_hide_more', 1 );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
 	}
 }

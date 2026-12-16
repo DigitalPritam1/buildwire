@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>SmartUsername</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C4DFF"/>
+      <stop offset="0.55" stop-color="#5B23E0"/>
+      <stop offset="1" stop-color="#2E0F87"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.22" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#ECE6FF"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE27A"/>
+      <stop offset="1" stop-color="#F5A300"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8A55FF"/>
+      <stop offset="1" stop-color="#5B23E0"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#14033F" flood-opacity="0.45"/>
+    </filter>
+    <filter id="goldglow" x="-200%" y="-100%" width="500%" height="300%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <marker id="head" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F7AE00"/></marker>
+    <clipPath id="card"><rect width="256" height="256" rx="52"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="256" height="256" fill="url(#bg)"/>
+    <rect width="256" height="256" fill="url(#glow)"/>
+    <g transform="rotate(-9 118 82)">
+      <rect x="40" y="52" width="150" height="58" rx="18" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2.5"/>
+      <circle cx="70" cy="81" r="13" fill="#FFFFFF" fill-opacity="0.75"/>
+      <rect x="92" y="74" width="72" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.75"/>
+    </g>
+    <path d="M196 62C232 70 242 108 222 130" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round" marker-end="url(#head)"/>
+    <g filter="url(#shadow)">
+      <rect x="32" y="136" width="192" height="80" rx="24" fill="url(#paper)"/>
+    </g>
+    <circle cx="74" cy="176" r="24" fill="url(#ink)"/>
+    <circle cx="74" cy="169" r="8.5" fill="#FFFFFF"/>
+    <path d="M60 191c0-10 6-15 14-15s14 5 14 15z" fill="#FFFFFF"/>
+    <rect x="110" y="167" width="74" height="18" rx="9" fill="url(#ink)"/>
+    <rect x="193" y="154" width="10" height="44" rx="5" fill="#FFC21A" filter="url(#goldglow)"/>
+    <rect x="193" y="154" width="10" height="44" rx="5" fill="url(#gold)"/>
+  </g>
+  <rect x="1" y="1" width="254" height="254" rx="51" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+</svg>
