@@ -329,3 +329,4 @@
 @media (max-width:782px){.bw-tabs__extra{display:none}.bw-hero__help{display:flex;gap:8px;position:absolute;top:14px;right:14px}.bw-hero__brand{padding-right:84px}}
 .bw-hero__lede-short{display:none}
 @media (max-width:782px){.bw-hero__lede-long{display:none}.bw-hero__lede-short{display:inline}}
+.bw-app .bw-warn{margin-bottom:12px!important}.bw-app .bw-warn+.bw-code,.bw-app .bw-code+.bw-code{margin-top:12px}.bw-whatsnew__actions{margin-top:14px!important}
