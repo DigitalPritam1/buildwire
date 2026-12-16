@@ -340,7 +340,6 @@
 .bw-more__list strong{display:block}
 .bw-more__list .bw-muted{display:block;font-size:13px;line-height:1.45}
 @media (max-width:782px){.bw-more__list{grid-template-columns:1fr}}
-.bw-app.is-loading{opacity:.55;pointer-events:none;transition:opacity .15s}
 .bw-app .bw-toolset__toggle{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .bw-toolset__toggle .dashicons{width:18px;height:18px;font-size:18px;color:var(--muted);transition:transform .2s}
 .bw-toolset__toggle[aria-expanded="true"] .dashicons{transform:rotate(90deg)}
@@ -351,3 +350,9 @@
 @media (prefers-reduced-motion:reduce){.bw-toolset__toggle .dashicons{transition:none}}
 .bw-toolset.is-filtered .bw-toolset__toggle .dashicons{transform:rotate(90deg)}
 .bw-more-hidden{margin:20px 0 0;text-align:center}
+.bw-app.is-loading{pointer-events:none}
+.bw-app.is-loading>:not(.bw-hero){opacity:.5;transition:opacity .2s}
+.bw-app.is-loading .bw-tabs{position:relative}
+.bw-app.is-loading .bw-tabs::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:35%;border-radius:3px;background:var(--accent);animation:bw-progress 1s ease-in-out infinite}
+@keyframes bw-progress{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){.bw-app.is-loading .bw-tabs::after{animation:none;width:100%;opacity:.6}}

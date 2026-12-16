@@ -123,13 +123,22 @@
 		return url.origin === window.location.origin && /\/wp-admin\/admin\.php$/.test( url.pathname ) && /^buildwire(-(activity|logs|tools|safety|settings))?$/.test( page ) && ! url.searchParams.get( 'notice' );
 	};
 	var loading = false;
-	var go = function ( href, push ) {
+	var go = function ( href, push, link ) {
 		var app = document.querySelector( '.bw-app' );
 		if ( ! app || loading ) {
 			return;
 		}
 		loading = true;
-		app.classList.add( 'is-loading' );
+		// Show the chosen tab at once; show the progress bar only if the load is not instant.
+		var page = new URL( href, window.location.href ).searchParams.get( 'page' );
+		var slug = ( page || '' ).replace( /^buildwire-?/, '' ) || 'connect';
+		app.querySelectorAll( '.bw-tab' ).forEach( function ( t ) {
+			t.classList.toggle( 'is-active', t.getAttribute( 'data-bw-tab' ) === slug );
+		} );
+		app.setAttribute( 'aria-busy', 'true' );
+		var slow = window.setTimeout( function () {
+			app.classList.add( 'is-loading' );
+		}, 150 );
 		window.fetch( href, { credentials: 'same-origin' } ).then( function ( r ) {
 			if ( ! r.ok || r.redirected ) {
 				throw new Error( 'nav' );
@@ -141,6 +150,7 @@
 			if ( ! next ) {
 				throw new Error( 'nav' );
 			}
+			window.clearTimeout( slow );
 			app.replaceWith( document.importNode( next, true ) );
 			document.title = doc.title;
 			var menu = document.querySelector( '#toplevel_page_buildwire .wp-submenu' );
@@ -169,7 +179,7 @@
 		var a = event.target.closest ? event.target.closest( '.bw-tab, #toplevel_page_buildwire .wp-submenu a' ) : null;
 		if ( a && document.querySelector( '.bw-app' ) && isScreenLink( a ) ) {
 			event.preventDefault();
-			go( a.href, true );
+			go( a.href, true, a );
 		}
 	} );
 	window.addEventListener( 'popstate', function () {
