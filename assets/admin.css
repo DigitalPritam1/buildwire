@@ -282,3 +282,6 @@
 @media (max-width:1100px){.bw-stats--5{grid-template-columns:repeat(3,minmax(0,1fr))}.bw-tool-list{grid-template-columns:1fr}}
 @media (max-width:782px){.bw-app{margin:10px 10px 0 0}.bw-hero__top{padding:18px}.bw-hero__title{font-size:20px}.bw-card{padding:18px}.bw-table-wrap{margin:0 -18px -18px}.bw-choices,.bw-row,.bw-stats{grid-template-columns:1fr}.bw-builders{grid-template-columns:1fr 1fr}.bw-step{grid-template-columns:28px minmax(0,1fr);gap:12px}.bw-step__n{width:28px;height:28px}.bw-app .bw-prompt{flex-wrap:wrap}.bw-app .bw-prompt code{flex-basis:calc(100% - 40px)}.bw-app .bw-prompt .bw-btn{margin-left:auto}.bw-progress__bar{width:80px}.bw-app input[type=text],.bw-app select{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.bw-app *{transition:none!important}}
+.bw-tools-form{margin-top:20px}
+.bw-tools-form>.bw-card+.bw-card{margin-top:16px}
+.bw-tools-bar--end{justify-content:flex-start}
