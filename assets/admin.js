@@ -264,7 +264,10 @@
 			closeNews();
 		}
 	} );
-	if ( modal && modal.hasAttribute( 'data-bw-news-auto' ) ) {
+	if ( modal && ( modal.hasAttribute( 'data-bw-news-auto' ) || '#bw-news' === window.location.hash ) ) {
+		if ( '#bw-news' === window.location.hash ) {
+			window.history.replaceState( null, '', window.location.pathname + window.location.search );
+		}
 		openNews();
 	} else if ( '#bw-tour' === window.location.hash ) {
 		window.history.replaceState( null, '', window.location.pathname + window.location.search );

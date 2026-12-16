@@ -73,6 +73,9 @@ final class BuildWire_Admin {
 		add_action( 'admin_post_buildwire_remove_font', array( __CLASS__, 'remove_font' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'adapter_notice' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'welcome_notice' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'news_notice' ) );
+		add_action( 'admin_post_buildwire_dismiss_news', array( __CLASS__, 'dismiss_news' ) );
+		add_filter( 'plugin_row_meta', array( __CLASS__, 'row_meta' ), 10, 2 );
 		add_action( 'admin_post_buildwire_dismiss_welcome', array( __CLASS__, 'dismiss_welcome' ) );
 		add_action( 'admin_post_buildwire_setup_adapter', array( __CLASS__, 'setup_adapter' ) );
 		add_action( 'admin_init', array( __CLASS__, 'maybe_redirect' ), 1 );
@@ -414,6 +417,50 @@ final class BuildWire_Admin {
 		}
 		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_dismiss_welcome' ), 'buildwire_dismiss_welcome' );
 		echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'BuildWire is installed.', 'buildwire' ) . '</strong> ' . esc_html__( 'Open the setup screen to connect your AI client.', 'buildwire' ) . '</p><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Start setup', 'buildwire' ) . '</a> <a class="button-link" href="' . esc_url( $dismiss ) . '">' . esc_html__( 'Dismiss', 'buildwire' ) . '</a></p></div>';
+	}
+
+	/**
+	 * After the 1.3 update: a short, dismissible note on other admin screens that links to the
+	 * "What's new" window. Administrators only, until they open or dismiss it.
+	 */
+	public static function news_notice() {
+		if ( ! self::news_due() || self::is_screen() ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $screen && self::$wizard_hook === $screen->id ) {
+			return;
+		}
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_dismiss_news' ), 'buildwire_dismiss_news' );
+		echo '<div class="notice notice-info"><p><strong>' . esc_html( sprintf( /* translators: %s: version. */ __( 'BuildWire %s is here.', 'buildwire' ), BUILDWIRE_VERSION ) ) . '</strong> ' . esc_html__( 'Your AI apps can now look after your whole site, with 474 tools, a Safety screen and request logs. Your existing connections keep working.', 'buildwire' ) . '</p><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) . '#bw-news' ) . '">' . esc_html__( "See what's new", 'buildwire' ) . '</a> <a class="button-link" href="' . esc_url( $dismiss ) . '">' . esc_html__( 'Dismiss', 'buildwire' ) . '</a></p></div>';
+	}
+
+	/**
+	 * Dismiss the "What's new" note for this user.
+	 */
+	public static function dismiss_news() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
+		}
+		check_admin_referer( 'buildwire_dismiss_news' );
+		update_user_meta( get_current_user_id(), 'buildwire_seen_news', (string) get_option( 'buildwire_whats_new', BUILDWIRE_VERSION ) );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
+	}
+
+	/**
+	 * "What's new" link under the plugin description on the Plugins screen.
+	 *
+	 * @param array  $links Row links.
+	 * @param string $file  Plugin file.
+	 * @return array
+	 */
+	public static function row_meta( $links, $file ) {
+		if ( plugin_basename( BUILDWIRE_FILE ) === $file && current_user_can( self::CAP ) ) {
+			/* translators: %s: version. */
+			$links[] = '<a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) . '#bw-news' ) . '">' . esc_html( sprintf( __( "What's new in %s", 'buildwire' ), BUILDWIRE_VERSION ) ) . '</a>';
+		}
+		return $links;
 	}
 
 	/**
@@ -1130,6 +1177,17 @@ final class BuildWire_Admin {
 			echo '</ul>';
 		}
 		echo '</section>';
+
+		echo '<section class="bw-card bw-whatsnew"><h2>' . wp_kses_post( self::icon( 'megaphone' ) ) . esc_html( sprintf( /* translators: %s: version. */ __( "What's new in %s", 'buildwire' ), BUILDWIRE_VERSION ) ) . '</h2><ul class="bw-ticks">';
+		foreach ( array(
+			array( 'admin-tools', __( '474 tools for your whole site', 'buildwire' ) ),
+			array( 'performance', __( 'Compact mode keeps AI context small', 'buildwire' ) ),
+			array( 'shield', __( 'Safety screen and read-only mode', 'buildwire' ) ),
+			array( 'chart-area', __( 'Logs of every request', 'buildwire' ) ),
+		) as $line ) {
+			echo '<li>' . wp_kses_post( self::icon( $line[0] ) ) . esc_html( $line[1] ) . '</li>';
+		}
+		echo '</ul><p class="bw-whatsnew__actions"><button type="button" class="bw-link" data-bw-news-open>' . esc_html__( 'See everything new', 'buildwire' ) . '</button><button type="button" class="bw-link" data-bw-tour-start>' . esc_html__( 'Take the tour', 'buildwire' ) . '</button></p></section>';
 
 		echo '<section class="bw-card bw-card--soft"><h2>' . wp_kses_post( self::icon( 'shield' ) ) . esc_html__( 'How BuildWire keeps you safe', 'buildwire' ) . '</h2><ul class="bw-ticks">';
 		foreach ( array(
