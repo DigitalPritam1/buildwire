@@ -40,6 +40,13 @@ final class BuildWire_Admin {
 	private static $tab_hooks = array();
 
 	/**
+	 * Screen hook suffix of the More plugins page.
+	 *
+	 * @var string
+	 */
+	private static $more_hook = '';
+
+	/**
 	 * Settings with defaults.
 	 *
 	 * @return array
@@ -110,6 +117,7 @@ final class BuildWire_Admin {
 		foreach ( self::tabs() as $tab => $item ) {
 			self::$tab_hooks[ $tab ] = add_submenu_page( self::SLUG, $item[0] . ' ‹ ' . __( 'BuildWire', 'buildwire' ), $item[0], self::CAP, self::tab_page( $tab ), array( __CLASS__, 'render' ) );
 		}
+		self::$more_hook = add_submenu_page( self::SLUG, __( 'More plugins from the developer of BuildWire', 'buildwire' ), __( 'More plugins', 'buildwire' ), 'install_plugins', self::SLUG . '-more', array( __CLASS__, 'render_more_page' ) );
 		self::$wizard_hook = add_submenu_page( self::SLUG, __( 'Set up BuildWire', 'buildwire' ), __( 'Set up', 'buildwire' ), self::CAP, self::SLUG . '-welcome', array( __CLASS__, 'render_wizard' ) );
 		// The wizard is reached from the activation redirect and the Setup screen, not the menu.
 		wp_add_inline_style( 'admin-menu', '#adminmenu a[href="admin.php?page=' . self::SLUG . '-welcome"]{display:none}' );
@@ -206,7 +214,7 @@ final class BuildWire_Admin {
 	 * @param string $hook Hook suffix.
 	 */
 	public static function assets( $hook ) {
-		if ( $hook !== self::$hook && $hook !== self::$wizard_hook && ! in_array( $hook, self::$tab_hooks, true ) ) {
+		if ( $hook !== self::$hook && $hook !== self::$wizard_hook && $hook !== self::$more_hook && ! in_array( $hook, self::$tab_hooks, true ) ) {
 			return;
 		}
 		wp_enqueue_style( 'buildwire-admin', BUILDWIRE_URL . 'assets/admin.css', array(), BUILDWIRE_VERSION . '.' . filemtime( BUILDWIRE_DIR . 'assets/admin.css' ) );
@@ -1735,10 +1743,7 @@ final class BuildWire_Admin {
 			echo '<p class="bw-more-hidden"><a href="' . esc_url( $show ) . '">' . wp_kses_post( self::icon( 'plus-alt2' ) ) . esc_html__( 'Show more plugins from the developer of BuildWire', 'buildwire' ) . '</a></p>';
 			return;
 		}
-		$plugins = array(
-			'compatwise'    => array( 'Compatwise', __( 'Will your plugins break on the next PHP update?', 'buildwire' ), __( 'Find out before your host upgrades PHP. One click checks every plugin and theme.', 'buildwire' ), 'compatwise/compatwise.php' ),
-			'smartusername' => array( 'SmartUsername', __( 'Is "admin" still your login name?', 'buildwire' ), __( 'Change any username safely, including admin, and hide login names from bots.', 'buildwire' ), 'smartusername/smartusername.php' ),
-		);
+		$plugins = self::more_plugins();
 		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_hide_more' ), 'buildwire_hide_more' );
 		echo '<section class="bw-card bw-more"><div class="bw-more__head"><h2>' . wp_kses_post( self::icon( 'admin-plugins' ) ) . esc_html__( 'More free plugins from the developer of BuildWire', 'buildwire' ) . '</h2><a class="bw-more__hide" href="' . esc_url( $hide ) . '">' . esc_html__( 'Hide', 'buildwire' ) . '</a></div><ul class="bw-more__list">';
 		foreach ( $plugins as $slug => $p ) {
@@ -1755,6 +1760,42 @@ final class BuildWire_Admin {
 			echo '</div></li>';
 		}
 		echo '</ul></section>';
+	}
+
+	/**
+	 * The developer's other free plugins on WordPress.org: slug => name, question, answer, file, longer text.
+	 *
+	 * @return array
+	 */
+	private static function more_plugins() {
+		return array(
+			'compatwise'    => array( 'Compatwise', __( 'Will your plugins break on the next PHP update?', 'buildwire' ), __( 'Find out before your host upgrades PHP. One click checks every plugin and theme.', 'buildwire' ), 'compatwise/compatwise.php', __( 'Hosts move sites to newer PHP versions on their own schedule. Compatwise checks every plugin and theme against PHP 8.4, 8.5 and 8.6 and the latest WordPress, and flags closed, abandoned and outdated plugins, so you can fix things before your site breaks.', 'buildwire' ) ),
+			'smartusername' => array( 'SmartUsername', __( 'Is "admin" still your login name?', 'buildwire' ), __( 'Change any username safely, including admin, and hide login names from bots.', 'buildwire' ), 'smartusername/smartusername.php', __( 'Bots guess "admin" and read login names from author pages. SmartUsername renames any user in place, keeps their posts attached, logs every rename and hides login names from the front of your site.', 'buildwire' ) ),
+		);
+	}
+
+	/**
+	 * More plugins page: the developer's other free plugins, with WordPress's own details window.
+	 */
+	public static function render_more_page() {
+		if ( ! current_user_can( 'install_plugins' ) ) {
+			return;
+		}
+		echo '<div class="wrap bw-app bw-morepage"><h1 class="bw-morepage__title">' . esc_html__( 'More plugins from the developer of BuildWire', 'buildwire' ) . '</h1><p class="bw-muted">' . esc_html__( 'Free on WordPress.org, built with the same care: no account, no tracking.', 'buildwire' ) . '</p><div class="bw-morepage__grid">';
+		foreach ( self::more_plugins() as $slug => $p ) {
+			$state = self::plugin_state( $p[3] );
+			$info  = admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $slug . '&TB_iframe=true&width=772&height=650' );
+			echo '<section class="bw-card bw-morepage__item"><img src="' . esc_url( BUILDWIRE_URL . 'assets/more/' . $slug . '.png' ) . '" alt="" width="64" height="64" /><div><h2>' . esc_html( $p[0] ) . '</h2><p class="bw-more__q">' . esc_html( $p[1] ) . '</p><p class="bw-muted">' . esc_html( $p[4] ) . '</p>';
+			if ( 'active' === $state ) {
+				echo '<span class="bw-tag bw-tag--ok">' . esc_html__( 'Active', 'buildwire' ) . '</span>';
+			} elseif ( 'installed' === $state ) {
+				echo '<span class="bw-tag">' . esc_html__( 'Installed', 'buildwire' ) . '</span>';
+			} else {
+				echo '<a class="bw-btn bw-btn--primary thickbox open-plugin-details-modal" href="' . esc_url( $info ) . '">' . esc_html__( 'See details and install', 'buildwire' ) . '</a>';
+			}
+			echo '</div></section>';
+		}
+		echo '</div></div>';
 	}
 
 	/**

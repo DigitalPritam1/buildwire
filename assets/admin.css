@@ -370,3 +370,10 @@
 .bw-more-hidden a{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)!important;text-decoration:none}
 .bw-more-hidden a:hover{color:var(--accent)!important}
 .bw-more-hidden .dashicons{width:16px;height:16px;font-size:16px}
+.bw-app .bw-morepage__title{font-size:23px;margin:10px 0 4px}
+.bw-morepage__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px;margin-top:18px;max-width:1100px}
+.bw-morepage__item{display:flex;gap:16px;align-items:flex-start}
+.bw-morepage__item img{flex:none;border-radius:14px}
+.bw-app .bw-morepage__item h2{margin:0 0 6px}
+.bw-morepage__item .bw-muted{margin:0 0 14px;font-size:13px;line-height:1.5}
+@media (max-width:600px){.bw-morepage__grid{grid-template-columns:1fr}}
