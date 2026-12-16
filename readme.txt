@@ -212,15 +212,19 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 
 == Screenshots ==
 
-1. Five-step setup: MCP Adapter, page builder, key, client connection and first prompt, with a live site check.
-2. Claude.ai and ChatGPT sign in on your own site: pick what the app may do, then Allow or Deny.
-3. Activity log with one-click undo for every AI change.
-4. A blog post written with write-post in the normal block editor, with excerpt and featured image.
-5. A landing page built with BuildWire, open in the Elementor editor.
-6. Settings: OAuth sign-in, undo window and default builder.
-7. A full landing page built with one build-page call, using native blocks.
+1. Four-step setup with your MCP endpoint, keys and a What's new card. The header shows the last connected app, the tool count and its context size.
+2. 16 AI apps with ready-made steps, including a one-click Claude Desktop extension.
+3. What's new in 1.3.0, with a guided tour of every screen.
+4. Tools: 474 tools in 24 toolsets, compact or direct mode, and an on/off switch for every tool.
+5. Safety: read-only mode, the admin tools switch (off by default) and the key levels.
+6. Logs: every request with its app, result and speed, for 24 hours, 7 days or 30 days.
+7. Claude.ai and ChatGPT sign in on your own site: pick what the app may do, then Allow or Deny.
+8. Activity log with one-click undo for every AI change.
+9. A blog post written with write-post in the normal block editor, with excerpt and featured image.
+10. A landing page built with BuildWire, open in the Elementor editor.
+11. A full landing page built with one build-page call, using native blocks.
 
-Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openverse, imported with upload-media: Sourdough loaf by muffinn, Walnut Bread by grongar, Sourdough Loaf by Key West Wedding Photography, Croissant by danxoneil and Pastry display by 6SN7 (CC BY 2.0); Pig's Ear cinnamon bun by avlxyz (CC BY-SA 2.0). Sources: https://openverse.org
+Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openverse, imported with upload-media: Sourdough loaf by muffinn, Walnut Bread by grongar, Sourdough Loaf by Key West Wedding Photography, Croissant by danxoneil and Pastry display by 6SN7 (CC BY 2.0); Pig's Ear cinnamon bun by avlxyz (CC BY-SA 2.0). Sources: https://openverse.org
 
 == Changelog ==
 
