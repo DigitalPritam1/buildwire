@@ -51,6 +51,10 @@ require_once BUILDWIRE_DIR . 'includes/class-buildwire-toolsets.php';
 require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-reg.php';
 require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-block-make.php';
 require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-blocks.php';
+require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-elementor.php';
+require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-design.php';
+require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-design-fix.php';
+require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-pages.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-server.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-oauth.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-admin.php';
@@ -88,6 +92,9 @@ function buildwire_boot() {
 	BuildWire_Abilities::init();
 	BuildWire_Toolsets::init();
 	BuildWire_Ab_Blocks::init();
+	BuildWire_Ab_Elementor::init();
+	BuildWire_Ab_Design::init();
+	BuildWire_Ab_Pages::init();
 	BuildWire_Server::init();
 	BuildWire_OAuth::init();
 	if ( is_admin() ) {

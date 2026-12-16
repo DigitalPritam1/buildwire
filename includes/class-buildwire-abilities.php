@@ -1208,7 +1208,7 @@ final class BuildWire_Abilities {
 	 * @param mixed  $err      Error, by reference.
 	 * @return array|null New tree, or null when the element is missing.
 	 */
-	private static function apply_element_change( array $tree, $id, array $settings, $style, array $mobile, &$err ) {
+	public static function apply_element_change( array $tree, $id, array $settings, $style, array $mobile, &$err ) {
 		$bad = BuildWire_Util::css_like( $settings );
 		if ( '' !== $bad ) {
 			$err = BuildWire_Util::error( 'css_like_setting', sprintf( 'Setting "%s" looks like CSS or script. Settings take plain values such as 40, "#111111" or "center".', $bad ) );
