@@ -55,7 +55,20 @@ final class BuildWire_History {
 	 */
 	public static function init() {
 		add_action( self::CRON_HOOK, array( __CLASS__, 'prune' ) );
-		if ( get_option( 'buildwire_db_version' ) !== BUILDWIRE_DB_VERSION ) {
+		add_action( self::CRON_HOOK, array( 'BuildWire_Log', 'prune' ) );
+		$installed = get_option( 'buildwire_db_version' );
+		if ( $installed !== BUILDWIRE_DB_VERSION ) {
+			if ( $installed && version_compare( (string) $installed, '2', '<' ) ) {
+				// Show the "What's new in 1.3" window once to each admin after the update.
+				update_option( 'buildwire_whats_new', '1.3.0', false );
+				// Sites upgrading from 1.2 keep the direct tool list their clients already know.
+				$settings = get_option( BuildWire_Admin::OPTION, array() );
+				$settings = is_array( $settings ) ? $settings : array();
+				if ( ! isset( $settings['tool_mode'] ) ) {
+					$settings['tool_mode'] = 'direct';
+					update_option( BuildWire_Admin::OPTION, $settings );
+				}
+			}
 			self::install();
 		}
 	}
@@ -86,6 +99,7 @@ final class BuildWire_History {
 			KEY created_at (created_at)
 		) {$charset};";
 		dbDelta( $sql );
+		BuildWire_Log::install();
 		update_option( 'buildwire_db_version', BUILDWIRE_DB_VERSION, false );
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON_HOOK );

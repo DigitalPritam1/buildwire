@@ -25,6 +25,22 @@ final class BuildWire_Abilities {
 	private static $names = array();
 
 	/**
+	 * Names registered twice (a development error, checked by the test suite).
+	 *
+	 * @var string[]
+	 */
+	private static $collisions = array();
+
+	/**
+	 * Names that were registered twice.
+	 *
+	 * @return string[]
+	 */
+	public static function collisions() {
+		return self::$collisions;
+	}
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -54,8 +70,8 @@ final class BuildWire_Abilities {
 		wp_register_ability_category(
 			self::CATEGORY,
 			array(
-				'label'       => __( 'BuildWire page building', 'buildwire' ),
-				'description' => __( 'Build and edit Elementor and block editor pages, with preview links and undo.', 'buildwire' ),
+				'label'       => __( 'BuildWire', 'buildwire' ),
+				'description' => __( 'Build pages and manage the WordPress site, with drafts, preview links and undo.', 'buildwire' ),
 			)
 		);
 	}
@@ -70,34 +86,56 @@ final class BuildWire_Abilities {
 	 * @param callable      $execute     Execute callback.
 	 * @param callable      $permission  Permission callback.
 	 * @param array         $flags       readonly, destructive, idempotent.
+	 * @param array         $group       Optional toolset and risk; derived from the slug and flags when empty.
 	 */
-	private static function add( $slug, $label, $description, $input, callable $execute, callable $permission, array $flags ) {
-		$name = 'buildwire/' . $slug;
+	public static function add( $slug, $label, $description, $input, callable $execute, callable $permission, array $flags, array $group = array() ) {
+		$name    = 'buildwire/' . $slug;
+		if ( in_array( $name, self::$names, true ) ) {
+			self::$collisions[] = $name;
+			return;
+		}
+		$toolset = isset( $group['toolset'] ) ? $group['toolset'] : self::toolset_for( $slug );
+		$risk    = isset( $group['risk'] ) ? $group['risk'] : ( 'publish-page' === $slug ? 'publish' : ( ! empty( $flags['readonly'] ) ? 'read' : 'write' ) );
+		BuildWire_Gate::describe( $name, $toolset, $risk );
 		$args = array(
 			'label'               => $label,
 			'description'         => $description,
 			'category'            => self::CATEGORY,
 			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => static function ( $args = array() ) use ( $execute ) {
+			'execute_callback'    => static function ( $args = array() ) use ( $execute, $name ) {
 				$args = is_array( $args ) ? $args : array();
-				try {
+				// Toolset tools log the ability they run, not themselves.
+				if ( 0 === strpos( $name, 'buildwire/toolset-' ) ) {
 					return call_user_func( $execute, $args );
-				} catch ( Throwable $e ) {
-					return BuildWire_Util::error( 'exception', $e->getMessage() );
 				}
+				return BuildWire_Log::timed(
+					$name,
+					static function () use ( $execute, $args ) {
+						try {
+							return call_user_func( $execute, $args );
+						} catch ( Throwable $e ) {
+							return BuildWire_Util::error( 'exception', $e->getMessage() );
+						}
+					}
+				);
 			},
-			'permission_callback' => static function ( $args = array() ) use ( $permission ) {
-				$gate = BuildWire_Auth::transport_permission();
+			'permission_callback' => static function ( $args = array() ) use ( $permission, $name ) {
+				$args = is_array( $args ) ? $args : array();
+				$gate = BuildWire_Gate::check( $name, $args );
 				if ( is_wp_error( $gate ) ) {
 					return $gate;
 				}
-				return call_user_func( $permission, is_array( $args ) ? $args : array() );
+				return call_user_func( $permission, $args );
 			},
 			'meta'                => array(
 				'show_in_rest' => false,
 				'mcp'          => array(
 					'public' => true,
 					'type'   => 'tool',
+				),
+				'buildwire'    => array(
+					'toolset' => $toolset,
+					'risk'    => $risk,
 				),
 				'annotations'  => array(
 					'readonly'    => ! empty( $flags['readonly'] ),
@@ -112,6 +150,34 @@ final class BuildWire_Abilities {
 		if ( wp_register_ability( $name, $args ) ) {
 			self::$names[] = $name;
 		}
+	}
+
+	/**
+	 * Toolset for one of the original abilities, from its slug.
+	 *
+	 * @param string $slug Slug without namespace.
+	 * @return string
+	 */
+	private static function toolset_for( $slug ) {
+		if ( 0 === strpos( $slug, 'blocks-' ) ) {
+			return 'blocks';
+		}
+		if ( 0 === strpos( $slug, 'elementor-' ) ) {
+			return 'elementor';
+		}
+		$map = array(
+			'get-started'   => 'site',
+			'site-overview' => 'site',
+			'design-tokens' => 'site',
+			'list-pages'    => 'site',
+			'activity-log'  => 'site',
+			'list-media'    => 'media',
+			'upload-media'  => 'media',
+			'search-images' => 'media',
+			'add-font'      => 'fonts',
+			'inspect-page'  => 'design',
+		);
+		return isset( $map[ $slug ] ) ? $map[ $slug ] : 'pages';
 	}
 
 	/**
@@ -986,7 +1052,18 @@ final class BuildWire_Abilities {
 	 */
 	public static function guide() {
 		$overview = BuildWire_Site::overview();
+		$toolsets = array();
+		foreach ( BuildWire_Toolsets::all() as $slug => $set ) {
+			if ( in_array( 'buildwire/toolset-' . $slug, BuildWire_Toolsets::names(), true ) ) {
+				$toolsets[ 'buildwire-toolset-' . $slug ] = $set[1];
+			}
+		}
 		return array(
+			'tool_mode'     => BuildWire_Server::mode(),
+			'toolsets'      => 'compact' === BuildWire_Server::mode() ? array(
+				'how'  => 'Each toolset is one tool. Call it with action "discover" to list its tools, "info" with a tool name for its input schema, then "execute" with ability and args. Tool names below in the workflow are reached this way.',
+				'list' => $toolsets,
+			) : null,
 			'workflow'      => array(
 				'1. Call buildwire/site-overview and buildwire/design-tokens. Read layout_defaults: widget gaps, container padding, content width and theme template behaviour all change spacing.',
 				'2. If the user asked for a builder that is not active, stop and ask them to install it. Do not switch builders silently.',
@@ -1151,7 +1228,7 @@ final class BuildWire_Abilities {
 	 * @param mixed  $err      Error, by reference.
 	 * @return array|null New tree, or null when the element is missing.
 	 */
-	private static function apply_element_change( array $tree, $id, array $settings, $style, array $mobile, &$err ) {
+	public static function apply_element_change( array $tree, $id, array $settings, $style, array $mobile, &$err ) {
 		$bad = BuildWire_Util::css_like( $settings );
 		if ( '' !== $bad ) {
 			$err = BuildWire_Util::error( 'css_like_setting', sprintf( 'Setting "%s" looks like CSS or script. Settings take plain values such as 40, "#111111" or "center".', $bad ) );

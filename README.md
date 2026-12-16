@@ -4,9 +4,10 @@
 
 <h1>BuildWire</h1>
 
-<p><b>The free AI page builder MCP server for Elementor and the block editor.</b><br>
-Claude, ChatGPT, Cursor and any MCP client build and edit real WordPress pages.<br>
-Drafts first. One-click undo. No account, no cloud relay, no limits.</p>
+<p><b>The free, all-in-one WordPress MCP server.</b><br>
+Claude, ChatGPT, Cursor and any MCP client build real Elementor and block editor pages and run your whole site:<br>
+posts, media, menus, SEO links and, when you allow it, plugins, users and settings.<br>
+474 tools. Drafts first. One-click undo. No account, no cloud relay, no limits.</p>
 
 <p>
 <a href="https://wordpress.org/plugins/buildwire/"><img src="https://img.shields.io/wordpress/plugin/v/buildwire?style=flat-square&label=WordPress.org&color=92003b" alt="WordPress.org version"></a>
@@ -24,7 +25,7 @@ Drafts first. One-click undo. No account, no cloud relay, no limits.</p>
 &nbsp;·&nbsp;
 <a href="#quick-start"><b>Quick start</b></a>
 &nbsp;·&nbsp;
-<a href="#all-34-tools"><b>All 34 tools</b></a>
+<a href="#474-tools-in-24-toolsets"><b>All 474 tools</b></a>
 &nbsp;·&nbsp;
 <a href="https://wordpress.org/support/plugin/buildwire/"><b>Support</b></a>
 </p>
@@ -47,8 +48,8 @@ A temporary WordPress site opens in your browser. BuildWire is installed from [W
 <tr>
 <td width="33%" valign="top">
 
-**Real pages, not HTML blobs**<br>
-Native Elementor containers and widgets, or core, Kadence and GenerateBlocks blocks. Open the page and keep editing by hand.
+**Your whole site from one chat**<br>
+474 tools in 24 toolsets: real Elementor and block pages, posts, media, menus, comments, SEO links, and site admin when you switch it on.
 
 </td>
 <td width="33%" valign="top">
@@ -68,13 +69,13 @@ No credits, no account, no API key to buy, no BuildWire server. Your AI client t
 <td valign="top">
 
 **Works with your AI app**<br>
-Claude.ai, ChatGPT, Claude Code, Claude Desktop, Cursor, Windsurf, VS Code and any MCP client over HTTP.
+Ready-made setup for 16 apps: Claude.ai, ChatGPT, Claude Code, a one-click Claude Desktop extension, Cursor, VS Code and more.
 
 </td>
 <td valign="top">
 
 **Safe by design**<br>
-Per-key permissions, OAuth sign-in on your own site, no raw HTML, CSS or scripts, validated output.
+Per-key permissions, admin tools off by default, read-only mode, a request log, no raw HTML, CSS, SQL or scripts.
 
 </td>
 <td valign="top">
@@ -88,9 +89,9 @@ The official Abilities API (WordPress 6.9+) and the official MCP Adapter plugin.
 
 ## How it works
 
-<img src=".github/assets/how-it-works.png" alt="AI clients connect over HTTPS with OAuth or a key to the MCP Adapter on your WordPress site. BuildWire's 34 abilities build native pages as drafts with snapshots for undo." width="100%">
+<img src=".github/assets/how-it-works.png" alt="AI clients connect over HTTPS with OAuth or a key to the MCP Adapter on your WordPress site. BuildWire's 474 abilities build native pages as drafts with snapshots for undo." width="100%">
 
-You connect once. Then you ask in plain words, for example *"Read my design tokens, then build a draft home page for my bakery and give me the preview link."* The AI client calls BuildWire's tools; BuildWire checks every value, saves a snapshot, writes a draft and reports any warnings back, so the AI fixes problems in the same session.
+You connect once. Then you ask in plain words, for example *"Read my design tokens, then build a draft home page for my bakery and give me the preview link"* or *"Write a draft blog post about birthday cakes with a licensed featured image and link it to my menu page."* The AI client calls BuildWire's tools; BuildWire checks every value, saves a snapshot, writes a draft and reports any warnings back, so the AI fixes problems in the same session.
 
 ## See what it builds
 
@@ -166,9 +167,9 @@ Every AI change, which client made it and on which page. Undo restores the page 
 
 **Requirements:** WordPress 6.9 or newer, PHP 7.4 or newer, the [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin (BuildWire installs it for you), and HTTPS for remote AI clients.
 
-1. In wp-admin go to **Plugins > Add New**, search for **BuildWire**, click **Install Now** and **Activate**. The BuildWire setup screen opens.
+1. In wp-admin go to **Plugins > Add New**, search for **BuildWire**, click **Install Now** and **Activate**. A four-step setup opens.
 2. Click **Install and activate MCP Adapter**. One click installs the free, official adapter from WordPress.org.
-3. Connect your AI app (below), then try a first prompt:
+3. Pick your AI app from 16. BuildWire shows its exact steps with your address and key filled in, and turns green when the app makes its first call. Then try a first prompt:
 
    > Use BuildWire to read my design tokens, then build a draft home page for my business and give me the preview link.
 
@@ -203,7 +204,15 @@ claude mcp add --transport http buildwire https://your-site.com/wp-json/buildwir
 </details>
 
 <details>
-<summary><b>Claude Desktop, Cursor and Windsurf</b></summary>
+<summary><b>Claude Desktop (one click)</b></summary>
+<br>
+
+Under BuildWire > Setup > Claude Desktop, click **Download for Claude Desktop**. Double-click the `.mcpb` file, click Install and paste a BuildWire key. The extension runs on your computer, so it works with sites on localhost too.
+
+</details>
+
+<details>
+<summary><b>Cursor, Windsurf and Claude Desktop by hand</b></summary>
 <br>
 
 Add this to the app's MCP config. BuildWire > Setup gives you the exact JSON with your endpoint filled in.
@@ -232,17 +241,25 @@ Add an HTTP MCP server with the endpoint and the header `Authorization: Bearer Y
 
 Give each app its own key, so you can see its changes in the activity log and revoke it on its own.
 
-## All 34 tools
+## 474 tools in 24 toolsets
 
-Every tool is a WordPress ability in the `buildwire/` namespace, so other MCP servers and Abilities API clients can use them too. A Read only key only sees the tools that read.
+Every tool is a WordPress ability in the `buildwire/` namespace, so other MCP servers and Abilities API clients can use them too. BuildWire > Tools lists every one with its risk level and an on/off switch.
 
-| Group | Tools |
-| --- | --- |
-| **Start and read** | `get-started` `site-overview` `design-tokens` `list-pages` `get-page` `inspect-page` `share-preview` `activity-log` |
-| **Build and write** | `build-page` `add-sections` `write-post` `duplicate-page` `update-page` `publish-page` `undo` |
-| **Media and fonts** | `list-media` `search-images` `upload-media` `add-font` |
-| **Elementor** | `elementor-list-widgets` `elementor-widget-schema` `elementor-set-layout` `elementor-update-element` `elementor-batch-update` `elementor-insert-element` `elementor-remove-element` `elementor-move-element` |
-| **Block editor** | `blocks-list-types` `blocks-set-content` `blocks-update-text` `blocks-batch-text` `blocks-replace-block` `blocks-insert-block` `blocks-remove-block` |
+| Toolset | Tools | What the AI can do |
+| --- | ---: | --- |
+| **Site** | 7 | Overview, design tokens, get started, site context |
+| **Pages** | 15 | Build from sections, read, update, duplicate, templates, preview links, publish |
+| **Blocks** | 90 | Edit by block path, 30 core block helpers, patterns, synced patterns, site editor templates, global styles, navigation |
+| **Elementor** | 70 | Element edits by id, widget helpers, templates, the site kit, revisions, page settings |
+| **Design** | 26 | 17 audits, a 0 to 100 design score, and fixes |
+| **Media** and **Fonts** | 15 + 8 | Library, openly licensed images from Openverse, alt text, self-hosted Google Fonts |
+| **Content** | 35 | Posts and custom post types, write-post in the block editor, bulk edits, meta, scheduling |
+| **Taxonomies**, **Comments**, **Menus**, **Widgets** | 12 + 12 + 12 + 11 | Categories and tags, moderation, menus and items, widget areas |
+| **Search** | 11 | Content search, internal link suggestions, broken links, orphan and thin content |
+| **Admin screens** | 5 | Find the right wp-admin screen for a task |
+| **Site admin** (off by default) | 145 | Users and roles, settings, plugins, themes, updates, cron, cache, health, database and files |
+
+**Compact mode** (the default on new sites) shows an AI app one tool per toolset, about 3,800 tokens instead of about 48,000, and it reaches every tool through discover, info and execute. Switch to direct mode on the Tools screen if your app prefers a flat list. Elementor 4.4+ registers its own abilities too; BuildWire lists them behind the same key levels.
 
 **16 section types for `build-page` and `add-sections`:** header, hero (centred or split with image), features, image with text, text, process steps, numbered services, stats, logos, gallery, testimonials, pricing, FAQ (stacked or split), call to action, contact, footer. Each takes exact padding, width, gap, type sizes, colours, fonts, gradient backgrounds and button style when you need to match a design.
 
@@ -251,8 +268,13 @@ Every tool is a WordPress ability in the `buildwire/` namespace, so other MCP se
 | | |
 | --- | --- |
 | **Draft first** | New pages are drafts. Publishing is a separate tool the AI uses only after you approve the preview. |
-| **One-click undo** | A snapshot before every change. Undo from the activity log or ask the AI. Kept 30 days by default (1 to 365). |
-| **Per-key permissions** | Read only, Build drafts, Edit live pages or Full access. Optionally limit a key to specific pages. |
+| **One-click undo** | A snapshot before every page and content change. Undo from the activity log or ask the AI. Kept 30 days by default (1 to 365). |
+| **Per-key permissions** | Read only, Build drafts, Edit live pages, Full access or Site admin. Optionally limit a key to specific pages. |
+| **Admin tools off by default** | Plugins, themes, users, settings, database and files need a Site admin key, an administrator and the "Allow admin tools" switch. |
+| **Read-only mode** | One switch lets every AI app look but not change anything. |
+| **Confirm first** | Tools that cannot be undone refuse to run without `confirm: true`, so the AI shows you the change first. |
+| **Guard rails** | WordPress.org-only installs, no raw SQL, no PHP file writes, allowed folders only, secret options never shown, nobody made an administrator. |
+| **Request log** | Every call with its app, time and result, never its arguments or results. |
 | **No raw code** | HTML, shortcode and code widgets or blocks, inline CSS, custom CSS, scripts and event handlers are refused. |
 | **Validated output** | Elementor atomic elements pass Elementor's own prop parser. Block markup matches what the editor saves, so no "invalid block" warnings. |
 | **Warnings, not silent failures** | Every write reports settings Elementor ignores, fonts the site cannot load, broken anchors, template problems and edits made outside BuildWire. |
@@ -261,9 +283,9 @@ Every tool is a WordPress ability in the `buildwire/` namespace, so other MCP se
 
 | Page builders | Themes | AI clients |
 | --- | --- | --- |
-| Elementor 3.x and 4.x (Free is enough), including the atomic editor | Block themes and classic themes | Claude.ai custom connectors, Claude Code, Claude Desktop |
-| Block editor with core blocks | Kadence, GeneratePress, Astra, Hello Elementor | ChatGPT custom MCP servers |
-| Kadence Blocks 3.x, GenerateBlocks 2.x | Twenty Twenty-Five and other default themes | Cursor, Windsurf, VS Code, any MCP client over HTTP |
+| Elementor 3.x and 4.x (Free is enough), including the atomic editor | Block themes and classic themes | Claude.ai, ChatGPT, Claude Code, Claude Desktop (extension) |
+| Block editor with core blocks | Kadence, GeneratePress, Astra, Hello Elementor | Cursor, VS Code, Windsurf, Gemini CLI, OpenAI Codex, Cline |
+| Kadence Blocks 3.x, GenerateBlocks 2.x | Twenty Twenty-Five and other default themes | Zed, LM Studio, Goose, Continue, Mistral Le Chat, any MCP client over HTTP |
 
 ## Privacy
 
@@ -271,6 +293,8 @@ BuildWire never phones home, has no licence check and does no tracking. It conta
 
 - `search-images` and `upload-media` use [Openverse](https://openverse.org/), the openly licensed media library run by WordPress.org. The licence, creator and source are saved on the image.
 - `add-font` downloads a Google Fonts family once and serves it from your own site. Visitors never connect to Google.
+- Admin tools (only with a Site admin key and admin tools switched on) use the WordPress.org API and downloads.wordpress.org to find, install and update plugins and themes, and check your own site for health and cache tests.
+- The optional Claude Desktop extension runs on your computer and talks only to the site address you give it.
 - OAuth sign-in reads an AI app's public client metadata document, at most once a day per app, only after a signed-in editor opens the sign-in screen.
 
 Full details are in the [Privacy and external services](https://wordpress.org/plugins/buildwire/#description) section on WordPress.org.
@@ -286,7 +310,7 @@ Yes, and no. There is no limit on pages, edits or AI actions, and no account.
 <details>
 <summary><b>Can the AI break my live site?</b></summary>
 <br>
-New pages are drafts. Keys with the Build drafts profile cannot touch published pages or publish anything. Every change can be undone in one click from BuildWire > Activity.
+New pages are drafts. Keys with the Build drafts profile cannot touch published pages or publish anything. Page and content changes can be undone in one click from BuildWire > Activity. Site administration is off until you turn it on for Site admin keys, anything that cannot be undone asks for confirmation first, and read-only mode stops every change at once.
 </details>
 
 <details>
@@ -315,9 +339,11 @@ This repository is the plugin itself: the files in the root are what ships to Wo
 
 ```text
 buildwire.php            Plugin bootstrap and constants
-includes/                Abilities, MCP server, OAuth, Elementor and block writers, history
+includes/                MCP server, OAuth, safety gate, toolsets, request log, Elementor and block writers, history
+includes/abilities/      The 474 abilities, one file per area
 includes/emitters/       Block emitters for core, Kadence Blocks and GenerateBlocks
 assets/                  Admin CSS and JS, icons
+assets/mcpb/             Claude Desktop extension (dependency-free Node bridge and icon)
 languages/               Translation template
 uninstall.php            Removes BuildWire data; pages you built stay
 .wordpress-org/          Playground blueprint

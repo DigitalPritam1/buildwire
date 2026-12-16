@@ -460,7 +460,7 @@ final class BuildWire_OAuth {
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified just above.
 		$profile  = isset( $_POST['profile'] ) ? sanitize_key( wp_unslash( $_POST['profile'] ) ) : 'draft';
-		$profiles = BuildWire_Auth::profiles();
+		$profiles = BuildWire_Auth::grantable_profiles();
 		if ( ! isset( $profiles[ $profile ] ) ) {
 			$profile = 'draft';
 		}
@@ -616,7 +616,7 @@ final class BuildWire_OAuth {
 		$body .= '<div class="bwo-app"><span class="bwo-app__icon" aria-hidden="true">' . esc_html( strtoupper( substr( $client['name'], 0, 1 ) ) ) . '</span><div><strong>' . esc_html( $client['name'] ) . '</strong><span>' . esc_html( sprintf( /* translators: %s: host name. */ __( 'Returns to %s', 'buildwire' ), $host ) ) . '</span></div></div>';
 		$body .= '<p class="bwo-text">' . sprintf(
 			/* translators: 1: app name, 2: site name. */
-			esc_html__( '%1$s wants to build and edit pages on %2$s through BuildWire. Choose what it may do. You can revoke it any time under BuildWire, Keys.', 'buildwire' ),
+			esc_html__( '%1$s wants to work on %2$s through BuildWire: pages, content and media. Choose what it may do. You can revoke it any time under BuildWire, Keys.', 'buildwire' ),
 			'<strong>' . esc_html( $client['name'] ) . '</strong>',
 			'<strong>' . esc_html( get_bloginfo( 'name' ) ) . '</strong>'
 		) . '</p>';
@@ -624,7 +624,7 @@ final class BuildWire_OAuth {
 		$body .= '<form method="post" action="' . esc_url( add_query_arg( array_map( 'rawurlencode', array_filter( $p, 'strlen' ) ), self::url( 'authorize' ) ) ) . '">';
 		$body .= wp_nonce_field( 'buildwire_oauth_' . $p['client_id'], '_wpnonce', true, false );
 		$body .= '<fieldset class="bwo-choices"><legend>' . esc_html__( 'Permission', 'buildwire' ) . '</legend>';
-		foreach ( BuildWire_Auth::profiles() as $slug => $profile ) {
+		foreach ( BuildWire_Auth::grantable_profiles() as $slug => $profile ) {
 			$body .= '<label class="bwo-choice"><input type="radio" name="profile" value="' . esc_attr( $slug ) . '"' . checked( 'draft', $slug, false ) . '><span><strong>' . esc_html( $profile['label'] ) . ( 'draft' === $slug ? ' <em>' . esc_html__( 'Recommended', 'buildwire' ) . '</em>' : '' ) . '</strong><small>' . esc_html( $profile['help'] ) . '</small></span></label>';
 		}
 		$body .= '</fieldset><div class="bwo-actions"><button type="submit" name="decision" value="allow" class="bwo-btn bwo-btn--allow">' . esc_html__( 'Allow', 'buildwire' ) . '</button><button type="submit" name="decision" value="deny" class="bwo-btn bwo-btn--deny">' . esc_html__( 'Deny', 'buildwire' ) . '</button></div></form>';

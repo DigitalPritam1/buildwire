@@ -528,6 +528,74 @@ final class BuildWire_Blocks {
 	}
 
 	/**
+	 * The block at a path.
+	 *
+	 * @param array  $blocks Blocks.
+	 * @param string $path   Path.
+	 * @return array|WP_Error
+	 */
+	public static function get_at( array $blocks, $path ) {
+		$raw = self::resolve( $blocks, $path );
+		if ( is_wp_error( $raw ) ) {
+			return $raw;
+		}
+		if ( ! $raw ) {
+			return BuildWire_Util::error( 'bad_path', __( 'A path is required.', 'buildwire' ) );
+		}
+		$level = $blocks;
+		$block = null;
+		foreach ( $raw as $depth => $index ) {
+			$block = $level[ $index ];
+			$level = $block['innerBlocks'];
+		}
+		return $block;
+	}
+
+	/**
+	 * Change the block at a path with a callback that returns the new block.
+	 *
+	 * @param array    $blocks   Blocks.
+	 * @param string   $path     Path.
+	 * @param callable $callback Receives the block, returns the block or a WP_Error.
+	 * @return array|WP_Error
+	 */
+	public static function update_at( array $blocks, $path, callable $callback ) {
+		$block = self::get_at( $blocks, $path );
+		if ( is_wp_error( $block ) ) {
+			return $block;
+		}
+		$new = call_user_func( $callback, $block );
+		if ( is_wp_error( $new ) ) {
+			return $new;
+		}
+		return self::replace_at( $blocks, $path, array( $new ) );
+	}
+
+	/**
+	 * Visible paths of every block in a tree, depth first, with the block.
+	 *
+	 * @param array  $blocks Blocks.
+	 * @param string $prefix Prefix.
+	 * @return array[] Each item: array( path, block ).
+	 */
+	public static function walk( array $blocks, $prefix = '' ) {
+		$out = array();
+		$i   = 0;
+		foreach ( $blocks as $block ) {
+			if ( empty( $block['blockName'] ) && '' === trim( (string) $block['innerHTML'] ) ) {
+				continue;
+			}
+			$path  = '' === $prefix ? (string) $i : $prefix . '.' . $i;
+			$out[] = array( $path, $block );
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$out = array_merge( $out, self::walk( $block['innerBlocks'], $path ) );
+			}
+			++$i;
+		}
+		return $out;
+	}
+
+	/**
 	 * Remove the block at a path.
 	 *
 	 * @param array  $blocks Blocks.

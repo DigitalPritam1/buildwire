@@ -29,6 +29,36 @@ final class BuildWire_Auth {
 	private static $current = null;
 
 	/**
+	 * Depth of internal REST requests made by BuildWire tools for the current key.
+	 *
+	 * @var int
+	 */
+	private static $internal = 0;
+
+	/**
+	 * Run a core REST request on behalf of a BuildWire tool. The key's scope limit is lifted
+	 * for this one internal request only; the user's own capabilities still apply.
+	 *
+	 * @param string $method Method.
+	 * @param string $route  Route, e.g. /wp/v2/templates.
+	 * @param array  $params Parameters.
+	 * @return array|WP_Error Response data.
+	 */
+	public static function rest( $method, $route, array $params = array() ) {
+		$request = new WP_REST_Request( $method, $route );
+		foreach ( $params as $key => $value ) {
+			$request->set_param( $key, $value );
+		}
+		++self::$internal;
+		$response = rest_do_request( $request );
+		--self::$internal;
+		if ( $response->is_error() ) {
+			return $response->as_error();
+		}
+		return $response->get_data();
+	}
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -63,7 +93,42 @@ final class BuildWire_Auth {
 				'help'  => __( 'Everything, including publishing and unpublishing pages.', 'buildwire' ),
 				'rank'  => 3,
 			),
+			'admin'     => array(
+				'label' => __( 'Site admin', 'buildwire' ),
+				'help'  => __( 'Full access plus site administration: plugins, themes, users, settings and maintenance. Only when admin tools are on.', 'buildwire' ),
+				'rank'  => 4,
+			),
 		);
+	}
+
+	/**
+	 * Profiles the current user may give a new key. Site admin needs an administrator and the
+	 * admin tools switch on the Safety screen.
+	 *
+	 * @return array
+	 */
+	public static function grantable_profiles() {
+		$profiles = self::profiles();
+		if ( empty( BuildWire_Gate::safety()['admin_tools'] ) || ! current_user_can( 'manage_options' ) ) {
+			unset( $profiles['admin'] );
+		}
+		return $profiles;
+	}
+
+	/**
+	 * Note the first successful call made with a key.
+	 *
+	 * @param string $id Key id.
+	 */
+	public static function mark_first_call( $id ) {
+		$keys = self::keys();
+		if ( isset( $keys[ $id ] ) && empty( $keys[ $id ]['first_call'] ) ) {
+			$keys[ $id ]['first_call'] = time();
+			update_option( self::OPTION, $keys, false );
+			if ( self::$current && $id === self::$current['id'] ) {
+				self::$current['first_call'] = $keys[ $id ]['first_call'];
+			}
+		}
 	}
 
 	/**
@@ -93,6 +158,9 @@ final class BuildWire_Auth {
 		$user = get_userdata( $user_id );
 		if ( ! $user || ! user_can( $user, 'edit_pages' ) ) {
 			return BuildWire_Util::error( 'bad_user', __( 'The key user must be able to edit pages.', 'buildwire' ) );
+		}
+		if ( 'admin' === $profile && ( empty( BuildWire_Gate::safety()['admin_tools'] ) || ! user_can( $user, 'manage_options' ) ) ) {
+			return BuildWire_Util::error( 'bad_profile', __( 'Site admin keys need an administrator and admin tools turned on under BuildWire, Safety.', 'buildwire' ) );
 		}
 		$id     = BuildWire_Util::hex_id( 12 );
 		$secret = self::PREFIX . $id . '_' . wp_generate_password( 40, false, false );
@@ -207,6 +275,9 @@ final class BuildWire_Auth {
 	 * @return mixed
 	 */
 	public static function limit_to_namespace( $result, $server, $request ) {
+		if ( self::$internal ) {
+			return $result;
+		}
 		if ( self::$current && 0 !== strpos( (string) $request->get_route(), '/buildwire/' ) ) {
 			return new WP_Error( 'buildwire_key_scope', __( 'BuildWire keys only work for BuildWire routes.', 'buildwire' ), array( 'status' => 403 ) );
 		}
@@ -282,7 +353,12 @@ final class BuildWire_Auth {
 	 * @return string
 	 */
 	public static function current_profile() {
-		return self::$current ? self::$current['profile'] : 'publisher';
+		if ( self::$current ) {
+			return self::$current['profile'];
+		}
+		// Application Passwords and WP-CLI: full access, and site admin only when an administrator
+		// is signed in and admin tools are on.
+		return ( ! empty( BuildWire_Gate::safety()['admin_tools'] ) && current_user_can( 'manage_options' ) ) ? 'admin' : 'publisher';
 	}
 
 	/**
