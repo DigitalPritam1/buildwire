@@ -1,5 +1,5 @@
 === BuildWire – AI Page Builder MCP Server for Elementor & Block Editor ===
-Contributors: digitalpritam
+Contributors: digitalpritam, readymadewp
 Tags: mcp, ai, elementor, page builder, block editor
 Requires at least: 6.9
 Tested up to: 7.2
