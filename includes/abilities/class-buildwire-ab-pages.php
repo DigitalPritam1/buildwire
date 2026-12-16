@@ -53,8 +53,13 @@ final class BuildWire_Ab_Pages {
 				foreach ( BuildWire_Toolsets::all() as $slug => $set ) {
 					$on  = 0;
 					$all = BuildWire_Toolsets::members( $slug, false );
+					$admin_set = in_array( $slug, BuildWire_Gate::admin_toolsets(), true );
 					foreach ( BuildWire_Toolsets::members( $slug ) as $name ) {
-						if ( BuildWire_Auth::profile_allows( $risks[ BuildWire_Gate::meta( $name )['risk'] ]['profile'] ) ) {
+						$risk = BuildWire_Gate::meta( $name )['risk'];
+						if ( $admin_set && 'read' !== $risk && ( ! BuildWire_Auth::profile_allows( 'admin' ) || empty( BuildWire_Gate::safety()['admin_tools'] ) ) ) {
+							continue;
+						}
+						if ( BuildWire_Auth::profile_allows( $risks[ $risk ]['profile'] ) ) {
 							++$on;
 						}
 					}

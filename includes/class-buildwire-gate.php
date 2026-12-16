@@ -96,6 +96,16 @@ final class BuildWire_Gate {
 	}
 
 	/**
+	 * Toolsets that administer the site. Their write and destructive tools also need a Site admin
+	 * key and the admin tools switch.
+	 *
+	 * @return string[]
+	 */
+	public static function admin_toolsets() {
+		return array( 'users', 'settings', 'plugins', 'themes', 'updates', 'cron', 'cache', 'health', 'database', 'files' );
+	}
+
+	/**
 	 * Remember an ability's toolset and risk.
 	 *
 	 * @param string $name    Ability name.
@@ -172,6 +182,15 @@ final class BuildWire_Gate {
 		$safety = self::safety();
 		if ( in_array( $name, self::tools_off(), true ) ) {
 			return self::deny( $name, 'buildwire_tool_off', __( 'The site owner switched this tool off under BuildWire, Tools.', 'buildwire' ) );
+		}
+		$admin_set = in_array( $meta['toolset'], self::admin_toolsets(), true );
+		if ( $admin_set && 'admin' !== $meta['risk'] && 'read' !== $meta['risk'] ) {
+			if ( empty( $safety['admin_tools'] ) ) {
+				return self::deny( $name, 'buildwire_admin_off', __( 'Admin tools are off on this site. Ask the site owner to turn them on under BuildWire, Safety.', 'buildwire' ) );
+			}
+			if ( ! BuildWire_Auth::profile_allows( 'admin' ) ) {
+				return self::deny( $name, 'buildwire_profile', __( 'This tool needs a Site admin key.', 'buildwire' ) );
+			}
 		}
 		if ( 'admin' === $meta['risk'] && empty( $safety['admin_tools'] ) ) {
 			return self::deny( $name, 'buildwire_admin_off', __( 'Admin tools are off on this site. Ask the site owner to turn them on under BuildWire, Safety.', 'buildwire' ) );

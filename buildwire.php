@@ -55,6 +55,8 @@ require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-elementor.ph
 require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-design.php';
 require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-design-fix.php';
 require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-pages.php';
+require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-content.php';
+require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-structure.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-server.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-oauth.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-admin.php';
@@ -95,6 +97,8 @@ function buildwire_boot() {
 	BuildWire_Ab_Elementor::init();
 	BuildWire_Ab_Design::init();
 	BuildWire_Ab_Pages::init();
+	BuildWire_Ab_Content::init();
+	BuildWire_Ab_Structure::init();
 	BuildWire_Server::init();
 	BuildWire_OAuth::init();
 	if ( is_admin() ) {

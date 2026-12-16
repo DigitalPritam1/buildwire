@@ -25,6 +25,22 @@ final class BuildWire_Abilities {
 	private static $names = array();
 
 	/**
+	 * Names registered twice (a development error, checked by the test suite).
+	 *
+	 * @var string[]
+	 */
+	private static $collisions = array();
+
+	/**
+	 * Names that were registered twice.
+	 *
+	 * @return string[]
+	 */
+	public static function collisions() {
+		return self::$collisions;
+	}
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -74,6 +90,10 @@ final class BuildWire_Abilities {
 	 */
 	public static function add( $slug, $label, $description, $input, callable $execute, callable $permission, array $flags, array $group = array() ) {
 		$name    = 'buildwire/' . $slug;
+		if ( in_array( $name, self::$names, true ) ) {
+			self::$collisions[] = $name;
+			return;
+		}
 		$toolset = isset( $group['toolset'] ) ? $group['toolset'] : self::toolset_for( $slug );
 		$risk    = isset( $group['risk'] ) ? $group['risk'] : ( 'publish-page' === $slug ? 'publish' : ( ! empty( $flags['readonly'] ) ? 'read' : 'write' ) );
 		BuildWire_Gate::describe( $name, $toolset, $risk );
