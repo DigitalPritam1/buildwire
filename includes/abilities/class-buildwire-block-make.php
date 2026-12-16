@@ -464,7 +464,6 @@ final class BuildWire_Block_Make {
 			'orderBy'  => 'date',
 			'author'   => '',
 			'search'   => '',
-			'exclude'  => array(),
 			'sticky'   => '',
 			'inherit'  => false,
 		);

@@ -1667,7 +1667,10 @@ final class BuildWire_Ab_Content {
 				$text   = strtolower( wp_strip_all_tags( do_blocks( (string) get_post_field( 'post_content', $id ) ) ) );
 				$linked = wp_list_pluck( $links_of( $id ), 'url' );
 				$out    = array();
-				foreach ( get_posts( array( 'post_type' => array( 'post', 'page' ), 'numberposts' => 300, 'post_status' => 'publish', 'exclude' => array( $id ) ) ) as $p ) {
+				foreach ( get_posts( array( 'post_type' => array( 'post', 'page' ), 'numberposts' => 300, 'post_status' => 'publish' ) ) as $p ) {
+					if ( (int) $p->ID === (int) $id ) {
+						continue;
+					}
 					$title = strtolower( trim( $p->post_title ) );
 					if ( strlen( $title ) > 3 && false !== strpos( $text, $title ) && ! in_array( get_permalink( $p ), $linked, true ) ) {
 						$out[] = array(
