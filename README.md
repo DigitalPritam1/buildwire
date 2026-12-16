@@ -32,7 +32,7 @@ posts, media, menus, SEO links and, when you allow it, plugins, users and settin
 
 </div>
 
-<a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: build WordPress pages with AI prompts. Free MCP server for Claude, ChatGPT, Cursor and AI agents." width="100%"></a>
+<a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: run your WordPress site with AI prompts. Free all-in-one MCP server for Claude, ChatGPT, Cursor and AI agents." width="100%"></a>
 
 ---
 
@@ -122,45 +122,86 @@ The same request with `"builder": "elementor"`. On sites with Elementor's atomic
 <tr>
 <td width="50%" valign="top">
 
-**Five-step setup with a live site check**<br>
-MCP Adapter, page builder, key, client connection and first prompt. The site check tests HTTPS, permalinks, the endpoint, the Authorization header and the sign-in addresses.
+**Four-step setup**<br>
+Install the MCP Adapter in one click, pick your page builder, create a key per AI app and connect. The header shows which app connected last, your tool count and its context size.
 
 </td>
+<td width="50%" valign="top">
+
+**16 AI apps, ready to paste**<br>
+Pick your app and BuildWire shows its exact steps with your address and key filled in. Claude Desktop gets a one-click extension; a live check turns green on the first call.
+
+</td>
+</tr>
+<tr>
+<td><img src=".github/assets/screenshot-setup.jpg" alt="BuildWire setup screen with steps, MCP endpoint, keys and the What's new card"></td>
+<td><img src=".github/assets/screenshot-apps.jpg" alt="Grid of 16 AI apps with the Claude Desktop extension download"></td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**What's new and a guided tour**<br>
+After the update a short window lists what changed, and an 8-step tour points out every screen. Both open again from the header.
+
+</td>
+<td width="50%" valign="top">
+
+**Tools: 474 in 24 toolsets**<br>
+Compact mode sends one tool per toolset to save context, or switch to direct. Switch any tool or whole toolset off, with its risk level.
+
+</td>
+</tr>
+<tr>
+<td><img src=".github/assets/screenshot-whatsnew.jpg" alt="What's new in BuildWire 1.3.0 window"></td>
+<td><img src=".github/assets/screenshot-tools.jpg" alt="Tools screen with compact and direct modes and collapsible toolsets"></td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Safety**<br>
+Read-only mode in one switch. Admin tools stay off until you allow them, and only Site admin keys can use them. Tools that cannot be undone ask for confirmation first.
+
+</td>
+<td width="50%" valign="top">
+
+**Logs of every request**<br>
+Requests, success rate, speed and active apps for 24 hours, 7 days or 30 days, with errors and the most used tools. Arguments and results are never stored.
+
+</td>
+</tr>
+<tr>
+<td><img src=".github/assets/screenshot-safety.jpg" alt="Safety screen with read-only mode, the admin tools switch and key levels"></td>
+<td><img src=".github/assets/screenshot-logs.jpg" alt="Logs screen with request stats and the request list"></td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 
 **Sign in with OAuth, on your own site**<br>
 Claude.ai and ChatGPT open BuildWire's consent screen on your site. Pick what the app may do, then Allow. Each approval becomes a key you can revoke.
 
 </td>
-</tr>
-<tr>
-<td><img src=".github/assets/screenshot-setup.jpg" alt="BuildWire setup screen with five steps, MCP endpoint, site check and keys"></td>
-<td><img src=".github/assets/screenshot-oauth.jpg" alt="BuildWire OAuth consent screen with four permission levels"></td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 
 **Activity log with one-click undo**<br>
-Every AI change, which client made it and on which page. Undo restores the page exactly as it was, and undo is logged too.
-
-</td>
-<td width="50%" valign="top">
-
-**Blog posts in the normal editor**<br>
-`write-post` turns the AI's text into plain paragraph, heading, list, quote and image blocks, with excerpt, categories, tags, featured image and Rank Math or Yoast fields.
+Every AI change, which app made it and on which page. Undo restores the page exactly as it was, and undo is logged too.
 
 </td>
 </tr>
 <tr>
+<td><img src=".github/assets/screenshot-oauth.jpg" alt="BuildWire OAuth consent screen with permission levels"></td>
 <td><img src=".github/assets/screenshot-activity.jpg" alt="BuildWire activity log listing every AI change with an Undo button"></td>
-<td><img src=".github/assets/screenshot-write-post.jpg" alt="A blog post written with write-post, open in the block editor"></td>
 </tr>
 </table>
 
 <details>
-<summary><b>Settings screen</b></summary>
+<summary><b>Blog posts in the normal editor, and the Settings screen</b></summary>
 <br>
-<img src=".github/assets/screenshot-settings.jpg" alt="BuildWire settings: OAuth sign-in, undo window, default builder">
+
+`write-post` turns the AI's text into plain paragraph, heading, list, quote and image blocks, with excerpt, categories, tags, featured image and Rank Math or Yoast fields.
+
+<img src=".github/assets/screenshot-write-post.jpg" alt="A blog post written with write-post, open in the block editor">
+
+<img src=".github/assets/screenshot-settings.jpg" alt="BuildWire settings: connections, OAuth sign-in, undo and log windows, default builder">
 </details>
 
 ## Quick start
@@ -248,12 +289,12 @@ Every tool is a WordPress ability in the `buildwire/` namespace, so other MCP se
 | Toolset | Tools | What the AI can do |
 | --- | ---: | --- |
 | **Site** | 7 | Overview, design tokens, get started, site context |
-| **Pages** | 15 | Build from sections, read, update, duplicate, templates, preview links, publish |
+| **Pages** | 15 | Build from sections, write-post in the block editor, read, update, duplicate, templates, preview links, publish, undo |
 | **Blocks** | 90 | Edit by block path, 30 core block helpers, patterns, synced patterns, site editor templates, global styles, navigation |
 | **Elementor** | 70 | Element edits by id, widget helpers, templates, the site kit, revisions, page settings |
 | **Design** | 26 | 17 audits, a 0 to 100 design score, and fixes |
 | **Media** and **Fonts** | 15 + 8 | Library, openly licensed images from Openverse, alt text, self-hosted Google Fonts |
-| **Content** | 35 | Posts and custom post types, write-post in the block editor, bulk edits, meta, scheduling |
+| **Content** | 35 | Posts and custom post types, revisions, bulk edits, meta, scheduling |
 | **Taxonomies**, **Comments**, **Menus**, **Widgets** | 12 + 12 + 12 + 11 | Categories and tags, moderation, menus and items, widget areas |
 | **Search** | 11 | Content search, internal link suggestions, broken links, orphan and thin content |
 | **Admin screens** | 5 | Find the right wp-admin screen for a task |
