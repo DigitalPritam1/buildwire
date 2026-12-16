@@ -2,7 +2,34 @@
 ( function () {
 	'use strict';
 	var labels = window.buildwireAdmin || { copy: 'Copy', copied: 'Copied' };
+	var search = document.querySelector( '.bw-tools-search' );
+	var risk = document.querySelector( '.bw-tools-risk' );
+	var filterTools = function () {
+		var text = search ? search.value.trim().toLowerCase() : '';
+		var level = risk ? risk.value : '';
+		document.querySelectorAll( '.bw-tool-list li' ).forEach( function ( item ) {
+			var show = ( ! text || item.getAttribute( 'data-text' ).indexOf( text ) !== -1 ) && ( ! level || item.getAttribute( 'data-risk' ) === level );
+			item.classList.toggle( 'is-hidden', ! show );
+		} );
+		document.querySelectorAll( '.bw-toolset' ).forEach( function ( set ) {
+			set.hidden = ! set.querySelector( '.bw-tool-list li:not(.is-hidden)' );
+		} );
+	};
+	if ( search ) {
+		search.addEventListener( 'input', filterTools );
+	}
+	if ( risk ) {
+		risk.addEventListener( 'change', filterTools );
+	}
 	document.addEventListener( 'click', function ( event ) {
+		var all = event.target.closest( '.bw-set-all' );
+		if ( all ) {
+			var on = '1' === all.getAttribute( 'data-on' );
+			all.closest( '.bw-toolset' ).querySelectorAll( 'input[type=checkbox]:not(:disabled)' ).forEach( function ( box ) {
+				box.checked = on;
+			} );
+			return;
+		}
 		var tab = event.target.closest( '.bw-switch__btn' );
 		if ( tab ) {
 			var group = tab.parentNode;

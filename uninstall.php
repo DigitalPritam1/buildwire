@@ -1,7 +1,7 @@
 <?php
 /**
  * Remove BuildWire data on uninstall: settings, keys, fonts, page CSS, preview links,
- * transients and the change history table, on every site of a network. Pages built with
+ * transients the change history and request log tables, on every site of a network. Pages built with
  * BuildWire stay; they are ordinary Elementor or block pages.
  *
  * @package BuildWire
@@ -16,7 +16,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  */
 function buildwire_uninstall_site() {
 	global $wpdb, $wp_filesystem;
-	foreach ( array( 'buildwire_settings', 'buildwire_keys', 'buildwire_db_version', 'buildwire_server_error', 'buildwire_fonts', 'buildwire_onboarding', 'buildwire_activation_redirect', 'buildwire_oauth_clients' ) as $buildwire_option ) {
+	foreach ( array( 'buildwire_settings', 'buildwire_keys', 'buildwire_db_version', 'buildwire_server_error', 'buildwire_fonts', 'buildwire_onboarding', 'buildwire_activation_redirect', 'buildwire_oauth_clients', 'buildwire_safety', 'buildwire_tools_off' ) as $buildwire_option ) {
 		delete_option( $buildwire_option );
 	}
 	foreach ( array( '_buildwire_css', '_buildwire_layout', '_buildwire_preview', '_buildwire_state', '_buildwire_credit' ) as $buildwire_meta_key ) {
@@ -36,6 +36,8 @@ function buildwire_uninstall_site() {
 	wp_clear_scheduled_hook( 'buildwire_prune_history' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- dropping the plugin's own table on uninstall.
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'buildwire_changes' ) );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- dropping the plugin's own table on uninstall.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'buildwire_log' ) );
 }
 
 if ( is_multisite() ) {

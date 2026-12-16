@@ -31,7 +31,7 @@ final class BuildWire_Server {
 	}
 
 	/**
-	 * Show a read-only key only the tools it can run.
+	 * Show a key only the tools it can run.
 	 *
 	 * @param array  $tools  Tool records.
 	 * @param object $server McpServer instance.
@@ -41,25 +41,78 @@ final class BuildWire_Server {
 		if ( ! is_array( $tools ) || ! is_object( $server ) || ! method_exists( $server, 'get_server_id' ) || self::SERVER_ID !== $server->get_server_id() ) {
 			return $tools;
 		}
-		if ( BuildWire_Auth::profile_allows( 'draft' ) || ! function_exists( 'wp_get_ability' ) ) {
-			return $tools;
-		}
-		$readonly = array();
-		foreach ( BuildWire_Abilities::names() as $name ) {
-			$ability = wp_get_ability( $name );
-			$meta    = $ability ? $ability->get_meta() : array();
-			if ( ! empty( $meta['annotations']['readonly'] ) ) {
-				$readonly[ str_replace( '/', '-', $name ) ] = true;
+		$risks = BuildWire_Gate::risks();
+		$allow = array();
+		foreach ( self::tool_names() as $name ) {
+			$meta = BuildWire_Gate::meta( $name );
+			if ( BuildWire_Auth::profile_allows( $risks[ $meta['risk'] ]['profile'] ) ) {
+				$allow[ str_replace( '/', '-', $name ) ] = true;
 			}
 		}
 		return array_values(
 			array_filter(
 				$tools,
-				static function ( $tool ) use ( $readonly ) {
-					return is_object( $tool ) && method_exists( $tool, 'getName' ) && isset( $readonly[ $tool->getName() ] );
+				static function ( $tool ) use ( $allow ) {
+					return is_object( $tool ) && method_exists( $tool, 'getName' ) && isset( $allow[ $tool->getName() ] );
 				}
 			)
 		);
+	}
+
+	/**
+	 * Tool mode in force: compact (one tool per toolset) or direct (every ability).
+	 *
+	 * @return string
+	 */
+	public static function mode() {
+		$settings = BuildWire_Admin::settings();
+		return 'direct' === $settings['tool_mode'] ? 'direct' : 'compact';
+	}
+
+	/**
+	 * Ability names the server lists as tools for a mode.
+	 *
+	 * @param string $mode compact or direct; empty for the current mode.
+	 * @return string[]
+	 */
+	public static function tool_names( $mode = '' ) {
+		$mode     = $mode ? $mode : self::mode();
+		$toolsets = BuildWire_Toolsets::names();
+		if ( 'compact' === $mode && $toolsets ) {
+			return array_values( array_merge( array( 'buildwire/get-started' ), $toolsets ) );
+		}
+		$out = array();
+		foreach ( BuildWire_Abilities::names() as $name ) {
+			if ( ! in_array( $name, $toolsets, true ) && BuildWire_Gate::enabled( $name ) ) {
+				$out[] = $name;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Rough size of the tool list a client receives, in tokens (JSON bytes / 4).
+	 *
+	 * @param string $mode compact or direct.
+	 * @return int
+	 */
+	public static function tool_tokens( $mode = '' ) {
+		$bytes = 0;
+		foreach ( self::tool_names( $mode ) as $name ) {
+			$ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( $name ) : null;
+			if ( $ability ) {
+				$bytes += strlen(
+					(string) wp_json_encode(
+						array(
+							'name'        => str_replace( '/', '-', $name ),
+							'description' => $ability->get_description(),
+							'inputSchema' => $ability->get_input_schema(),
+						)
+					)
+				);
+			}
+		}
+		return (int) round( $bytes / 4 );
 	}
 
 	/**
@@ -112,7 +165,7 @@ final class BuildWire_Server {
 		if ( function_exists( 'wp_get_abilities' ) ) {
 			wp_get_abilities();
 		}
-		$tools = BuildWire_Abilities::names();
+		$tools = self::tool_names();
 		/**
 		 * Filter the abilities listed as tools on the BuildWire MCP server.
 		 *
@@ -127,7 +180,7 @@ final class BuildWire_Server {
 			self::NS,
 			self::ROUTE,
 			'BuildWire',
-			'Build and edit Elementor and block editor pages on ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '. Start with buildwire-get-started. Every page is created as a draft, every change returns a preview link and a change_id for undo.',
+			'Build pages and manage the WordPress site ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '. Start with buildwire-get-started. ' . ( 'compact' === self::mode() ? 'Tools are grouped in toolsets: call a toolset with action discover, then info, then execute. ' : '' ) . 'Every page is created as a draft, every change returns a preview link and a change_id for undo.',
 			BUILDWIRE_VERSION,
 			array( $transport ),
 			$errors,

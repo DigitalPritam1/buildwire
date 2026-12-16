@@ -40,6 +40,8 @@ final class BuildWire_Admin {
 				'retention_days'      => 30,
 				'default_builder'     => 'auto',
 				'elementor_format'    => 'auto',
+				'log_days'            => 30,
+				'tool_mode'           => 'compact',
 			)
 		);
 	}
@@ -64,6 +66,8 @@ final class BuildWire_Admin {
 		add_action( 'deactivated_plugin', array( __CLASS__, 'forget_site_check' ) );
 		add_action( 'admin_post_buildwire_activate_plugin', array( __CLASS__, 'activate_companion' ) );
 		add_action( 'admin_post_buildwire_recheck', array( __CLASS__, 'recheck' ) );
+		add_action( 'admin_post_buildwire_save_tools', array( __CLASS__, 'save_tools' ) );
+		add_action( 'admin_post_buildwire_purge_log', array( __CLASS__, 'purge_log' ) );
 		add_filter( 'install_plugin_complete_actions', array( __CLASS__, 'install_actions' ), 10, 3 );
 		add_filter( 'plugin_action_links_' . plugin_basename( BUILDWIRE_FILE ), array( __CLASS__, 'action_links' ) );
 	}
@@ -73,8 +77,8 @@ final class BuildWire_Admin {
 	 */
 	public static function menu() {
 		self::$hook = add_menu_page(
-			__( 'BuildWire AI', 'buildwire' ),
-			__( 'BuildWire AI', 'buildwire' ),
+			__( 'BuildWire', 'buildwire' ),
+			__( 'BuildWire', 'buildwire' ),
 			self::CAP,
 			self::SLUG,
 			array( __CLASS__, 'render' ),
@@ -467,6 +471,15 @@ final class BuildWire_Admin {
 	 */
 	public static function register_settings() {
 		register_setting(
+			'buildwire_safety',
+			BuildWire_Gate::SAFETY_OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( 'BuildWire_Gate', 'sanitize_safety' ),
+				'default'           => array(),
+			)
+		);
+		register_setting(
 			'buildwire_settings',
 			self::OPTION,
 			array(
@@ -491,6 +504,8 @@ final class BuildWire_Admin {
 			'retention_days'      => max( 1, min( 365, isset( $input['retention_days'] ) ? (int) $input['retention_days'] : 30 ) ),
 			'default_builder'     => isset( $input['default_builder'] ) && in_array( $input['default_builder'], array( 'auto', 'elementor', 'blocks' ), true ) ? $input['default_builder'] : 'auto',
 			'elementor_format'    => isset( $input['elementor_format'] ) && in_array( $input['elementor_format'], array( 'auto', 'classic', 'atomic' ), true ) ? $input['elementor_format'] : 'auto',
+			'log_days'            => max( 1, min( 365, isset( $input['log_days'] ) ? (int) $input['log_days'] : 30 ) ),
+			'tool_mode'           => isset( $input['tool_mode'] ) && 'direct' === $input['tool_mode'] ? 'direct' : ( isset( $input['tool_mode'] ) ? 'compact' : self::settings()['tool_mode'] ),
 		);
 	}
 
@@ -642,18 +657,22 @@ final class BuildWire_Admin {
 		$tabs = array(
 			'connect'  => array( __( 'Setup', 'buildwire' ), 'admin-links' ),
 			'activity' => array( __( 'Activity', 'buildwire' ), 'backup' ),
+			'logs'     => array( __( 'Logs', 'buildwire' ), 'chart-area' ),
+			'tools'    => array( __( 'Tools', 'buildwire' ), 'admin-tools' ),
+			'safety'   => array( __( 'Safety', 'buildwire' ), 'shield' ),
 			'settings' => array( __( 'Settings', 'buildwire' ), 'admin-generic' ),
 		);
 		if ( ! isset( $tabs[ $tab ] ) ) {
 			$tab = 'connect';
 		}
+		BuildWire_Abilities::names();
 		$overview = BuildWire_Site::overview();
 		$adapter  = BuildWire_Server::adapter_active();
 		delete_option( 'buildwire_onboarding' );
 		echo '<div class="wrap bw-app">';
-		echo '<h1 class="screen-reader-text">' . esc_html__( 'BuildWire AI', 'buildwire' ) . '</h1>';
+		echo '<h1 class="screen-reader-text">' . esc_html__( 'BuildWire', 'buildwire' ) . '</h1>';
 		echo '<header class="bw-hero"><div class="bw-hero__top">';
-		echo '<div class="bw-hero__brand">' . wp_kses_post( self::mark() ) . '<div><p class="bw-hero__title">' . esc_html__( 'BuildWire AI', 'buildwire' ) . ' <span class="bw-version">v' . esc_html( BUILDWIRE_VERSION ) . '</span></p><p class="bw-hero__lede">' . esc_html__( 'Claude and other AI clients build and edit your pages through MCP. Every page starts as a draft, and every change can be undone.', 'buildwire' ) . '</p></div></div>';
+		echo '<div class="bw-hero__brand">' . wp_kses_post( self::mark() ) . '<div><p class="bw-hero__title">' . esc_html__( 'BuildWire', 'buildwire' ) . ' <span class="bw-version">v' . esc_html( BUILDWIRE_VERSION ) . '</span></p><p class="bw-hero__lede">' . esc_html__( 'Claude, ChatGPT and other AI clients build pages and look after your site through MCP. New pages start as drafts, and page changes can be undone.', 'buildwire' ) . '</p></div></div>';
 		echo '<div class="bw-hero__status">';
 		$live_key = self::live_key();
 		if ( $live_key ) {
@@ -667,7 +686,15 @@ final class BuildWire_Admin {
 		} else {
 			echo wp_kses_post( self::pill( $adapter ? sprintf( /* translators: %s: version. */ __( 'MCP Adapter %s', 'buildwire' ), BuildWire_Server::adapter_version() ) : __( 'MCP Adapter missing', 'buildwire' ), $adapter ? 'ok' : 'warn' ) );
 		}
-		echo wp_kses_post( self::pill( sprintf( /* translators: %d: count. */ __( '%d tools', 'buildwire' ), count( BuildWire_Abilities::names() ) ) ) );
+		$clients = BuildWire_Log::active_clients( 7 );
+		if ( ! $live_key || $clients > 1 ) {
+			echo wp_kses_post( self::pill( sprintf( /* translators: %d: count. */ _n( '%d client connected', '%d clients connected', $clients, 'buildwire' ), $clients ), $clients ? 'live' : 'off' ) );
+		}
+		echo wp_kses_post( self::pill( sprintf( /* translators: 1: tool count, 2: token estimate. */ __( '%1$d tools · ~%2$s tokens', 'buildwire' ), count( BuildWire_Server::tool_names() ), number_format_i18n( BuildWire_Server::tool_tokens() ) ) ) );
+		$safety = BuildWire_Gate::safety();
+		if ( ! empty( $safety['read_only'] ) ) {
+			echo wp_kses_post( self::pill( __( 'Read-only mode', 'buildwire' ), 'warn' ) );
+		}
 		if ( isset( $overview['builders']['elementor'] ) ) {
 			echo wp_kses_post( self::pill( 'Elementor ' . $overview['builders']['elementor']['version'] . ( $overview['builders']['elementor']['atomic_elements'] ? ' · atomic' : '' ) ) );
 		}
@@ -687,6 +714,12 @@ final class BuildWire_Admin {
 		self::notice();
 		if ( 'activity' === $tab ) {
 			self::render_activity();
+		} elseif ( 'logs' === $tab ) {
+			self::render_logs();
+		} elseif ( 'tools' === $tab ) {
+			self::render_tools();
+		} elseif ( 'safety' === $tab ) {
+			self::render_safety();
 		} elseif ( 'settings' === $tab ) {
 			self::render_settings();
 		} else {
@@ -710,6 +743,8 @@ final class BuildWire_Admin {
 			'font_removed' => array( 'ok', __( 'Font removed. Pages that used it now show their fallback font.', 'buildwire' ) ),
 			'plugin_active' => array( 'ok', __( 'Plugin activated. BuildWire picks it up straight away.', 'buildwire' ) ),
 			'rechecked'     => array( 'ok', __( 'Site check ran again. Results are below.', 'buildwire' ) ),
+			'tools_saved'   => array( 'ok', __( 'Tools saved. AI clients get the new list on their next connection.', 'buildwire' ) ),
+			'log_purged'    => array( 'ok', __( 'Request log emptied.', 'buildwire' ) ),
 			'plugin_error'  => array( 'warn', __( 'That plugin couldn\'t be activated. Open the Plugins screen to see why.', 'buildwire' ) ),
 			'adapter_ready'           => array( 'ok', __( 'MCP Adapter is installed and active. Next, create a key or connect Claude.ai or ChatGPT.', 'buildwire' ) ),
 			'adapter_install_failed'  => array( 'warn', __( 'WordPress could not download the MCP Adapter. Try again, or install it from Plugins, Add New.', 'buildwire' ) ),
@@ -811,7 +846,7 @@ final class BuildWire_Admin {
 		echo '<input type="hidden" name="action" value="buildwire_create_key" />';
 		echo '<label class="bw-field"><span>' . esc_html__( 'Name', 'buildwire' ) . '</span><input name="key_name" type="text" placeholder="' . esc_attr__( 'Claude on my laptop', 'buildwire' ) . '" required /></label>';
 		echo '<fieldset class="bw-field"><legend>' . esc_html__( 'Permission', 'buildwire' ) . '</legend><div class="bw-choices">';
-		foreach ( BuildWire_Auth::profiles() as $slug => $profile ) {
+		foreach ( BuildWire_Auth::grantable_profiles() as $slug => $profile ) {
 			echo '<label class="bw-choice"><input type="radio" name="key_profile" value="' . esc_attr( $slug ) . '"' . checked( 'draft', $slug, false ) . ' /><span><strong>' . esc_html( $profile['label'] ) . ( 'draft' === $slug ? ' <span class="bw-tag bw-tag--accent">' . esc_html__( 'Recommended', 'buildwire' ) . '</span>' : '' ) . '</strong><em>' . esc_html( $profile['help'] ) . '</em></span></label>';
 		}
 		echo '</div></fieldset>';
@@ -1002,6 +1037,259 @@ final class BuildWire_Admin {
 	}
 
 	/**
+	 * Save the Tools screen: tool mode and the on/off switches.
+	 */
+	public static function save_tools() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
+		}
+		check_admin_referer( 'buildwire_save_tools' );
+		BuildWire_Abilities::names();
+		$on    = isset( $_POST['tools_on'] ) && is_array( $_POST['tools_on'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['tools_on'] ) ) : array();
+		$known = array_keys( BuildWire_Gate::all_meta() );
+		$off   = array();
+		foreach ( $known as $name ) {
+			if ( 0 !== strpos( $name, 'buildwire/toolset-' ) && 'buildwire/get-started' !== $name && ! in_array( $name, $on, true ) ) {
+				$off[] = $name;
+			}
+		}
+		update_option( BuildWire_Gate::TOOLS_OPTION, $off, false );
+		$settings              = self::settings();
+		$settings['tool_mode'] = isset( $_POST['tool_mode'] ) && 'direct' === sanitize_key( wp_unslash( $_POST['tool_mode'] ) ) ? 'direct' : 'compact';
+		update_option( self::OPTION, $settings );
+		self::back( 'tools', 'tools_saved' );
+	}
+
+	/**
+	 * Empty the request log.
+	 */
+	public static function purge_log() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
+		}
+		check_admin_referer( 'buildwire_purge_log' );
+		BuildWire_Log::purge();
+		self::back( 'logs', 'log_purged' );
+	}
+
+	/**
+	 * Logs tab.
+	 */
+	private static function render_logs() {
+		$periods = array(
+			'24h' => array( __( 'Last 24 hours', 'buildwire' ), 24 ),
+			'7d'  => array( __( 'Last 7 days', 'buildwire' ), 168 ),
+			'30d' => array( __( 'Last 30 days', 'buildwire' ), 720 ),
+		);
+		$period  = sanitize_key( self::nav_arg( 'period' ) );
+		$period  = isset( $periods[ $period ] ) ? $period : '7d';
+		$filter  = self::nav_arg( 'ok' );
+		$filter  = in_array( $filter, array( '0', '1' ), true ) ? $filter : '';
+		$stats   = BuildWire_Log::stats( $periods[ $period ][1] );
+		$total   = BuildWire_Log::count();
+		$example = 0 === $total;
+		if ( $example ) {
+			$stats = array(
+				'requests' => 412,
+				'success'  => 98.8,
+				'avg_ms'   => 184,
+				'tokens'   => 96400,
+				'clients'  => 2,
+				'top'      => array(
+					array( 'ability' => 'buildwire/build-page', 'calls' => 64 ),
+					array( 'ability' => 'buildwire/inspect-page', 'calls' => 51 ),
+					array( 'ability' => 'buildwire/elementor-batch-update', 'calls' => 38 ),
+				),
+				'errors'   => array( array( 'error_code' => 'buildwire_profile', 'calls' => 5 ) ),
+			);
+		}
+		echo '<div class="bw-switch bw-switch--links">';
+		foreach ( $periods as $slug => $item ) {
+			echo '<a class="bw-switch__btn' . ( $slug === $period ? ' is-active' : '' ) . '" href="' . esc_url( self::url( 'logs', array( 'period' => $slug ) ) ) . '">' . esc_html( $item[0] ) . '</a>';
+		}
+		echo '</div>';
+		if ( $example ) {
+			echo '<p class="bw-example-note"><span class="bw-tag bw-tag--accent">' . esc_html__( 'Example', 'buildwire' ) . '</span> ' . esc_html__( 'These are sample numbers so you can see what this screen shows. Connect an AI client and your real numbers replace them.', 'buildwire' ) . '</p>';
+		}
+		echo '<div class="bw-stats bw-stats--5' . ( $example ? ' is-example' : '' ) . '">';
+		foreach ( array(
+			array( __( 'Requests', 'buildwire' ), number_format_i18n( $stats['requests'] ), 'chart-bar' ),
+			array( __( 'Success rate', 'buildwire' ), number_format_i18n( $stats['success'], 1 ) . '%', 'yes-alt' ),
+			array( __( 'Average time', 'buildwire' ), number_format_i18n( $stats['avg_ms'] ) . ' ms', 'clock' ),
+			array( __( 'Tokens returned (est.)', 'buildwire' ), number_format_i18n( $stats['tokens'] ), 'editor-code' ),
+			array( __( 'Active clients', 'buildwire' ), number_format_i18n( $stats['clients'] ), 'groups' ),
+		) as $stat ) {
+			echo '<div class="bw-stat">' . wp_kses_post( self::icon( $stat[2] ) ) . '<div><span class="bw-eyebrow">' . esc_html( $stat[0] ) . '</span><strong>' . esc_html( $stat[1] ) . '</strong></div></div>';
+		}
+		echo '</div>';
+		echo '<p class="bw-hint">' . esc_html__( 'Tokens are estimated from the size of the results, at about four bytes per token. They show how much context BuildWire returns, not what your AI provider bills.', 'buildwire' ) . '</p>';
+
+		echo '<div class="bw-grid"><div class="bw-col">';
+		echo '<section class="bw-card' . ( $example ? ' is-example' : '' ) . '"><div class="bw-card__head"><h2>' . wp_kses_post( self::icon( 'list-view' ) ) . esc_html__( 'Every request, newest first', 'buildwire' ) . '</h2><div class="bw-switch bw-switch--links bw-switch--small">';
+		foreach ( array(
+			''  => __( 'All', 'buildwire' ),
+			'0' => __( 'Errors', 'buildwire' ),
+		) as $value => $label ) {
+			echo '<a class="bw-switch__btn' . ( (string) $value === $filter ? ' is-active' : '' ) . '" href="' . esc_url( self::url( 'logs', array( 'period' => $period, 'ok' => (string) $value ) ) ) . '">' . esc_html( $label ) . '</a>';
+		}
+		echo '</div></div>';
+		if ( $example ) {
+			echo '<div class="bw-empty">' . wp_kses_post( self::icon( 'chart-area' ) ) . '<p><strong>' . esc_html__( 'No requests yet', 'buildwire' ) . '</strong></p><p class="bw-muted">' . esc_html__( 'Each tool call shows here with its client, time taken and result. Arguments and results are never stored.', 'buildwire' ) . '</p></div></section>';
+		} else {
+			$paged = max( 1, absint( self::nav_arg( 'paged' ) ) );
+			$per   = 50;
+			$rows  = BuildWire_Log::rows(
+				array(
+					'limit'  => $per,
+					'offset' => ( $paged - 1 ) * $per,
+					'ok'     => $filter,
+				)
+			);
+			echo '<div class="bw-table-wrap"><table class="bw-table"><thead><tr><th>' . esc_html__( 'When', 'buildwire' ) . '</th><th>' . esc_html__( 'Client', 'buildwire' ) . '</th><th>' . esc_html__( 'Tool', 'buildwire' ) . '</th><th>' . esc_html__( 'Result', 'buildwire' ) . '</th><th class="bw-right">' . esc_html__( 'Time', 'buildwire' ) . '</th><th class="bw-right">' . esc_html__( 'Size', 'buildwire' ) . '</th></tr></thead><tbody>';
+			foreach ( $rows as $row ) {
+				$when   = get_date_from_gmt( $row['created_at'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) );
+				$result = $row['ok'] ? '<span class="bw-tag bw-tag--ok">' . esc_html__( 'OK', 'buildwire' ) . '</span>' : '<span class="bw-tag bw-tag--warn">' . esc_html( $row['error_code'] ) . '</span>';
+				$tool   = str_replace( 'buildwire/', '', $row['ability'] ) . ( 'execute' !== $row['action'] ? ' · ' . $row['action'] : '' );
+				echo '<tr><td class="bw-nowrap">' . esc_html( $when ) . '</td><td class="bw-nowrap">' . esc_html( $row['client'] ? $row['client'] : '-' ) . '</td><td class="bw-mono">' . esc_html( $tool ) . '</td><td>' . wp_kses_post( $result ) . '</td><td class="bw-right bw-mono bw-nowrap">' . esc_html( number_format_i18n( (int) $row['duration_ms'] ) ) . ' ms</td><td class="bw-right bw-mono bw-nowrap">' . esc_html( size_format( (int) $row['bytes_out'] ) ? size_format( (int) $row['bytes_out'] ) : '0 B' ) . '</td></tr>';
+			}
+			echo '</tbody></table></div>';
+			$count = (int) ceil( BuildWire_Log::count( $filter ) / $per );
+			if ( $count > 1 ) {
+				echo '<div class="bw-pager">' . wp_kses_post(
+					paginate_links(
+						array(
+							'base'      => self::url( 'logs', array( 'period' => $period, 'ok' => $filter, 'paged' => '%#%' ) ),
+							'current'   => $paged,
+							'total'     => $count,
+							'prev_text' => __( 'Newer', 'buildwire' ),
+							'next_text' => __( 'Older', 'buildwire' ),
+						)
+					)
+				) . '</div>';
+			}
+			echo '</section>';
+		}
+		echo '</div><aside class="bw-col bw-col--side">';
+		echo '<section class="bw-card' . ( $example ? ' is-example' : '' ) . '"><h2>' . wp_kses_post( self::icon( 'star-filled' ) ) . esc_html__( 'Most used tools', 'buildwire' ) . '</h2>';
+		if ( $stats['top'] ) {
+			echo '<ul class="bw-bars">';
+			$max = max( 1, (int) $stats['top'][0]['calls'] );
+			foreach ( $stats['top'] as $row ) {
+				echo '<li><span class="bw-mono">' . esc_html( str_replace( 'buildwire/', '', $row['ability'] ) ) . '</span><span class="bw-bar"><i style="width:' . esc_attr( (string) round( (int) $row['calls'] / $max * 100 ) ) . '%"></i></span><strong>' . esc_html( number_format_i18n( (int) $row['calls'] ) ) . '</strong></li>';
+			}
+			echo '</ul>';
+		} else {
+			echo '<p class="bw-muted">' . esc_html__( 'Nothing in this period.', 'buildwire' ) . '</p>';
+		}
+		echo '</section>';
+		echo '<section class="bw-card' . ( $example ? ' is-example' : '' ) . '"><h2>' . wp_kses_post( self::icon( 'warning' ) ) . esc_html__( 'Errors', 'buildwire' ) . '</h2>';
+		if ( $stats['errors'] ) {
+			echo '<ul class="bw-list bw-list--compact">';
+			foreach ( $stats['errors'] as $row ) {
+				echo '<li><span class="bw-mono">' . esc_html( $row['error_code'] ) . '</span><span class="bw-count">' . esc_html( number_format_i18n( (int) $row['calls'] ) ) . '</span></li>';
+			}
+			echo '</ul>';
+		} else {
+			echo '<p class="bw-muted">' . esc_html__( 'No errors in this period.', 'buildwire' ) . '</p>';
+		}
+		echo '</section>';
+		$purge = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_purge_log' ), 'buildwire_purge_log' );
+		/* translators: %d: days. */
+		echo '<section class="bw-card bw-card--soft"><h2>' . wp_kses_post( self::icon( 'privacy' ) ) . esc_html__( 'What is kept', 'buildwire' ) . '</h2><p class="bw-muted">' . esc_html( sprintf( __( 'Tool name, client, time taken, result size and any error code, for %d days (change it in Settings), up to 50,000 rows. Never the arguments or results.', 'buildwire' ), BuildWire_Log::retention_days() ) ) . '</p>';
+		if ( ! $example ) {
+			echo '<a class="bw-btn bw-btn--ghost bw-btn--danger" href="' . esc_url( $purge ) . '">' . esc_html__( 'Empty the log', 'buildwire' ) . '</a>';
+		}
+		echo '</section></aside></div>';
+	}
+
+	/**
+	 * Tools tab.
+	 */
+	private static function render_tools() {
+		$mode     = BuildWire_Server::mode();
+		$risks    = BuildWire_Gate::risks();
+		$safety   = BuildWire_Gate::safety();
+		$sets     = BuildWire_Toolsets::all();
+		$off      = BuildWire_Gate::tools_off();
+		$profiles = BuildWire_Auth::profiles();
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="bw-tools-form">';
+		wp_nonce_field( 'buildwire_save_tools' );
+		echo '<input type="hidden" name="action" value="buildwire_save_tools" />';
+		echo '<section class="bw-card"><div class="bw-card__head"><div><h2>' . wp_kses_post( self::icon( 'admin-tools' ) ) . esc_html__( 'How AI clients see your tools', 'buildwire' ) . '</h2><p class="bw-muted">' . esc_html__( 'Every tool is available in both modes. Compact sends far less to the AI client, so it keeps more room for your conversation.', 'buildwire' ) . '</p></div></div><div class="bw-choices bw-choices--two">';
+		foreach ( array(
+			'compact' => array( __( 'Compact', 'buildwire' ), __( 'One tool per group. The AI lists a group, reads one tool, then runs it.', 'buildwire' ) ),
+			'direct'  => array( __( 'Direct', 'buildwire' ), __( 'Every tool on its own. Simple, but costs more context as the list grows.', 'buildwire' ) ),
+		) as $slug => $item ) {
+			/* translators: 1: tool count, 2: token estimate. */
+			$size = sprintf( __( '%1$d tools · ~%2$s tokens', 'buildwire' ), count( BuildWire_Server::tool_names( $slug ) ), number_format_i18n( BuildWire_Server::tool_tokens( $slug ) ) );
+			echo '<label class="bw-choice"><input type="radio" name="tool_mode" value="' . esc_attr( $slug ) . '"' . checked( $mode, $slug, false ) . ' /><span><strong>' . esc_html( $item[0] ) . ( 'compact' === $slug ? ' <span class="bw-tag bw-tag--accent">' . esc_html__( 'Recommended', 'buildwire' ) . '</span>' : '' ) . '</strong><em>' . esc_html( $item[1] ) . '</em><span class="bw-tag">' . esc_html( $size ) . '</span></span></label>';
+		}
+		echo '</div><p class="bw-hint">' . esc_html__( 'After changing the mode, start a new chat or reconnect the client so it loads the new list.', 'buildwire' ) . '</p></section>';
+
+		echo '<div class="bw-tools-bar"><input type="search" class="bw-tools-search" placeholder="' . esc_attr__( 'Search tools', 'buildwire' ) . '" aria-label="' . esc_attr__( 'Search tools', 'buildwire' ) . '" /><select class="bw-tools-risk" aria-label="' . esc_attr__( 'Filter by risk', 'buildwire' ) . '"><option value="">' . esc_html__( 'Every risk', 'buildwire' ) . '</option>';
+		foreach ( $risks as $slug => $risk ) {
+			echo '<option value="' . esc_attr( $slug ) . '">' . esc_html( $risk['label'] ) . '</option>';
+		}
+		echo '</select><button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save tools', 'buildwire' ) . '</button></div>';
+
+		foreach ( $sets as $set => $info ) {
+			$members = BuildWire_Toolsets::members( $set, false );
+			if ( ! $members ) {
+				continue;
+			}
+			$on = count( array_diff( $members, $off ) );
+			echo '<section class="bw-card bw-toolset" data-set="' . esc_attr( $set ) . '"><div class="bw-card__head"><div><h2>' . esc_html( $info[0] ) . ' <span class="bw-count">' . esc_html( sprintf( /* translators: 1: tools on, 2: tools in group. */ __( '%1$d / %2$d on', 'buildwire' ), $on, count( $members ) ) ) . '</span></h2><p class="bw-muted">' . esc_html( $info[1] ) . '</p></div><div class="bw-actions"><button type="button" class="bw-btn bw-btn--ghost bw-set-all" data-on="1">' . esc_html__( 'All on', 'buildwire' ) . '</button><button type="button" class="bw-btn bw-btn--ghost bw-set-all" data-on="0">' . esc_html__( 'All off', 'buildwire' ) . '</button></div></div><ul class="bw-tool-list">';
+			foreach ( $members as $name ) {
+				$ability = wp_get_ability( $name );
+				$meta    = BuildWire_Gate::meta( $name );
+				$locked  = 'buildwire/get-started' === $name;
+				$note    = ( 'admin' === $meta['risk'] && empty( $safety['admin_tools'] ) ) ? __( 'Needs admin tools on (Safety)', 'buildwire' ) : '';
+				echo '<li data-risk="' . esc_attr( $meta['risk'] ) . '" data-text="' . esc_attr( strtolower( $name . ' ' . ( $ability ? $ability->get_label() . ' ' . $ability->get_description() : '' ) ) ) . '"><label class="bw-toggle bw-toggle--row"><input type="checkbox" name="tools_on[]" value="' . esc_attr( $name ) . '"' . checked( ! in_array( $name, $off, true ), true, false ) . disabled( $locked, true, false ) . ' />' . ( $locked ? '<input type="hidden" name="tools_on[]" value="' . esc_attr( $name ) . '" />' : '' ) . '<span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html( $ability ? $ability->get_label() : $name ) . '</strong><em class="bw-mono">' . esc_html( $name ) . '</em></span></label><span class="bw-risk bw-risk--' . esc_attr( $meta['risk'] ) . '" title="' . esc_attr( sprintf( /* translators: %s: key permission level. */ __( 'Needs a "%s" key', 'buildwire' ), $profiles[ $risks[ $meta['risk'] ]['profile'] ]['label'] ) ) . '">' . esc_html( $risks[ $meta['risk'] ]['label'] ) . '</span>' . ( $note ? '<span class="bw-muted bw-small">' . esc_html( $note ) . '</span>' : '' ) . '</li>';
+			}
+			echo '</ul></section>';
+		}
+		$native = BuildWire_Toolsets::elementor_native();
+		if ( $native ) {
+			echo '<section class="bw-card bw-card--soft"><h2>' . esc_html__( 'Elementor\'s own tools', 'buildwire' ) . ' <span class="bw-count">' . esc_html( (string) count( $native ) ) . '</span></h2><p class="bw-muted">' . esc_html__( 'Elementor registers these itself. In compact mode the Elementor toolset lists them too, behind BuildWire\'s key levels and read-only mode. Manage them in Elementor, MCP.', 'buildwire' ) . '</p></section>';
+		}
+		echo '<div class="bw-tools-bar bw-tools-bar--end"><button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save tools', 'buildwire' ) . '</button></div>';
+		echo '</form>';
+	}
+
+	/**
+	 * Safety tab.
+	 */
+	private static function render_safety() {
+		$safety   = BuildWire_Gate::safety();
+		$name     = BuildWire_Gate::SAFETY_OPTION;
+		$profiles = BuildWire_Auth::profiles();
+		echo '<div class="bw-grid"><div class="bw-col">';
+		echo '<section class="bw-card"><h2>' . wp_kses_post( self::icon( 'shield' ) ) . esc_html__( 'What AI clients may do on this site', 'buildwire' ) . '</h2><form method="post" action="options.php" class="bw-form">';
+		settings_fields( 'buildwire_safety' );
+		echo '<label class="bw-toggle"><input type="checkbox" name="' . esc_attr( $name ) . '[read_only]" value="1"' . checked( 1, (int) $safety['read_only'], false ) . ' /><span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html__( 'Read-only mode', 'buildwire' ) . '</strong><em>' . esc_html__( 'Every client, with every key, can look but not change anything. Use it while you test, or when you are away.', 'buildwire' ) . '</em></span></label>';
+		echo '<label class="bw-toggle"><input type="checkbox" name="' . esc_attr( $name ) . '[admin_tools]" value="1"' . checked( 1, (int) $safety['admin_tools'], false ) . ' /><span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html__( 'Allow admin tools', 'buildwire' ) . '</strong><em>' . esc_html__( 'Lets "Site admin" keys manage plugins, themes, users, settings, cron, cache, the database and files. Off by default. Only administrators can create those keys.', 'buildwire' ) . '</em></span></label>';
+		echo '<button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save safety settings', 'buildwire' ) . '</button></form></section>';
+		echo '<section class="bw-card"><h2>' . wp_kses_post( self::icon( 'lock' ) ) . esc_html__( 'Always on', 'buildwire' ) . '</h2><ul class="bw-ticks">';
+		foreach ( array(
+			array( 'edit-page', __( 'New pages are created as drafts', 'buildwire' ) ),
+			array( 'undo', __( 'Page changes have one-click undo', 'buildwire' ) ),
+			array( 'warning', __( 'Tools that cannot be undone ask the user first (confirm: true)', 'buildwire' ) ),
+			array( 'dismiss', __( 'No raw SQL, no PHP file writes, no code execution', 'buildwire' ) ),
+			array( 'wordpress', __( 'Plugins and themes install only from WordPress.org', 'buildwire' ) ),
+			array( 'admin-network', __( 'Keys work only for BuildWire, never the rest of the REST API', 'buildwire' ) ),
+		) as $line ) {
+			echo '<li>' . wp_kses_post( self::icon( $line[0] ) ) . esc_html( $line[1] ) . '</li>';
+		}
+		echo '</ul></section></div>';
+		echo '<aside class="bw-col bw-col--side"><section class="bw-card"><h2>' . wp_kses_post( self::icon( 'admin-network' ) ) . esc_html__( 'Key levels', 'buildwire' ) . '</h2><ul class="bw-levels">';
+		foreach ( $profiles as $slug => $profile ) {
+			$off = 'admin' === $slug && empty( $safety['admin_tools'] );
+			echo '<li class="' . ( $off ? 'is-off' : '' ) . '"><strong>' . esc_html( $profile['label'] ) . ( $off ? ' <span class="bw-tag">' . esc_html__( 'Off', 'buildwire' ) . '</span>' : '' ) . '</strong><span class="bw-muted">' . esc_html( $profile['help'] ) . '</span></li>';
+		}
+		echo '</ul><p class="bw-hint">' . esc_html__( 'Each key also stays within its WordPress user\'s own permissions.', 'buildwire' ) . '</p></section></aside></div>';
+	}
+
+	/**
 	 * Settings tab.
 	 */
 	private static function render_settings() {
@@ -1013,6 +1301,8 @@ final class BuildWire_Admin {
 		echo '<label class="bw-toggle"><input type="checkbox" name="' . esc_attr( $name ) . '[allow_app_passwords]" value="1"' . checked( 1, (int) $s['allow_app_passwords'], false ) . ' /><span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html__( 'Allow connections without a BuildWire key', 'buildwire' ) . '</strong><em>' . esc_html__( 'Application Passwords, WP-CLI and other MCP servers can use BuildWire with the full rights of their user.', 'buildwire' ) . '</em></span></label>';
 		echo '<label class="bw-toggle"><input type="checkbox" name="' . esc_attr( $name ) . '[allow_oauth]" value="1"' . checked( 1, (int) $s['allow_oauth'], false ) . ' /><span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html__( 'Allow sign-in with OAuth', 'buildwire' ) . '</strong><em>' . esc_html__( 'Claude.ai and other apps connect with just the endpoint URL. You approve each one on a BuildWire screen, and it gets its own key.', 'buildwire' ) . '</em></span></label>';
 		echo '<label class="bw-field"><span>' . esc_html__( 'Keep undo snapshots for (days)', 'buildwire' ) . '</span><input type="number" min="1" max="365" name="' . esc_attr( $name ) . '[retention_days]" value="' . esc_attr( $s['retention_days'] ) . '" class="bw-narrow" /></label>';
+		echo '<label class="bw-field"><span>' . esc_html__( 'Keep the request log for (days)', 'buildwire' ) . '</span><input type="number" min="1" max="365" name="' . esc_attr( $name ) . '[log_days]" value="' . esc_attr( $s['log_days'] ) . '" class="bw-narrow" /></label>';
+		echo '<input type="hidden" name="' . esc_attr( $name ) . '[tool_mode]" value="' . esc_attr( $s['tool_mode'] ) . '" />';
 		echo '<label class="bw-field"><span>' . esc_html__( 'New pages are built with', 'buildwire' ) . '</span><select name="' . esc_attr( $name ) . '[default_builder]">';
 		foreach ( array(
 			'auto'      => __( 'Auto: Elementor when active, otherwise blocks (posts always use the block editor)', 'buildwire' ),
