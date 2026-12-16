@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       BuildWire – AI Page Builder MCP Server for Elementor & Block Editor
- * Description:       Free MCP server that lets Claude, ChatGPT and other AI clients build and edit Elementor and block editor pages. Drafts first, one-click undo.
- * Version:           1.2.0
+ * Description:       Free MCP server: Claude, ChatGPT and other AI apps build Elementor and block editor pages and manage your WordPress site. Drafts first, undo, scoped keys.
+ * Version:           1.3.0
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Author:            Pritam Sonone
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BUILDWIRE_VERSION', '1.2.0' );
+define( 'BUILDWIRE_VERSION', '1.3.0' );
 define( 'BUILDWIRE_DB_VERSION', '2' );
 define( 'BUILDWIRE_FILE', __FILE__ );
 define( 'BUILDWIRE_DIR', plugin_dir_path( __FILE__ ) );
@@ -61,6 +61,7 @@ require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-admin.php';
 require_once BUILDWIRE_DIR . 'includes/abilities/class-buildwire-ab-ops.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-server.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-oauth.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-clients.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-admin.php';
 
 register_activation_hook( __FILE__, 'buildwire_activate' );

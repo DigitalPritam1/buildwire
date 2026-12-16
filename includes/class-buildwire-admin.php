@@ -26,6 +26,13 @@ final class BuildWire_Admin {
 	private static $hook = '';
 
 	/**
+	 * Wizard screen hook suffix.
+	 *
+	 * @var string
+	 */
+	private static $wizard_hook = '';
+
+	/**
 	 * Settings with defaults.
 	 *
 	 * @return array
@@ -68,6 +75,8 @@ final class BuildWire_Admin {
 		add_action( 'admin_post_buildwire_recheck', array( __CLASS__, 'recheck' ) );
 		add_action( 'admin_post_buildwire_save_tools', array( __CLASS__, 'save_tools' ) );
 		add_action( 'admin_post_buildwire_purge_log', array( __CLASS__, 'purge_log' ) );
+		add_action( 'wp_ajax_buildwire_status', array( 'BuildWire_Clients', 'ajax_status' ) );
+		add_filter( 'admin_body_class', array( __CLASS__, 'wizard_body_class' ) );
 		add_filter( 'install_plugin_complete_actions', array( __CLASS__, 'install_actions' ), 10, 3 );
 		add_filter( 'plugin_action_links_' . plugin_basename( BUILDWIRE_FILE ), array( __CLASS__, 'action_links' ) );
 	}
@@ -85,6 +94,20 @@ final class BuildWire_Admin {
 			'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( BUILDWIRE_DIR . 'assets/menu-icon.svg' ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- WordPress menu icons take a base64 SVG data URI of a local asset.
 			58
 		);
+		self::$wizard_hook = add_submenu_page( self::SLUG, __( 'Set up BuildWire', 'buildwire' ), __( 'Set up', 'buildwire' ), self::CAP, self::SLUG . '-welcome', array( __CLASS__, 'render_wizard' ) );
+		// The wizard is reached from the activation redirect and the Setup screen, not the menu.
+		wp_add_inline_style( 'admin-menu', '#adminmenu a[href="admin.php?page=' . self::SLUG . '-welcome"]{display:none}' );
+	}
+
+	/**
+	 * Full-screen class on the wizard screen.
+	 *
+	 * @param string $classes Classes.
+	 * @return string
+	 */
+	public static function wizard_body_class( $classes ) {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		return $screen && self::$wizard_hook && self::$wizard_hook === $screen->id ? $classes . ' bw-wizard-body' : $classes;
 	}
 
 	/**
@@ -124,7 +147,7 @@ final class BuildWire_Admin {
 	 * @param string $hook Hook suffix.
 	 */
 	public static function assets( $hook ) {
-		if ( $hook !== self::$hook ) {
+		if ( $hook !== self::$hook && $hook !== self::$wizard_hook ) {
 			return;
 		}
 		wp_enqueue_style( 'buildwire-admin', BUILDWIRE_URL . 'assets/admin.css', array(), BUILDWIRE_VERSION . '.' . filemtime( BUILDWIRE_DIR . 'assets/admin.css' ) );
@@ -134,8 +157,13 @@ final class BuildWire_Admin {
 			'buildwire-admin',
 			'buildwireAdmin',
 			array(
-				'copied' => __( 'Copied', 'buildwire' ),
-				'copy'   => __( 'Copy', 'buildwire' ),
+				'copied'  => __( 'Copied', 'buildwire' ),
+				'copy'    => __( 'Copy', 'buildwire' ),
+				'ajax'    => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'buildwire_status' ),
+				'waiting' => __( 'Waiting for the first call from your AI app...', 'buildwire' ),
+				/* translators: 1: client, 2: time, 3: tool. */
+				'working' => __( 'It works: %1$s connected at %2$s and ran %3$s.', 'buildwire' ),
 			)
 		);
 	}
@@ -306,6 +334,24 @@ final class BuildWire_Admin {
 			$ok   = is_array( $json ) && isset( $json['resource'] ) && $json['resource'] === $endpoint;
 			$rows[] = array( $ok ? 'ok' : 'warn', __( 'OAuth sign-in', 'buildwire' ), $ok ? __( 'Claude.ai can find this site\'s own sign-in screen.', 'buildwire' ) : __( 'The sign-in address did not answer. Re-save Settings, Permalinks, and clear any page cache for /.well-known/ addresses.', 'buildwire' ) );
 		}
+		if ( BuildWire_Clients::is_local() ) {
+			$rows[] = array( 'warn', __( 'Public address', 'buildwire' ), __( 'This site is on a local address. Apps on your computer (Claude Code, Cursor) can connect; cloud apps (Claude.ai, ChatGPT) need the site online or a tunnel with an https address.', 'buildwire' ) );
+		}
+		$core   = wp_remote_get( rest_url(), $args );
+		$core_c = is_wp_error( $core ) ? 0 : (int) wp_remote_retrieve_response_code( $core );
+		$rows[] = array( 200 === $core_c ? 'ok' : 'warn', __( 'WordPress REST API', 'buildwire' ), 200 === $core_c ? __( 'The REST API answers.', 'buildwire' ) : __( 'The REST API did not answer normally. A security plugin or firewall may block it; AI apps need it.', 'buildwire' ) );
+		$php_ok = version_compare( PHP_VERSION, '8.1', '>=' );
+		/* translators: %s: PHP version. */
+		$rows[] = array( $php_ok ? 'ok' : 'warn', __( 'PHP version', 'buildwire' ), sprintf( $php_ok ? __( 'PHP %s.', 'buildwire' ) : __( 'PHP %s works, but 8.1 or newer is faster and still gets security fixes.', 'buildwire' ), PHP_VERSION ) );
+		$late   = 0;
+		foreach ( (array) _get_cron_array() as $time => $unused ) {
+			if ( (int) $time < time() - 900 ) {
+				++$late;
+			}
+		}
+		$rows[] = array( $late > 3 ? 'warn' : 'ok', __( 'Scheduled tasks', 'buildwire' ), $late > 3 ? __( 'Several scheduled tasks are late, so WP-Cron may not be running. Log cleanup and undo expiry depend on it.', 'buildwire' ) : __( 'WP-Cron is running.', 'buildwire' ) );
+		$caching = ( defined( 'WP_CACHE' ) && WP_CACHE ) || file_exists( WP_CONTENT_DIR . '/advanced-cache.php' );
+		$rows[]  = array( $caching ? 'warn' : 'ok', __( 'Page cache', 'buildwire' ), $caching ? __( 'A page cache is active. Make sure it never caches /wp-json/ and /.well-known/ addresses, or sign-in can fail.', 'buildwire' ) : __( 'No page cache in front of the sign-in addresses.', 'buildwire' ) );
 		set_transient( 'buildwire_site_check', $rows, 10 * MINUTE_IN_SECONDS );
 		return $rows;
 	}
@@ -394,7 +440,7 @@ final class BuildWire_Admin {
 		if ( $bulk || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_network_admin() || headers_sent() || ! current_user_can( self::CAP ) ) {
 			return;
 		}
-		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '-welcome' ) );
 		exit;
 	}
 
@@ -573,6 +619,10 @@ final class BuildWire_Admin {
 			self::back( 'connect', 'key_error' );
 		}
 		set_transient( 'buildwire_new_key_' . get_current_user_id(), $result['secret'], 10 * MINUTE_IN_SECONDS );
+		if ( ! empty( $_POST['from_wizard'] ) ) {
+			wp_safe_redirect( add_query_arg( array( 'page' => self::SLUG . '-welcome', 'step' => '3', '_bwnav' => wp_create_nonce( 'buildwire_nav' ) ), admin_url( 'admin.php' ) ) );
+			exit;
+		}
 		self::back( 'connect', 'key_created' );
 	}
 
@@ -858,39 +908,9 @@ final class BuildWire_Admin {
 		if ( $secret ) {
 			self::code( __( 'Your new key', 'buildwire' ), $secret );
 		}
-		$desktop = array(
-			'mcpServers' => array(
-				'buildwire' => array(
-					'command' => 'npx',
-					'args'    => array( '-y', 'mcp-remote', $endpoint, '--header', 'Authorization:${BUILDWIRE_AUTH}' ),
-					'env'     => array( 'BUILDWIRE_AUTH' => 'Bearer ' . $key_text ),
-				),
-			),
-		);
-		echo '<div class="bw-switch" role="tablist">';
-		foreach ( array(
-			'code'    => 'Claude Code',
-			'desktop' => 'Claude Desktop, Cursor',
-			'web'     => 'Claude.ai',
-		) as $id => $label ) {
-			echo '<button type="button" role="tab" class="bw-switch__btn' . ( 'code' === $id ? ' is-active' : '' ) . '" data-target="bw-client-' . esc_attr( $id ) . '" aria-selected="' . ( 'code' === $id ? 'true' : 'false' ) . '">' . esc_html( $label ) . '</button>';
-		}
-		echo '</div>';
-		echo '<div class="bw-client is-active" id="bw-client-code">';
-		self::code( __( 'Terminal', 'buildwire' ), 'claude mcp add --transport http buildwire ' . $endpoint . ' --header "Authorization: Bearer ' . $key_text . '"' );
-		echo '<p class="bw-hint">' . esc_html__( 'Start a new Claude Code session after adding it, so it loads the full tool list.', 'buildwire' ) . '</p></div>';
-		echo '<div class="bw-client" id="bw-client-desktop">';
-		self::code( __( 'MCP config JSON', 'buildwire' ), wp_json_encode( $desktop, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
-		echo '</div>';
-		echo '<div class="bw-client" id="bw-client-web">';
-		if ( BuildWire_OAuth::enabled() ) {
-			echo '<ol class="bw-howto"><li>' . esc_html__( 'In Claude.ai open Settings, Connectors, Add custom connector.', 'buildwire' ) . '</li><li>' . esc_html__( 'Paste the MCP endpoint below. Leave the OAuth Client ID and Secret empty.', 'buildwire' ) . '</li><li>' . esc_html__( 'Click Connect, sign in here, pick a permission and click Allow.', 'buildwire' ) . '</li></ol>';
-			self::code( __( 'MCP endpoint', 'buildwire' ), $endpoint );
-			echo '<p class="bw-hint">' . esc_html__( 'No key needed: the sign-in creates one, listed under Keys, where you can revoke it.', 'buildwire' ) . '</p>';
-		} else {
-			echo '<p class="bw-warn">' . esc_html__( 'Claude.ai can\'t send custom headers. Turn on OAuth sign-in in Settings to connect it.', 'buildwire' ) . '</p>';
-		}
-		echo '</div></div></div>';
+		BuildWire_Clients::render( $key_text );
+		echo '<div class="bw-live" data-bw-live="1"><span class="bw-live__dot" aria-hidden="true"></span><span class="bw-live__text">' . esc_html__( 'Waiting for the first call from your AI app...', 'buildwire' ) . '</span></div>';
+		echo '</div></div>';
 
 		self::step_open( 5, $built, __( 'Try a first prompt', 'buildwire' ), __( 'Paste one into your AI client.', 'buildwire' ) );
 		echo '<ul class="bw-prompts">';
@@ -927,7 +947,16 @@ final class BuildWire_Admin {
 		foreach ( $checks as $row ) {
 			echo '<li class="is-' . esc_attr( $row[0] ) . '">' . wp_kses_post( self::icon( 'ok' === $row[0] ? 'yes-alt' : ( 'warn' === $row[0] ? 'warning' : 'dismiss' ) ) ) . '<div><strong>' . esc_html( $row[1] ) . '</strong><span>' . esc_html( $row[2] ) . '</span></div></li>';
 		}
-		echo '</ul><a class="bw-btn bw-btn--ghost bw-recheck" href="' . esc_url( $recheck ) . '">' . esc_html__( 'Check again', 'buildwire' ) . '</a></section>';
+		echo '</ul><a class="bw-btn bw-btn--ghost bw-recheck" href="' . esc_url( $recheck ) . '">' . esc_html__( 'Check again', 'buildwire' ) . '</a>';
+		$report = array( 'BuildWire ' . BUILDWIRE_VERSION . ' site check for ' . home_url(), 'WordPress ' . get_bloginfo( 'version' ) . ', PHP ' . PHP_VERSION . ', MCP Adapter ' . ( BuildWire_Server::adapter_active() ? BuildWire_Server::adapter_version() : 'missing' ), 'MCP endpoint: ' . BuildWire_Server::endpoint(), '' );
+		foreach ( $checks as $row ) {
+			$report[] = strtoupper( $row[0] ) . ' - ' . $row[1] . ': ' . $row[2];
+		}
+		$report[] = '';
+		$report[] = 'Please make sure /wp-json/buildwire/mcp and /.well-known/oauth-* are not blocked, cached or redirected, and that the Authorization header reaches PHP.';
+		echo '<details class="bw-report"><summary>' . esc_html__( 'Copy a report for your host', 'buildwire' ) . '</summary>';
+		self::code( __( 'Report', 'buildwire' ), implode( "\n", $report ) );
+		echo '</details></section>';
 
 		echo '<section class="bw-card"><div class="bw-card__head"><h2>' . wp_kses_post( self::icon( 'admin-network' ) ) . esc_html__( 'Keys', 'buildwire' ) . '</h2><span class="bw-count">' . esc_html( (string) count( $keys ) ) . '</span></div>';
 		if ( ! $keys ) {
@@ -958,7 +987,7 @@ final class BuildWire_Admin {
 		echo '<section class="bw-card bw-card--soft"><h2>' . wp_kses_post( self::icon( 'shield' ) ) . esc_html__( 'How BuildWire keeps you safe', 'buildwire' ) . '</h2><ul class="bw-ticks">';
 		foreach ( array(
 			array( 'edit-page', __( 'New pages are always drafts', 'buildwire' ) ),
-			array( 'undo', __( 'Every change has one-click undo', 'buildwire' ) ),
+			array( 'undo', __( 'Page changes have one-click undo', 'buildwire' ) ),
 			array( 'lock', __( 'Keys carry their own permission', 'buildwire' ) ),
 			array( 'dismiss', __( 'Raw HTML, shortcodes and scripts are blocked', 'buildwire' ) ),
 		) as $line ) {
@@ -1034,6 +1063,114 @@ final class BuildWire_Admin {
 			) . '</div>';
 		}
 		echo '</section>';
+	}
+
+	/**
+	 * First-run wizard: a focused, full-screen setup in four steps. Every screen can be skipped.
+	 */
+	public static function render_wizard() {
+		if ( ! current_user_can( self::CAP ) ) {
+			return;
+		}
+		BuildWire_Abilities::names();
+		$step    = max( 1, min( 4, (int) self::nav_arg( 'step' ) ) );
+		$adapter = BuildWire_Server::adapter_active();
+		$secret  = get_transient( 'buildwire_new_key_' . get_current_user_id() );
+		if ( $secret && 3 === $step ) {
+			delete_transient( 'buildwire_new_key_' . get_current_user_id() );
+		}
+		$skip  = admin_url( 'admin.php?page=' . self::SLUG );
+		$goto  = static function ( $n ) {
+			return add_query_arg(
+				array(
+					'page'   => self::SLUG . '-welcome',
+					'step'   => $n,
+					'_bwnav' => wp_create_nonce( 'buildwire_nav' ),
+				),
+				admin_url( 'admin.php' )
+			);
+		};
+		$steps = array(
+			1 => __( 'Ready', 'buildwire' ),
+			2 => __( 'Your AI app', 'buildwire' ),
+			3 => __( 'Connect', 'buildwire' ),
+			4 => __( 'Check it works', 'buildwire' ),
+		);
+		echo '<div class="wrap bw-app bw-wizard"><header class="bw-wizard__top">' . wp_kses_post( self::mark() ) . '<strong>' . esc_html__( 'BuildWire', 'buildwire' ) . '</strong><ol class="bw-wizard__steps">';
+		foreach ( $steps as $n => $label ) {
+			echo '<li class="' . ( $n === $step ? 'is-current' : ( $n < $step ? 'is-done' : '' ) ) . '"><span>' . esc_html( (string) $n ) . '</span>' . esc_html( $label ) . '</li>';
+		}
+		/* translators: 1: step, 2: total. */
+		echo '</ol><a class="bw-wizard__skip" href="' . esc_url( $skip ) . '">' . esc_html__( 'Skip to dashboard', 'buildwire' ) . '</a></header><main class="bw-wizard__body"><p class="bw-eyebrow">' . esc_html( sprintf( __( 'Step %1$d of %2$d', 'buildwire' ), $step, 4 ) ) . '</p>';
+
+		if ( 1 === $step ) {
+			echo '<h1>' . esc_html__( 'Let AI build and manage this site, safely.', 'buildwire' ) . '</h1><p class="bw-lede">' . esc_html__( 'Claude, ChatGPT, Cursor and other AI apps will work on your site through BuildWire. New pages start as drafts, page changes can be undone, and each app gets only the access you give it.', 'buildwire' ) . '</p><ul class="bw-wizard__checks">';
+			echo '<li class="' . ( $adapter ? 'is-ok' : 'is-warn' ) . '">' . wp_kses_post( self::icon( $adapter ? 'yes-alt' : 'warning' ) ) . '<span><strong>' . esc_html__( 'MCP Adapter', 'buildwire' ) . '</strong> ' . esc_html( $adapter ? __( 'Active. It lets AI apps talk to WordPress.', 'buildwire' ) : __( 'Needed. It is the official, free plugin from WordPress.org.', 'buildwire' ) ) . '</span></li>';
+			$overview = BuildWire_Site::overview();
+			$builder  = isset( $overview['builders']['elementor'] ) ? 'Elementor ' . $overview['builders']['elementor']['version'] : __( 'Block editor', 'buildwire' );
+			echo '<li class="is-ok">' . wp_kses_post( self::icon( 'yes-alt' ) ) . '<span><strong>' . esc_html__( 'Page builder', 'buildwire' ) . '</strong> ' . esc_html( $builder ) . '</span></li>';
+			/* translators: %d: tools. */
+			echo '<li class="is-ok">' . wp_kses_post( self::icon( 'yes-alt' ) ) . '<span><strong>' . esc_html( sprintf( __( '%d tools ready', 'buildwire' ), count( BuildWire_Abilities::names() ) - count( BuildWire_Toolsets::names() ) ) ) . '</strong> ' . esc_html( empty( BuildWire_Gate::safety()['admin_tools'] ) ? __( 'Pages, design, content, media and more. Admin tools stay off until you turn them on.', 'buildwire' ) : __( 'Pages, design, content, media and site admin tools.', 'buildwire' ) ) . '</span></li></ul><div class="bw-wizard__actions">';
+			if ( ! $adapter ) {
+				$button = self::plugin_button( 'mcp-adapter', 'MCP Adapter' );
+				echo $button ? wp_kses_post( $button ) : '<p class="bw-warn">' . esc_html__( 'Ask a site administrator to install the MCP Adapter plugin.', 'buildwire' ) . '</p>';
+			} else {
+				echo '<a class="bw-btn bw-btn--primary bw-btn--lg" href="' . esc_url( $goto( 2 ) ) . '">' . esc_html__( 'Start', 'buildwire' ) . '</a>';
+			}
+			echo '</div>';
+		} elseif ( 2 === $step ) {
+			echo '<h1>' . esc_html__( 'Which AI app will you use?', 'buildwire' ) . '</h1><p class="bw-lede">' . esc_html__( 'Apps marked "Paste a URL" sign in on your site, so you do not need a key. For the others, create a key on the next step.', 'buildwire' ) . '</p>';
+			echo '<div class="bw-wizard__apps">';
+			foreach ( BuildWire_Clients::all() as $id => $c ) {
+				echo '<a class="bw-client-card" href="' . esc_url( add_query_arg( 'client', $id, $goto( 3 ) ) ) . '"><strong>' . esc_html( $c[0] ) . '</strong><span class="bw-tag' . ( 'oauth' === $c[1] ? ' bw-tag--accent' : '' ) . '">' . esc_html( 'oauth' === $c[1] ? __( 'Paste a URL', 'buildwire' ) : __( 'Needs a key', 'buildwire' ) ) . '</span></a>';
+			}
+			echo '</div>';
+		} elseif ( 3 === $step ) {
+			$client = sanitize_key( self::nav_arg( 'client' ) );
+			$client = '' !== $client ? $client : (string) get_transient( 'buildwire_wizard_client_' . get_current_user_id() );
+			$all    = BuildWire_Clients::all( $secret ? $secret : 'YOUR_BUILDWIRE_KEY' );
+			$c      = isset( $all[ $client ] ) ? $all[ $client ] : null;
+			echo '<h1>' . esc_html( $c ? sprintf( /* translators: %s: app. */ __( 'Connect %s', 'buildwire' ), $c[0] ) : __( 'Connect your AI app', 'buildwire' ) ) . '</h1>';
+			if ( $c && 'oauth' !== $c[1] && ! $secret ) {
+				echo '<p class="bw-lede">' . esc_html__( 'Create a key for this app. Build drafts is a safe start: it can create and edit drafts but cannot touch live pages.', 'buildwire' ) . '</p>';
+				echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="bw-form bw-wizard__key">';
+				wp_nonce_field( 'buildwire_create_key' );
+				echo '<input type="hidden" name="action" value="buildwire_create_key" /><input type="hidden" name="from_wizard" value="1" /><input type="hidden" name="key_name" value="' . esc_attr( $c[0] ) . '" /><div class="bw-choices">';
+				foreach ( BuildWire_Auth::grantable_profiles() as $slug => $profile ) {
+					if ( 'admin' === $slug ) {
+						continue;
+					}
+					echo '<label class="bw-choice"><input type="radio" name="key_profile" value="' . esc_attr( $slug ) . '"' . checked( 'draft', $slug, false ) . ' /><span><strong>' . esc_html( $profile['label'] ) . '</strong><em>' . esc_html( $profile['help'] ) . '</em></span></label>';
+				}
+				echo '</div><button type="submit" class="bw-btn bw-btn--primary bw-btn--lg">' . esc_html__( 'Create key', 'buildwire' ) . '</button></form>';
+				set_transient( 'buildwire_wizard_client_' . get_current_user_id(), $client, HOUR_IN_SECONDS );
+			} else {
+				if ( ! $c ) {
+					$client = (string) get_transient( 'buildwire_wizard_client_' . get_current_user_id() );
+					$c      = isset( $all[ $client ] ) ? $all[ $client ] : reset( $all );
+				}
+				if ( $secret ) {
+					echo '<p class="bw-warn">' . esc_html__( 'Copy your key now. It is shown only once.', 'buildwire' ) . '</p>';
+					echo '<div class="bw-code"><div class="bw-code__head"><span class="bw-mono">' . esc_html__( 'Your key', 'buildwire' ) . '</span><button type="button" class="bw-btn bw-btn--ghost bw-copy">' . esc_html__( 'Copy', 'buildwire' ) . '</button></div><pre><code>' . esc_html( $secret ) . '</code></pre></div>';
+				}
+				echo '<ol class="bw-howto">';
+				foreach ( $c[3] as $line ) {
+					echo '<li>' . esc_html( $line ) . '</li>';
+				}
+				echo '</ol>';
+				if ( 'oauth' === $c[1] && BuildWire_Clients::is_local() ) {
+					echo '<p class="bw-warn">' . esc_html__( 'This site is on a local address. Cloud apps cannot reach it until it is online or behind a tunnel with an https address.', 'buildwire' ) . '</p>';
+				}
+				echo '<div class="bw-code"><div class="bw-code__head"><span class="bw-mono">' . esc_html( 'oauth' === $c[1] ? __( 'MCP address', 'buildwire' ) : __( 'Config', 'buildwire' ) ) . '</span><button type="button" class="bw-btn bw-btn--ghost bw-copy">' . esc_html__( 'Copy', 'buildwire' ) . '</button></div><pre><code>' . esc_html( $c[4] ) . '</code></pre></div>';
+				echo '<div class="bw-wizard__actions"><a class="bw-btn bw-btn--primary bw-btn--lg" href="' . esc_url( $goto( 4 ) ) . '">' . esc_html__( 'I have added it', 'buildwire' ) . '</a><a class="bw-btn bw-btn--ghost" href="' . esc_url( $goto( 2 ) ) . '">' . esc_html__( 'Pick another app', 'buildwire' ) . '</a></div>';
+			}
+		} else {
+			echo '<h1>' . esc_html__( 'Check that it works', 'buildwire' ) . '</h1><p class="bw-lede">' . esc_html__( 'Ask your AI app this. The box below turns green as soon as BuildWire gets its first call.', 'buildwire' ) . '</p>';
+			echo '<div class="bw-code bw-prompt"><code>' . esc_html__( 'Use buildwire to read my site overview and tell me which page builder this site uses. Do not change anything.', 'buildwire' ) . '</code><button type="button" class="bw-btn bw-btn--ghost bw-copy">' . esc_html__( 'Copy', 'buildwire' ) . '</button></div>';
+			echo '<div class="bw-live bw-live--big" data-bw-live="1" data-bw-since="' . esc_attr( (string) time() ) . '"><span class="bw-live__dot" aria-hidden="true"></span><span class="bw-live__text">' . esc_html__( 'Waiting for the first call from your AI app...', 'buildwire' ) . '</span></div>';
+			echo '<div class="bw-wizard__actions"><a class="bw-btn bw-btn--primary bw-btn--lg" href="' . esc_url( $skip ) . '">' . esc_html__( 'Go to the dashboard', 'buildwire' ) . '</a></div>';
+		}
+		echo '</main><footer class="bw-wizard__foot">' . esc_html__( 'Free and unlimited. No account, no tracking, no cloud relay.', 'buildwire' ) . '</footer></div>';
 	}
 
 	/**

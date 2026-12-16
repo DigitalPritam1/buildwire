@@ -4,11 +4,11 @@ Tags: mcp, ai, elementor, page builder, block editor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Free MCP server that lets Claude, ChatGPT and other AI clients build and edit Elementor and block editor pages. Drafts first, one-click undo.
+Free MCP server: Claude, ChatGPT and other AI apps build Elementor and block pages and manage your site. 474 tools, drafts first, undo.
 
 == Description ==
 
@@ -24,6 +24,16 @@ BuildWire is built on the official WordPress **Abilities API** (WordPress 6.9+) 
 
 * No action limits, no credits, no account, no cloud relay, no API key to buy. Your site talks to your AI client directly.
 * No BuildWire server, no licence check and no tracking. A few tools contact outside services only when your AI client calls them; every one is listed under Privacy and external services.
+
+= 474 tools in 24 toolsets =
+
+BuildWire 1.3.0 is an all-in-one WordPress MCP server. Page building stays its core, and AI apps can now look after the whole site:
+
+* **Pages and page building:** pages (15), blocks (90, including 30 core block helpers, patterns, synced patterns, site editor templates, global styles and navigation), Elementor (70, including widget helpers, templates, the site kit, revisions and page settings), design audits and fixes (26), media (15) and fonts (8).
+* **Content:** posts and custom post types (35), categories and tags (12), comments (12), menus (12), widgets (11) and search with internal links (11).
+* **Site administration (Site admin keys only):** users and roles (18), settings (15), plugins (12), themes (10), updates (10), cron (16), cache (8), health (18), database (18) and files (20).
+* **Compact mode:** an AI app sees one tool per toolset (about 2,500 tokens instead of about 39,000) and drills in with discover, info and execute. Switch to direct mode on the Tools screen if your app prefers a flat list.
+* Elementor 4.4+ registers its own abilities; BuildWire lists them in its Elementor toolset behind the same key levels.
 
 = What your AI can do =
 
@@ -43,9 +53,15 @@ BuildWire is built on the official WordPress **Abilities API** (WordPress 6.9+) 
 = Safe by design =
 
 * **Draft first**: every new page is a draft. Publishing is a separate tool the AI only uses after you approve the preview link.
-* **One-click undo**: BuildWire snapshots the page before every change. Undo from the activity log in wp-admin, or ask the AI to undo. Undo is recorded too, so it can be reversed.
+* **One-click undo for page changes**: BuildWire snapshots the page before every content change (pages, posts, templates, global styles, the Elementor kit). Undo from the activity log in wp-admin, or ask the AI to undo. Undo is recorded too, so it can be reversed.
 * **Activity log**: every AI change, which key made it, and what changed.
-* **Per-key permissions**: give each AI client its own key with a profile: Read only, Build drafts, Edit live pages, or Full access. Optionally limit a key to specific pages.
+* **Per-key permissions**: give each AI client its own key with a profile: Read only, Build drafts, Edit live pages, Full access, or Site admin. Optionally limit a key to specific pages.
+* **Admin tools are off by default**: plugins, themes, users, settings, cron, cache, health, database and files need a Site admin key, an administrator, and the "Allow admin tools" switch on the Safety screen.
+* **Read-only mode**: one switch lets every AI app look but not change anything.
+* **Confirm before anything that cannot be undone**: destructive tools refuse to run without confirm: true, so the AI has to show you the change first.
+* **Guard rails for admin tools**: plugins and themes install only from WordPress.org; no raw SQL; files are read and written only inside allowed folders, and PHP files are never written; secrets, keys and licences in options are never shown; nobody can be made an administrator through BuildWire.
+* **Request log**: every tool call with its app, time and result (never the arguments or results), with 24-hour, 7-day and 30-day numbers.
+* **Tools screen**: switch any tool or whole toolset off.
 * **No raw code**: HTML, shortcode and code widgets or blocks, inline CSS, custom CSS, scripts and event handlers are refused, so a prompt cannot add code to your pages. Styling comes from your theme presets or from a fixed list of checked values.
 * **Validated output**: Elementor atomic elements are checked with Elementor's own prop parser before saving, and block markup matches what the block editor itself saves, so pages open without "invalid block" warnings.
 
@@ -59,7 +75,7 @@ BuildWire is built on the official WordPress **Abilities API** (WordPress 6.9+) 
 
 = Quick start =
 
-1. Install and activate BuildWire. Its setup screen opens, and one click installs and activates the free **MCP Adapter** plugin from WordPress.org.
+1. Install and activate BuildWire. A short setup opens: one click installs the free **MCP Adapter** from WordPress.org, you pick your AI app from 16, get its exact config, and the last step turns green when your app makes its first call.
 2. **Claude.ai or ChatGPT:** paste your MCP endpoint as a custom connector (see Connect your AI app below). Sign in to your site, pick a permission and click Allow.
 3. **Claude Code, Cursor and others:** create a key in BuildWire > Setup and copy the ready-made command, for example:
    `claude mcp add --transport http buildwire https://your-site.com/wp-json/buildwire/mcp --header "Authorization: Bearer YOUR_KEY"`
@@ -82,6 +98,8 @@ Each app gets its own key, so you can see its changes in the activity log and re
 
 get-started, site-overview, design-tokens, list-pages, get-page, inspect-page, share-preview, list-media, search-images, upload-media, add-font, write-post, build-page, add-sections, duplicate-page, update-page, publish-page, undo, activity-log, elementor-list-widgets, elementor-widget-schema, elementor-set-layout, elementor-update-element, elementor-batch-update, elementor-insert-element, elementor-remove-element, elementor-move-element, blocks-list-types, blocks-set-content, blocks-update-text, blocks-batch-text, blocks-replace-block, blocks-insert-block, blocks-remove-block.
 
+Version 1.3.0 adds 440 more tools across 24 toolsets; BuildWire > Tools lists every one with its risk level and an on/off switch.
+
 All tools are registered as WordPress abilities in the `buildwire/` namespace, so other MCP servers and Abilities API clients can use them too.
 
 = Privacy and external services =
@@ -91,6 +109,7 @@ BuildWire never phones home, has no licence check and does no tracking. It conta
 * **upload-media** with an Openverse id asks the Openverse API (api.openverse.org) for that image's licence record, then downloads the openly licensed image file from the address Openverse gives, which is the image's original host (for example Flickr or Wikimedia Commons). With a URL, it only accepts images already on your own site; other websites are refused. WordPress sends its standard request headers with the download, which include your site's address.
 * **add-font** downloads the requested family from Google Fonts (fonts.googleapis.com and fonts.gstatic.com) once, then serves the files from your own site. No visitor data is sent. Google Fonts terms: https://developers.google.com/fonts/terms, privacy: https://policies.google.com/privacy
 * **search-images** sends the search words to Openverse (api.openverse.org), the openly licensed media search run by WordPress.org. Terms: https://docs.openverse.org/terms_of_service.html, privacy: https://wordpress.org/about/privacy/
+* **Admin tools** (only with a Site admin key and admin tools switched on): search-wporg-plugins, install-plugin, rollback-plugin, search-wporg-themes and install-theme call the WordPress.org API (api.wordpress.org) and download from downloads.wordpress.org; check-updates, update-plugin, update-theme, update-core and update-translations use WordPress's own update checks; verify-plugin-checksums downloads that plugin's checksum file from downloads.wordpress.org. loopback-test, rest-api-status, wp-cron-status, page-cache-detect and the site check request your own site only. WordPress.org privacy: https://wordpress.org/about/privacy/
 * **OAuth sign-in**: when an app identifies itself with a client metadata URL (Claude.ai and ChatGPT do), BuildWire fetches that public document from the address the app gives, at most once a day per app and only after a signed-in editor opens the sign-in screen, to read the app's name and return addresses. The request carries no data about your site or users. Anthropic privacy: https://www.anthropic.com/legal/privacy, OpenAI privacy: https://openai.com/policies/privacy-policy/
 
 BuildWire stores connection key hashes, settings, page snapshots, font files and image credits on your own site. Shared preview links expire and are not indexed. Uninstalling removes BuildWire's data; pages you built stay.
@@ -155,7 +174,7 @@ Yes. Without Elementor, BuildWire builds with the block editor. If Kadence Block
 
 = Can the AI break my live site? =
 
-New pages are drafts. Keys with the Build drafts profile cannot touch published pages or publish anything. Every change can be undone in one click from BuildWire > Activity.
+New pages are drafts. Keys with the Build drafts profile cannot touch published pages or publish anything. Page and content changes can be undone in one click from BuildWire > Activity. Site administration (plugins, users, settings, database, files) is off until you turn it on for Site admin keys, and anything that cannot be undone asks for confirmation first. Read-only mode stops every change at once.
 
 = How long are undo snapshots kept? =
 
@@ -198,6 +217,17 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openverse, imported with upload-media: Sourdough loaf by muffinn, Walnut Bread by grongar, Sourdough Loaf by Key West Wedding Photography, Croissant by danxoneil and Pastry display by 6SN7 (CC BY 2.0); Pig's Ear cinnamon bun by avlxyz (CC BY-SA 2.0). Sources: https://openverse.org
 
 == Changelog ==
+
+= 1.3.0 =
+* New: 440 new tools, 474 in all, in 24 toolsets: blocks, Elementor, design audits and fixes, media, fonts, content, taxonomies, comments, menus, widgets, search, users, settings, admin screens, plugins, themes, updates, cron, cache, health, database and files.
+* New: compact tool mode. AI apps see one tool per toolset and reach every tool through discover, info and execute, which keeps their context small. Sites updating from 1.2 stay in direct mode until you switch.
+* New: Site admin key level, the "Allow admin tools" switch (off by default) and read-only mode on the new Safety screen.
+* New: Tools screen to switch any tool or toolset off, with its risk level and the context size it costs.
+* New: request log with numbers for the last 24 hours, 7 days and 30 days. Arguments and results are never stored.
+* New: four-step first-run setup with 16 AI apps, ready-made config for each, and a check that turns green on your app's first call.
+* New: five more site checks (local address, REST API, PHP, scheduled tasks, page cache) and a report to copy for your host.
+* Changed: the admin menu and screens are called BuildWire again.
+* Security: destructive tools need confirm: true; admin tools are limited to WordPress.org installs, structured database actions and allowed folders.
 
 = 1.2.0 =
 * Changed: new light blue look for the admin screens, the sign-in screen and the plugin icon.

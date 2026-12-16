@@ -189,6 +189,56 @@
 
 .bw-foot{margin:28px 0 8px;color:var(--muted);font-size:12px;text-align:center}
 
+
+/* Report */
+.bw-report{margin-top:12px}
+.bw-report summary{cursor:pointer;color:var(--accent);font-weight:500}
+.bw-report pre{max-height:220px;overflow:auto;white-space:pre-wrap}
+
+/* AI clients */
+.bw-clients__search{width:100%;min-height:38px;border:1px solid var(--line-2)!important;border-radius:10px!important;padding:0 12px!important;margin-bottom:10px}
+.bw-clients__grid,.bw-wizard__apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.bw-client-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:left;text-decoration:none;color:var(--text)!important;font:inherit;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.bw-client-card:hover{border-color:var(--line-2)}
+.bw-client-card.is-active{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.bw-client-card[hidden]{display:none}
+.bw-client-panel{display:none}
+.bw-client-panel.is-active{display:block}
+.bw-live{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border:1px dashed var(--line-2);border-radius:12px;color:var(--muted)}
+.bw-live__dot{width:10px;height:10px;border-radius:50%;background:#c9d0e0;flex:none;animation:bwPulse 1.6s ease-in-out infinite}
+.bw-live.is-on{border-style:solid;border-color:#bfe6d4;background:var(--ok-soft);color:#075e41;font-weight:600}
+.bw-live.is-on .bw-live__dot{background:var(--ok);animation:none}
+.bw-live--big{padding:20px;font-size:15px}
+@keyframes bwPulse{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bw-live__dot{animation:none}}
+
+/* Wizard */
+.bw-wizard-body #adminmenumain,.bw-wizard-body #wpfooter,.bw-wizard-body .notice,.bw-wizard-body .update-nag{display:none!important}
+.bw-wizard-body #wpcontent{margin-left:0!important;padding-left:0}
+.bw-wizard-body #wpbody-content{padding-bottom:0}
+.bw-wizard{max-width:none;margin:0;min-height:calc(100vh - 32px);display:flex;flex-direction:column;background:linear-gradient(180deg,#fff,var(--soft))}
+.bw-wizard__top{display:flex;align-items:center;gap:12px;padding:16px 28px;border-bottom:1px solid var(--line);background:#fff}
+.bw-wizard__top .bw-hero__mark{width:32px;height:32px}
+.bw-wizard__top>strong{font-size:16px}
+.bw-wizard__steps{display:flex;gap:6px;list-style:none;margin:0 auto;padding:0}
+.bw-wizard__steps li{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;color:var(--muted);font-size:12px;font-weight:500}
+.bw-wizard__steps li span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#eef1f7;font-size:11px}
+.bw-wizard__steps li.is-current{color:var(--accent);background:var(--accent-soft)}
+.bw-wizard__steps li.is-current span{background:var(--accent);color:#fff}
+.bw-wizard__steps li.is-done span{background:var(--ok);color:#fff}
+.bw-wizard__skip{font-size:13px;text-decoration:none}
+.bw-wizard__body{width:100%;max-width:820px;margin:0 auto;padding:48px 24px;flex:1}
+.bw-wizard__body h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 10px;padding:0;font-weight:700}
+.bw-lede{font-size:16px;color:var(--muted);margin:0 0 24px!important;max-width:640px}
+.bw-wizard__checks{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px}
+.bw-wizard__checks li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.bw-wizard__checks li.is-ok .dashicons{color:var(--ok)}
+.bw-wizard__checks li.is-warn .dashicons{color:#d97706}
+.bw-wizard__actions{display:flex;gap:10px;align-items:center;margin-top:24px}
+.bw-btn--lg{padding:12px 22px!important;font-size:15px!important}
+.bw-wizard__key .bw-choices{margin-bottom:16px}
+.bw-wizard__foot{padding:16px;text-align:center;color:var(--muted);font-size:12px}
+@media (max-width:782px){.bw-wizard__steps li{font-size:0;padding:4px}.bw-wizard__steps li span{font-size:11px}.bw-wizard__body{padding:28px 16px}.bw-wizard__body h1{font-size:24px}}
 @media (max-width:1100px){.bw-grid{grid-template-columns:1fr}.bw-builders{grid-template-columns:1fr 1fr}.bw-hero__status{justify-content:flex-start;max-width:none}}
 
 /* Logs, Tools, Safety */

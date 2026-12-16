@@ -2,6 +2,56 @@
 ( function () {
 	'use strict';
 	var labels = window.buildwireAdmin || { copy: 'Copy', copied: 'Copied' };
+	// AI client grid: pick a card to show its panel; search filters the cards.
+	document.querySelectorAll( '.bw-clients' ).forEach( function ( box ) {
+		box.addEventListener( 'click', function ( event ) {
+			var card = event.target.closest( 'button.bw-client-card' );
+			if ( ! card ) {
+				return;
+			}
+			box.querySelectorAll( 'button.bw-client-card' ).forEach( function ( c ) {
+				c.classList.toggle( 'is-active', c === card );
+				c.setAttribute( 'aria-selected', c === card ? 'true' : 'false' );
+			} );
+			box.querySelectorAll( '.bw-client-panel' ).forEach( function ( p ) {
+				p.classList.toggle( 'is-active', p.id === 'bw-cl-' + card.getAttribute( 'data-client' ) );
+			} );
+		} );
+		var find = box.querySelector( '.bw-clients__search' );
+		if ( find ) {
+			find.addEventListener( 'input', function () {
+				var q = find.value.trim().toLowerCase();
+				box.querySelectorAll( 'button.bw-client-card' ).forEach( function ( c ) {
+					c.hidden = q && c.textContent.toLowerCase().indexOf( q ) === -1;
+				} );
+			} );
+		}
+	} );
+	// "It works" signal: poll until the first successful tool call is logged.
+	var live = document.querySelectorAll( '[data-bw-live]' );
+	if ( live.length && labels.ajax ) {
+		var poll = function () {
+			var body = new window.FormData();
+			body.append( 'action', 'buildwire_status' );
+			body.append( '_ajax_nonce', labels.nonce );
+			body.append( 'since', live[0].getAttribute( 'data-bw-since' ) || '0' );
+			window.fetch( labels.ajax, { method: 'POST', body: body, credentials: 'same-origin' } ).then( function ( r ) {
+				return r.json();
+			} ).then( function ( res ) {
+				if ( res && res.success && res.data.connected ) {
+					live.forEach( function ( el ) {
+						el.classList.add( 'is-on' );
+						el.querySelector( '.bw-live__text' ).textContent = labels.working.replace( '%1$s', res.data.client ).replace( '%2$s', res.data.when ).replace( '%3$s', res.data.ability );
+					} );
+					return;
+				}
+				window.setTimeout( poll, 4000 );
+			} ).catch( function () {
+				window.setTimeout( poll, 8000 );
+			} );
+		};
+		poll();
+	}
 	var search = document.querySelector( '.bw-tools-search' );
 	var risk = document.querySelector( '.bw-tools-risk' );
 	var filterTools = function () {
