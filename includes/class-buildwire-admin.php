@@ -210,7 +210,8 @@ final class BuildWire_Admin {
 		}
 		wp_enqueue_style( 'buildwire-admin', BUILDWIRE_URL . 'assets/admin.css', array(), BUILDWIRE_VERSION . '.' . filemtime( BUILDWIRE_DIR . 'assets/admin.css' ) );
 		BuildWire_Fonts::enqueue();
-		if ( in_array( $hook, self::$tab_hooks, true ) && isset( self::$tab_hooks['settings'] ) && self::$tab_hooks['settings'] === $hook ) {
+		if ( $hook !== self::$wizard_hook ) {
+			// Screens switch in place, so the plugin details window must be ready on every one.
 			add_thickbox();
 			wp_enqueue_script( 'plugin-install' );
 		}
@@ -1588,7 +1589,7 @@ final class BuildWire_Admin {
 		foreach ( $risks as $slug => $risk ) {
 			echo '<option value="' . esc_attr( $slug ) . '">' . esc_html( $risk['label'] ) . '</option>';
 		}
-		echo '</select><button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save tools', 'buildwire' ) . '</button></div>';
+		echo '</select><button type="button" class="bw-btn bw-btn--ghost" data-bw-sets="open">' . esc_html__( 'Expand all', 'buildwire' ) . '</button><button type="button" class="bw-btn bw-btn--ghost" data-bw-sets="close">' . esc_html__( 'Collapse all', 'buildwire' ) . '</button><button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save tools', 'buildwire' ) . '</button></div>';
 
 		foreach ( $sets as $set => $info ) {
 			$members = BuildWire_Toolsets::members( $set, false );
@@ -1596,7 +1597,7 @@ final class BuildWire_Admin {
 				continue;
 			}
 			$on = count( array_diff( $members, $off ) );
-			echo '<section class="bw-card bw-toolset" data-set="' . esc_attr( $set ) . '"><div class="bw-card__head"><div><h2>' . esc_html( $info[0] ) . ' <span class="bw-count">' . esc_html( sprintf( /* translators: 1: tools on, 2: tools in group. */ __( '%1$d / %2$d on', 'buildwire' ), $on, count( $members ) ) ) . '</span></h2><p class="bw-muted">' . esc_html( $info[1] ) . '</p></div><div class="bw-actions"><button type="button" class="bw-btn bw-btn--ghost bw-set-all" data-on="1">' . esc_html__( 'All on', 'buildwire' ) . '</button><button type="button" class="bw-btn bw-btn--ghost bw-set-all" data-on="0">' . esc_html__( 'All off', 'buildwire' ) . '</button></div></div><ul class="bw-tool-list">';
+			echo '<section class="bw-card bw-toolset is-collapsed" data-set="' . esc_attr( $set ) . '"><div class="bw-card__head"><div><h2><button type="button" class="bw-toolset__toggle" aria-expanded="false" aria-controls="bw-set-' . esc_attr( $set ) . '"><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>' . esc_html( $info[0] ) . '</button> <span class="bw-count">' . esc_html( sprintf( /* translators: 1: tools on, 2: tools in group. */ __( '%1$d / %2$d on', 'buildwire' ), $on, count( $members ) ) ) . '</span></h2><p class="bw-muted">' . esc_html( $info[1] ) . '</p></div><div class="bw-actions"><button type="button" class="bw-btn bw-btn--ghost bw-set-all" data-on="1">' . esc_html__( 'All on', 'buildwire' ) . '</button><button type="button" class="bw-btn bw-btn--ghost bw-set-all" data-on="0">' . esc_html__( 'All off', 'buildwire' ) . '</button></div></div><ul class="bw-tool-list" id="bw-set-' . esc_attr( $set ) . '">';
 			foreach ( $members as $name ) {
 				$ability = wp_get_ability( $name );
 				$meta    = BuildWire_Gate::meta( $name );
@@ -1714,7 +1715,12 @@ final class BuildWire_Admin {
 	 * "Hide" removes the card for this user.
 	 */
 	private static function render_more_plugins() {
-		if ( ! current_user_can( 'install_plugins' ) || get_user_meta( get_current_user_id(), 'buildwire_hide_more', true ) ) {
+		if ( ! current_user_can( 'install_plugins' ) ) {
+			return;
+		}
+		if ( get_user_meta( get_current_user_id(), 'buildwire_hide_more', true ) ) {
+			$show = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_hide_more&show=1' ), 'buildwire_hide_more' );
+			echo '<p class="bw-more-hidden"><a class="bw-link" href="' . esc_url( $show ) . '">' . esc_html__( 'Show more free plugins by Pritam Sonone', 'buildwire' ) . '</a></p>';
 			return;
 		}
 		$plugins = array(
@@ -1740,14 +1746,18 @@ final class BuildWire_Admin {
 	}
 
 	/**
-	 * Hide the "More free plugins" card for this user.
+	 * Hide or show again the "More free plugins" card for this user.
 	 */
 	public static function hide_more() {
 		if ( ! current_user_can( self::CAP ) ) {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
 		}
 		check_admin_referer( 'buildwire_hide_more' );
-		update_user_meta( get_current_user_id(), 'buildwire_hide_more', 1 );
+		if ( isset( $_GET['show'] ) ) {
+			delete_user_meta( get_current_user_id(), 'buildwire_hide_more' );
+		} else {
+			update_user_meta( get_current_user_id(), 'buildwire_hide_more', 1 );
+		}
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
 		exit;
 	}

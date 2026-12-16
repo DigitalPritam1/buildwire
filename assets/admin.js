@@ -3,34 +3,86 @@
 	'use strict';
 	var labels = window.buildwireAdmin || { copy: 'Copy', copied: 'Copied' };
 	// AI client grid: pick a card to show its panel; search filters the cards.
-	document.querySelectorAll( '.bw-clients' ).forEach( function ( box ) {
-		box.addEventListener( 'click', function ( event ) {
-			var card = event.target.closest( 'button.bw-client-card' );
-			if ( ! card ) {
-				return;
-			}
-			box.querySelectorAll( 'button.bw-client-card' ).forEach( function ( c ) {
-				c.classList.toggle( 'is-active', c === card );
-				c.setAttribute( 'aria-selected', c === card ? 'true' : 'false' );
-			} );
-			box.querySelectorAll( '.bw-client-panel' ).forEach( function ( p ) {
-				p.classList.toggle( 'is-active', p.id === 'bw-cl-' + card.getAttribute( 'data-client' ) );
-			} );
+	document.addEventListener( 'click', function ( event ) {
+		var card = event.target.closest ? event.target.closest( 'button.bw-client-card' ) : null;
+		var box = card ? card.closest( '.bw-clients' ) : null;
+		if ( ! box ) {
+			return;
+		}
+		box.querySelectorAll( 'button.bw-client-card' ).forEach( function ( c ) {
+			c.classList.toggle( 'is-active', c === card );
+			c.setAttribute( 'aria-selected', c === card ? 'true' : 'false' );
 		} );
-		var find = box.querySelector( '.bw-clients__search' );
-		if ( find ) {
-			find.addEventListener( 'input', function () {
-				var q = find.value.trim().toLowerCase();
-				box.querySelectorAll( 'button.bw-client-card' ).forEach( function ( c ) {
-					c.hidden = q && c.textContent.toLowerCase().indexOf( q ) === -1;
-				} );
+		box.querySelectorAll( '.bw-client-panel' ).forEach( function ( p ) {
+			p.classList.toggle( 'is-active', p.id === 'bw-cl-' + card.getAttribute( 'data-client' ) );
+		} );
+	} );
+	// Tools screen filters.
+	var filterTools = function () {
+		var search = document.querySelector( '.bw-tools-search' );
+		var risk = document.querySelector( '.bw-tools-risk' );
+		var text = search ? search.value.trim().toLowerCase() : '';
+		var level = risk ? risk.value : '';
+		document.querySelectorAll( '.bw-tool-list li' ).forEach( function ( item ) {
+			var show = ( ! text || item.getAttribute( 'data-text' ).indexOf( text ) !== -1 ) && ( ! level || item.getAttribute( 'data-risk' ) === level );
+			item.classList.toggle( 'is-hidden', ! show );
+		} );
+		document.querySelectorAll( '.bw-toolset' ).forEach( function ( set ) {
+			set.hidden = ! set.querySelector( '.bw-tool-list li:not(.is-hidden)' );
+			// While a filter is on, open every group that has matches; restore afterwards.
+			set.classList.toggle( 'is-filtered', !! ( text || level ) );
+		} );
+	};
+	var setOpen = function ( set, open ) {
+		set.classList.toggle( 'is-collapsed', ! open );
+		var btn = set.querySelector( '.bw-toolset__toggle' );
+		if ( btn ) {
+			btn.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		}
+	};
+	document.addEventListener( 'click', function ( event ) {
+		var t = event.target.closest ? event.target : event.target.parentNode;
+		var toggle = t.closest( '.bw-toolset__toggle' );
+		if ( toggle ) {
+			var set = toggle.closest( '.bw-toolset' );
+			setOpen( set, set.classList.contains( 'is-collapsed' ) );
+			return;
+		}
+		var all = t.closest( '[data-bw-sets]' );
+		if ( all ) {
+			document.querySelectorAll( '.bw-toolset' ).forEach( function ( set ) {
+				setOpen( set, 'open' === all.getAttribute( 'data-bw-sets' ) );
 			} );
 		}
 	} );
+	document.addEventListener( 'input', function ( event ) {
+		var t = event.target;
+		if ( t.matches && t.matches( '.bw-clients__search' ) ) {
+			var q = t.value.trim().toLowerCase();
+			t.closest( '.bw-clients' ).querySelectorAll( 'button.bw-client-card' ).forEach( function ( c ) {
+				c.hidden = q && c.textContent.toLowerCase().indexOf( q ) === -1;
+			} );
+		} else if ( t.matches && t.matches( '.bw-tools-search' ) ) {
+			filterTools();
+		}
+	} );
+	document.addEventListener( 'change', function ( event ) {
+		if ( event.target.matches && event.target.matches( '.bw-tools-risk' ) ) {
+			filterTools();
+		}
+	} );
 	// "It works" signal: poll until the first successful tool call is logged.
-	var live = document.querySelectorAll( '[data-bw-live]' );
-	if ( live.length && labels.ajax ) {
+	var pollRun = 0;
+	var startLive = function () {
+		var live = document.querySelectorAll( '[data-bw-live]' );
+		var run = ++pollRun;
+		if ( ! live.length || ! labels.ajax ) {
+			return;
+		}
 		var poll = function () {
+			if ( run !== pollRun || ! document.body.contains( live[0] ) ) {
+				return;
+			}
 			var body = new window.FormData();
 			body.append( 'action', 'buildwire_status' );
 			body.append( '_ajax_nonce', labels.nonce );
@@ -51,26 +103,80 @@
 			} );
 		};
 		poll();
-	}
-	var search = document.querySelector( '.bw-tools-search' );
-	var risk = document.querySelector( '.bw-tools-risk' );
-	var filterTools = function () {
-		var text = search ? search.value.trim().toLowerCase() : '';
-		var level = risk ? risk.value : '';
-		document.querySelectorAll( '.bw-tool-list li' ).forEach( function ( item ) {
-			var show = ( ! text || item.getAttribute( 'data-text' ).indexOf( text ) !== -1 ) && ( ! level || item.getAttribute( 'data-risk' ) === level );
-			item.classList.toggle( 'is-hidden', ! show );
-		} );
-		document.querySelectorAll( '.bw-toolset' ).forEach( function ( set ) {
-			set.hidden = ! set.querySelector( '.bw-tool-list li:not(.is-hidden)' );
+	};
+	startLive();
+	document.addEventListener( 'buildwire:screen', startLive );
+
+	// Switch BuildWire screens in place: fetch the next screen and swap only the BuildWire part,
+	// so the admin menu and page do not reload. Any failure falls back to a normal page load.
+	var isScreenLink = function ( a ) {
+		if ( ! a || ! a.href || a.target || ( a.hasAttribute && a.hasAttribute( 'download' ) ) ) {
+			return false;
+		}
+		var url;
+		try {
+			url = new URL( a.href, window.location.href );
+		} catch ( e ) {
+			return false;
+		}
+		var page = url.searchParams.get( 'page' ) || '';
+		return url.origin === window.location.origin && /\/wp-admin\/admin\.php$/.test( url.pathname ) && /^buildwire(-(activity|logs|tools|safety|settings))?$/.test( page ) && ! url.searchParams.get( 'notice' );
+	};
+	var loading = false;
+	var go = function ( href, push ) {
+		var app = document.querySelector( '.bw-app' );
+		if ( ! app || loading ) {
+			return;
+		}
+		loading = true;
+		app.classList.add( 'is-loading' );
+		window.fetch( href, { credentials: 'same-origin' } ).then( function ( r ) {
+			if ( ! r.ok || r.redirected ) {
+				throw new Error( 'nav' );
+			}
+			return r.text();
+		} ).then( function ( html ) {
+			var doc = new window.DOMParser().parseFromString( html, 'text/html' );
+			var next = doc.querySelector( '.bw-app' );
+			if ( ! next ) {
+				throw new Error( 'nav' );
+			}
+			app.replaceWith( document.importNode( next, true ) );
+			document.title = doc.title;
+			var menu = document.querySelector( '#toplevel_page_buildwire .wp-submenu' );
+			var nextMenu = doc.querySelector( '#toplevel_page_buildwire .wp-submenu' );
+			if ( menu && nextMenu ) {
+				menu.innerHTML = nextMenu.innerHTML;
+			}
+			if ( push ) {
+				window.history.pushState( { bw: 1 }, '', href );
+			}
+			window.scrollTo( 0, 0 );
+			loading = false;
+			document.dispatchEvent( new window.CustomEvent( 'buildwire:screen' ) );
+			var heading = document.querySelector( '.bw-tab.is-active' );
+			if ( heading ) {
+				heading.focus( { preventScroll: true } );
+			}
+		} ).catch( function () {
+			window.location.href = href;
 		} );
 	};
-	if ( search ) {
-		search.addEventListener( 'input', filterTools );
-	}
-	if ( risk ) {
-		risk.addEventListener( 'change', filterTools );
-	}
+	document.addEventListener( 'click', function ( event ) {
+		if ( event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
+			return;
+		}
+		var a = event.target.closest ? event.target.closest( '.bw-tab, #toplevel_page_buildwire .wp-submenu a' ) : null;
+		if ( a && document.querySelector( '.bw-app' ) && isScreenLink( a ) ) {
+			event.preventDefault();
+			go( a.href, true );
+		}
+	} );
+	window.addEventListener( 'popstate', function () {
+		if ( document.querySelector( '.bw-app' ) && isScreenLink( { href: window.location.href } ) ) {
+			go( window.location.href, false );
+		}
+	} );
 	document.addEventListener( 'click', function ( event ) {
 		var all = event.target.closest( '.bw-set-all' );
 		if ( all ) {
@@ -133,11 +239,16 @@
 /* What's new window and dashboard tour. */
 ( function () {
 	var labels = window.buildwireAdmin || {};
-	var app = document.querySelector( '.bw-app' );
 	var modal = document.querySelector( '[data-bw-news]' );
-	if ( ! app ) {
+	if ( ! document.querySelector( '.bw-app' ) ) {
 		return;
 	}
+	document.addEventListener( 'buildwire:screen', function () {
+		modal = document.querySelector( '[data-bw-news]' );
+		if ( modal ) {
+			modal.removeAttribute( 'data-bw-news-auto' );
+		}
+	} );
 	var lastFocus = null;
 	var openNews = function () {
 		if ( ! modal ) {
@@ -164,9 +275,7 @@
 		}
 	};
 
-	var steps = ( labels.tour || [] ).filter( function ( s ) {
-		return document.querySelector( s[ 0 ] );
-	} );
+	var steps = [];
 	var tip = null;
 	var ring = null;
 	var at = 0;
@@ -210,6 +319,9 @@
 		}
 	};
 	var start = function () {
+		steps = ( labels.tour || [] ).filter( function ( s ) {
+			return document.querySelector( s[ 0 ] );
+		} );
 		if ( ! steps.length ) {
 			return;
 		}
