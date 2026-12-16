@@ -1179,6 +1179,9 @@ final class BuildWire_Admin {
 		}
 		$report[] = '';
 		$report[] = 'Please make sure /wp-json/buildwire/mcp and /.well-known/oauth-* are not blocked, cached or redirected, and that the Authorization header reaches PHP.';
+		if ( version_compare( PHP_VERSION, '8.4', '<' ) ) {
+			self::tip( 'compatwise', __( 'Your host will move this site to a newer PHP version. Check that your plugins and themes are ready with Compatwise.', 'buildwire' ) );
+		}
 		echo '<details class="bw-report"><summary>' . esc_html__( 'Copy a report for your host', 'buildwire' ) . '</summary>';
 		self::code( __( 'Report', 'buildwire' ), implode( "\n", $report ) );
 		echo '</details></section>';
@@ -1644,7 +1647,11 @@ final class BuildWire_Admin {
 		settings_fields( 'buildwire_safety' );
 		echo '<label class="bw-toggle"><input type="checkbox" name="' . esc_attr( $name ) . '[read_only]" value="1"' . checked( 1, (int) $safety['read_only'], false ) . ' /><span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html__( 'Read-only mode', 'buildwire' ) . '</strong><em>' . esc_html__( 'Every client, with every key, can look but not change anything. Use it while you test, or when you are away.', 'buildwire' ) . '</em></span></label>';
 		echo '<label class="bw-toggle"><input type="checkbox" name="' . esc_attr( $name ) . '[admin_tools]" value="1"' . checked( 1, (int) $safety['admin_tools'], false ) . ' /><span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html__( 'Allow admin tools', 'buildwire' ) . '</strong><em>' . esc_html__( 'Lets "Site admin" keys manage plugins, themes, users, settings, cron, cache, the database and files. Off by default. Only administrators can create those keys.', 'buildwire' ) . '</em></span></label>';
-		echo '<button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save safety settings', 'buildwire' ) . '</button></form></section>';
+		echo '<button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save safety settings', 'buildwire' ) . '</button></form>';
+		if ( username_exists( 'admin' ) ) {
+			self::tip( 'smartusername', __( 'This site has a user named "admin", the first name bots guess. SmartUsername renames it safely and keeps its posts.', 'buildwire' ) );
+		}
+		echo '</section>';
 		echo '<section class="bw-card"><h2>' . wp_kses_post( self::icon( 'lock' ) ) . esc_html__( 'Always on', 'buildwire' ) . '</h2><ul class="bw-ticks">';
 		foreach ( array(
 			array( 'edit-page', __( 'New pages are created as drafts', 'buildwire' ) ),
@@ -1760,6 +1767,23 @@ final class BuildWire_Admin {
 			echo '</div></li>';
 		}
 		echo '</ul></section>';
+	}
+
+	/**
+	 * A one-line suggestion of one of the developer's plugins, shown only where it solves a
+	 * problem the screen just found, never when that plugin is installed or the user hid
+	 * these suggestions.
+	 *
+	 * @param string $slug Plugin slug.
+	 * @param string $text Why it helps here.
+	 */
+	private static function tip( $slug, $text ) {
+		$plugins = self::more_plugins();
+		if ( ! isset( $plugins[ $slug ] ) || ! current_user_can( 'install_plugins' ) || get_user_meta( get_current_user_id(), 'buildwire_hide_more', true ) || 'missing' !== self::plugin_state( $plugins[ $slug ][3] ) ) {
+			return;
+		}
+		$info = admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $slug . '&TB_iframe=true&width=772&height=650' );
+		echo '<p class="bw-tip"><img src="' . esc_url( BUILDWIRE_URL . 'assets/more/' . $slug . '.png' ) . '" alt="" width="24" height="24" /><span>' . esc_html( $text ) . ' <a class="thickbox open-plugin-details-modal" href="' . esc_url( $info ) . '">' . esc_html( sprintf( /* translators: %s: plugin name. */ __( 'See %s', 'buildwire' ), $plugins[ $slug ][0] ) ) . '</a></span></p>';
 	}
 
 	/**

@@ -377,3 +377,6 @@
 .bw-app .bw-morepage__item h2{margin:0 0 6px}
 .bw-morepage__item .bw-muted{margin:0 0 14px;font-size:13px;line-height:1.5}
 @media (max-width:600px){.bw-morepage__grid{grid-template-columns:1fr}}
+.bw-tip{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0!important;padding:10px 12px;border:1px dashed var(--line-2);border-radius:10px;font-size:13px;line-height:1.45;color:var(--muted)}
+.bw-tip img{flex:none;border-radius:6px;margin-top:1px}
+.bw-tip a{font-weight:600}

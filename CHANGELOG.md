@@ -11,6 +11,7 @@ All notable changes to BuildWire. Releases are published on [WordPress.org](http
 * New: four-step first-run setup with 16 AI apps, ready-made config for each, and a check that turns green on your app's first call.
 * New: a What's new window after the update, a What's new card on the Setup screen, and an 8-step tour of the BuildWire screens (open it any time from the header).
 * New: Claude Desktop extension. Download it from BuildWire, Setup, Claude Desktop, double-click to install and paste a key. It runs on your computer, so it works with local sites too, and it talks only to your site.
+* New: a More plugins page and a sidebar card with the developer's other free plugins (Compatwise, SmartUsername), plus a short tip only where one of them solves a problem BuildWire found (an older PHP version, a user named admin). Hide them any time; nothing is tracked.
 * New: five more site checks (local address, REST API, PHP, scheduled tasks, page cache) and a report to copy for your host.
 * Changed: the admin menu and screens are called BuildWire again, with one submenu item per screen: Setup, Activity, Logs, Tools, Safety and Settings.
 * Fixed: on block themes, fonts added with add-font replaced the theme's own font presets in theme.json, so pages that use the theme's fonts fell back to the browser default font. The theme's fonts are kept now and BuildWire's fonts are added next to them.
