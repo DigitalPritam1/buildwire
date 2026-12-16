@@ -226,7 +226,8 @@ Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openvers
 * New: request log with numbers for the last 24 hours, 7 days and 30 days. Arguments and results are never stored.
 * New: four-step first-run setup with 16 AI apps, ready-made config for each, and a check that turns green on your app's first call.
 * New: five more site checks (local address, REST API, PHP, scheduled tasks, page cache) and a report to copy for your host.
-* Changed: the admin menu and screens are called BuildWire again.
+* Changed: the admin menu and screens are called BuildWire again, with one submenu item per screen: Setup, Activity, Logs, Tools, Safety and Settings.
+* Fixed: on block themes, fonts added with add-font replaced the theme's own font presets in theme.json, so pages that use the theme's fonts fell back to the browser default font. The theme's fonts are kept now and BuildWire's fonts are added next to them.
 * Security: destructive tools need confirm: true; admin tools are limited to WordPress.org installs, structured database actions and allowed folders.
 
 = 1.2.0 =
@@ -299,6 +300,9 @@ Sample photos in screenshots 4, 5 and 7 are openly licensed images from Openvers
 * First release: 27 abilities for Elementor (classic and atomic) and the block editor (core, Kadence Blocks, GenerateBlocks), design tokens, media, draft-first publishing, undo, activity log and per-key permissions on the official MCP Adapter.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+474 tools in 24 toolsets, compact tool mode, Safety and Tools screens, a new setup, and a fix for theme fonts disappearing on block themes after add-font. Admin tools stay off until you turn them on.
 
 = 1.2.0 =
 New look. Simpler setup: one click installs the MCP Adapter, and the setup screen opens after activation.

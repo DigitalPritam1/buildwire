@@ -2,6 +2,18 @@
 
 All notable changes to BuildWire. Releases are published on [WordPress.org](https://wordpress.org/plugins/buildwire/).
 
+## 1.3.0
+* New: 440 new tools, 474 in all, in 24 toolsets: blocks, Elementor, design audits and fixes, media, fonts, content, taxonomies, comments, menus, widgets, search, users, settings, admin screens, plugins, themes, updates, cron, cache, health, database and files.
+* New: compact tool mode. AI apps see one tool per toolset and reach every tool through discover, info and execute, which keeps their context small. Sites updating from 1.2 stay in direct mode until you switch.
+* New: Site admin key level, the "Allow admin tools" switch (off by default) and read-only mode on the new Safety screen.
+* New: Tools screen to switch any tool or toolset off, with its risk level and the context size it costs.
+* New: request log with numbers for the last 24 hours, 7 days and 30 days. Arguments and results are never stored.
+* New: four-step first-run setup with 16 AI apps, ready-made config for each, and a check that turns green on your app's first call.
+* New: five more site checks (local address, REST API, PHP, scheduled tasks, page cache) and a report to copy for your host.
+* Changed: the admin menu and screens are called BuildWire again, with one submenu item per screen: Setup, Activity, Logs, Tools, Safety and Settings.
+* Fixed: on block themes, fonts added with add-font replaced the theme's own font presets in theme.json, so pages that use the theme's fonts fell back to the browser default font. The theme's fonts are kept now and BuildWire's fonts are added next to them.
+* Security: destructive tools need confirm: true; admin tools are limited to WordPress.org installs, structured database actions and allowed folders.
+
 ## 1.2.0
 * Changed: new light blue look for the admin screens, the sign-in screen and the plugin icon.
 * Changed: BuildWire installs and activates without waiting for the MCP Adapter. Its setup screen installs and activates the adapter from WordPress.org in one click, so a fresh install takes 6 steps instead of 15.
