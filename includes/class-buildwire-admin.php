@@ -33,6 +33,13 @@ final class BuildWire_Admin {
 	private static $wizard_hook = '';
 
 	/**
+	 * Screen hook suffix of each tab's submenu page, keyed by tab.
+	 *
+	 * @var array
+	 */
+	private static $tab_hooks = array();
+
+	/**
 	 * Settings with defaults.
 	 *
 	 * @return array
@@ -94,9 +101,55 @@ final class BuildWire_Admin {
 			'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( BUILDWIRE_DIR . 'assets/menu-icon.svg' ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- WordPress menu icons take a base64 SVG data URI of a local asset.
 			58
 		);
+		foreach ( self::tabs() as $tab => $item ) {
+			self::$tab_hooks[ $tab ] = add_submenu_page( self::SLUG, $item[0] . ' ‹ ' . __( 'BuildWire', 'buildwire' ), $item[0], self::CAP, self::tab_page( $tab ), array( __CLASS__, 'render' ) );
+		}
 		self::$wizard_hook = add_submenu_page( self::SLUG, __( 'Set up BuildWire', 'buildwire' ), __( 'Set up', 'buildwire' ), self::CAP, self::SLUG . '-welcome', array( __CLASS__, 'render_wizard' ) );
 		// The wizard is reached from the activation redirect and the Setup screen, not the menu.
 		wp_add_inline_style( 'admin-menu', '#adminmenu a[href="admin.php?page=' . self::SLUG . '-welcome"]{display:none}' );
+	}
+
+	/**
+	 * Screen tabs: slug => [label, dashicon].
+	 *
+	 * @return array
+	 */
+	private static function tabs() {
+		return array(
+			'connect'  => array( __( 'Setup', 'buildwire' ), 'admin-links' ),
+			'activity' => array( __( 'Activity', 'buildwire' ), 'backup' ),
+			'logs'     => array( __( 'Logs', 'buildwire' ), 'chart-area' ),
+			'tools'    => array( __( 'Tools', 'buildwire' ), 'admin-tools' ),
+			'safety'   => array( __( 'Safety', 'buildwire' ), 'shield' ),
+			'settings' => array( __( 'Settings', 'buildwire' ), 'admin-generic' ),
+		);
+	}
+
+	/**
+	 * Menu page slug of a tab. Setup keeps the top-level slug.
+	 *
+	 * @param string $tab Tab slug.
+	 * @return string
+	 */
+	private static function tab_page( $tab ) {
+		return 'connect' === $tab ? self::SLUG : self::SLUG . '-' . $tab;
+	}
+
+	/**
+	 * Tab of the current screen, from its menu page.
+	 *
+	 * @return string Empty when the screen is not a BuildWire tab.
+	 */
+	private static function screen_tab() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen ) {
+			return '';
+		}
+		$tab = array_search( $screen->id, self::$tab_hooks, true );
+		if ( false === $tab && self::$hook === $screen->id ) {
+			$tab = 'connect';
+		}
+		return false === $tab ? '' : (string) $tab;
 	}
 
 	/**
@@ -128,7 +181,7 @@ final class BuildWire_Admin {
 	 */
 	private static function is_screen() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		return $screen && self::$hook && self::$hook === $screen->id;
+		return $screen && ( ( self::$hook && self::$hook === $screen->id ) || in_array( $screen->id, self::$tab_hooks, true ) );
 	}
 
 	/**
@@ -147,7 +200,7 @@ final class BuildWire_Admin {
 	 * @param string $hook Hook suffix.
 	 */
 	public static function assets( $hook ) {
-		if ( $hook !== self::$hook && $hook !== self::$wizard_hook ) {
+		if ( $hook !== self::$hook && $hook !== self::$wizard_hook && ! in_array( $hook, self::$tab_hooks, true ) ) {
 			return;
 		}
 		wp_enqueue_style( 'buildwire-admin', BUILDWIRE_URL . 'assets/admin.css', array(), BUILDWIRE_VERSION . '.' . filemtime( BUILDWIRE_DIR . 'assets/admin.css' ) );
@@ -268,7 +321,7 @@ final class BuildWire_Admin {
 			return;
 		}
 		// The setup tab shows the same button as its first step.
-		if ( self::is_screen() && in_array( sanitize_key( self::nav_arg( 'tab' ) ), array( '', 'connect' ), true ) ) {
+		if ( self::is_screen() && 'connect' === self::current_tab() ) {
 			return;
 		}
 		$installed = 'installed' === self::plugin_state( 'mcp-adapter/mcp-adapter.php' );
@@ -592,7 +645,7 @@ final class BuildWire_Admin {
 		return add_query_arg(
 			array_merge(
 				array(
-					'page'   => self::SLUG,
+					'page'   => self::tab_page( $tab ),
 					'tab'    => $tab,
 					'_bwnav' => wp_create_nonce( 'buildwire_nav' ),
 				),
@@ -600,6 +653,20 @@ final class BuildWire_Admin {
 			),
 			admin_url( 'admin.php' )
 		);
+	}
+
+	/**
+	 * Current tab: the submenu page, or the tab argument of an older link to the main page.
+	 *
+	 * @return string
+	 */
+	private static function current_tab() {
+		$tab = self::screen_tab();
+		if ( 'connect' === $tab ) {
+			$arg = sanitize_key( self::nav_arg( 'tab' ) );
+			$tab = isset( self::tabs()[ $arg ] ) ? $arg : 'connect';
+		}
+		return '' === $tab ? 'connect' : $tab;
 	}
 
 	/**
@@ -717,18 +784,8 @@ final class BuildWire_Admin {
 		if ( ! current_user_can( self::CAP ) ) {
 			return;
 		}
-		$tab  = sanitize_key( self::nav_arg( 'tab' ) );
-		$tabs = array(
-			'connect'  => array( __( 'Setup', 'buildwire' ), 'admin-links' ),
-			'activity' => array( __( 'Activity', 'buildwire' ), 'backup' ),
-			'logs'     => array( __( 'Logs', 'buildwire' ), 'chart-area' ),
-			'tools'    => array( __( 'Tools', 'buildwire' ), 'admin-tools' ),
-			'safety'   => array( __( 'Safety', 'buildwire' ), 'shield' ),
-			'settings' => array( __( 'Settings', 'buildwire' ), 'admin-generic' ),
-		);
-		if ( ! isset( $tabs[ $tab ] ) ) {
-			$tab = 'connect';
-		}
+		$tabs = self::tabs();
+		$tab  = self::current_tab();
 		BuildWire_Abilities::names();
 		$overview = BuildWire_Site::overview();
 		$adapter  = BuildWire_Server::adapter_active();
