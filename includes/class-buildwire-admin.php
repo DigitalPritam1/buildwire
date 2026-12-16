@@ -1222,6 +1222,7 @@ final class BuildWire_Admin {
 			echo '<li>' . wp_kses_post( self::icon( $line[0] ) ) . esc_html( $line[1] ) . '</li>';
 		}
 		echo '</ul></section>';
+		self::render_more_plugins();
 		echo '</aside></div>';
 	}
 
@@ -1564,7 +1565,9 @@ final class BuildWire_Admin {
 		if ( ! $example ) {
 			echo '<a class="bw-btn bw-btn--ghost bw-btn--danger" href="' . esc_url( $purge ) . '">' . esc_html__( 'Empty the log', 'buildwire' ) . '</a>';
 		}
-		echo '</section></aside></div>';
+		echo '</section>';
+		self::render_more_plugins();
+		echo '</aside></div>';
 	}
 
 	/**
@@ -1651,7 +1654,9 @@ final class BuildWire_Admin {
 			$off = 'admin' === $slug && empty( $safety['admin_tools'] );
 			echo '<li class="' . ( $off ? 'is-off' : '' ) . '"><strong>' . esc_html( $profile['label'] ) . ( $off ? ' <span class="bw-tag">' . esc_html__( 'Off', 'buildwire' ) . '</span>' : '' ) . '</strong><span class="bw-muted">' . esc_html( $profile['help'] ) . '</span></li>';
 		}
-		echo '</ul><p class="bw-hint">' . esc_html__( 'Each key also stays within its WordPress user\'s own permissions.', 'buildwire' ) . '</p></section></aside></div>';
+		echo '</ul><p class="bw-hint">' . esc_html__( 'Each key also stays within its WordPress user\'s own permissions.', 'buildwire' ) . '</p></section>';
+		self::render_more_plugins();
+		echo '</aside></div>';
 	}
 
 	/**
@@ -1711,8 +1716,9 @@ final class BuildWire_Admin {
 			}
 			echo '</ul>';
 		}
-		echo '</section></aside></div>';
+		echo '</section>';
 		self::render_more_plugins();
+		echo '</aside></div>';
 	}
 
 	/**
@@ -1726,27 +1732,27 @@ final class BuildWire_Admin {
 		}
 		if ( get_user_meta( get_current_user_id(), 'buildwire_hide_more', true ) ) {
 			$show = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_hide_more&show=1' ), 'buildwire_hide_more' );
-			echo '<p class="bw-more-hidden"><a class="bw-link" href="' . esc_url( $show ) . '">' . esc_html__( 'Show more free plugins by Pritam Sonone', 'buildwire' ) . '</a></p>';
+			echo '<p class="bw-more-hidden"><a href="' . esc_url( $show ) . '">' . wp_kses_post( self::icon( 'plus-alt2' ) ) . esc_html__( 'Show more plugins from the developer of BuildWire', 'buildwire' ) . '</a></p>';
 			return;
 		}
 		$plugins = array(
-			'compatwise'    => array( 'Compatwise', __( 'Check if your plugins and themes will work on the next PHP and WordPress versions before you update.', 'buildwire' ), 'compatwise/compatwise.php' ),
-			'smartusername' => array( 'SmartUsername', __( 'Change any username safely, including admin, and hide login names from bots.', 'buildwire' ), 'smartusername/smartusername.php' ),
+			'compatwise'    => array( 'Compatwise', __( 'Will your plugins break on the next PHP update?', 'buildwire' ), __( 'Find out before your host upgrades PHP. One click checks every plugin and theme.', 'buildwire' ), 'compatwise/compatwise.php' ),
+			'smartusername' => array( 'SmartUsername', __( 'Is "admin" still your login name?', 'buildwire' ), __( 'Change any username safely, including admin, and hide login names from bots.', 'buildwire' ), 'smartusername/smartusername.php' ),
 		);
 		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_hide_more' ), 'buildwire_hide_more' );
-		echo '<section class="bw-card bw-more"><div class="bw-more__head"><h2>' . esc_html__( 'More free plugins by Pritam Sonone', 'buildwire' ) . '</h2><a class="bw-link" href="' . esc_url( $hide ) . '">' . esc_html__( 'Hide', 'buildwire' ) . '</a></div><ul class="bw-more__list">';
+		echo '<section class="bw-card bw-more"><div class="bw-more__head"><h2>' . wp_kses_post( self::icon( 'admin-plugins' ) ) . esc_html__( 'More free plugins from the developer of BuildWire', 'buildwire' ) . '</h2><a class="bw-more__hide" href="' . esc_url( $hide ) . '">' . esc_html__( 'Hide', 'buildwire' ) . '</a></div><ul class="bw-more__list">';
 		foreach ( $plugins as $slug => $p ) {
-			$state = self::plugin_state( $p[2] );
+			$state = self::plugin_state( $p[3] );
 			$info  = admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $slug . '&TB_iframe=true&width=772&height=650' );
-			echo '<li><img src="' . esc_url( BUILDWIRE_URL . 'assets/more/' . $slug . '.svg' ) . '" alt="" width="48" height="48" /><div><strong>' . esc_html( $p[0] ) . '</strong><span class="bw-muted">' . esc_html( $p[1] ) . '</span></div>';
+			echo '<li><img src="' . esc_url( BUILDWIRE_URL . 'assets/more/' . $slug . '.png' ) . '" alt="" width="44" height="44" loading="lazy" /><div><p class="bw-more__q">' . esc_html( $p[1] ) . '</p><p class="bw-more__a"><strong>' . esc_html( $p[0] ) . '</strong> ' . esc_html( $p[2] ) . '</p>';
 			if ( 'active' === $state ) {
 				echo '<span class="bw-tag bw-tag--ok">' . esc_html__( 'Active', 'buildwire' ) . '</span>';
 			} elseif ( 'installed' === $state ) {
 				echo '<span class="bw-tag">' . esc_html__( 'Installed', 'buildwire' ) . '</span>';
 			} else {
-				echo '<a class="bw-btn bw-btn--ghost thickbox open-plugin-details-modal" href="' . esc_url( $info ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: plugin name. */ __( 'More details about %s', 'buildwire' ), $p[0] ) ) . '">' . esc_html__( 'Details', 'buildwire' ) . '</a>';
+				echo '<a class="bw-btn bw-btn--ghost thickbox open-plugin-details-modal" href="' . esc_url( $info ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: plugin name. */ __( 'More details about %s', 'buildwire' ), $p[0] ) ) . '">' . esc_html__( 'See details', 'buildwire' ) . '</a>';
 			}
-			echo '</li>';
+			echo '</div></li>';
 		}
 		echo '</ul></section>';
 	}
