@@ -1571,10 +1571,22 @@ final class BuildWire_Ab_Content {
 			}
 			return $out;
 		};
+		// Internal means inside this WordPress install: same host (with or without www) and
+		// under its path, so a site in a sub-folder does not claim the main site's pages.
 		$internal = static function ( $url ) {
-			$home = wp_parse_url( home_url(), PHP_URL_HOST );
-			$host = wp_parse_url( $url, PHP_URL_HOST );
-			return ! $host || $host === $home;
+			$strip = static function ( $h ) {
+				return preg_replace( '/^www\./', '', strtolower( (string) $h ) );
+			};
+			$host  = wp_parse_url( $url, PHP_URL_HOST );
+			$path  = (string) wp_parse_url( $url, PHP_URL_PATH );
+			$base  = trailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+			if ( $host && $strip( $host ) !== $strip( wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
+				return false;
+			}
+			if ( ! $host && ( '' === $path || '/' !== $path[0] ) ) {
+				return true;
+			}
+			return '/' === $base || 0 === strpos( trailingslashit( $path ), $base );
 		};
 
 		$r::add(

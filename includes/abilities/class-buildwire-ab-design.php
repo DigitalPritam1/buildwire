@@ -358,6 +358,7 @@ final class BuildWire_Ab_Design {
 			$node_info = array(
 				'tag'     => $tag,
 				'id'      => $child->getAttribute( 'data-id' ),
+				'eid'     => isset( $inherit['eid'] ) ? $inherit['eid'] : '',
 				'section' => $here,
 				'styles'  => $st,
 				'color'   => $color,
@@ -407,6 +408,7 @@ final class BuildWire_Ab_Design {
 				array(
 					'color' => $color,
 					'bg'    => $bg,
+					'eid'   => '' !== $node_info['id'] ? $node_info['id'] : $node_info['eid'],
 				)
 			);
 		}
@@ -585,7 +587,7 @@ final class BuildWire_Ab_Design {
 						if ( $px > 0 ) {
 							$values[ (string) $px ] = true;
 							if ( fmod( $px, 4 ) !== 0.0 ) {
-								$off[] = $n['id'] ? $n['id'] : $n['text'];
+								$off[] = ( $n['id'] ? $n['id'] : ( $n['eid'] ? $n['eid'] . ' (' . $n['text'] . ')' : $n['text'] ) );
 							}
 						}
 					}
@@ -704,7 +706,7 @@ final class BuildWire_Ab_Design {
 			$key   = $n['color'] . $n['bg'];
 			if ( $ratio < $need && ! isset( $seen[ $key ] ) ) {
 				$seen[ $key ] = true;
-				$out[]        = self::f( $ratio < 3 ? 'high' : 'medium', sprintf( 'Text %1$s on %2$s has contrast %3$.1f:1 (needs %4$s:1).', $n['color'], $n['bg'], $ratio, $need ), array( 'element' => $n['id'] ? $n['id'] : $n['text'] ), 'buildwire/fix-color-contrast' );
+				$out[]        = self::f( $ratio < 3 ? 'high' : 'medium', sprintf( 'Text %1$s on %2$s has contrast %3$.1f:1 (needs %4$s:1).', $n['color'], $n['bg'], $ratio, $need ), array( 'element' => ( $n['id'] ? $n['id'] : ( $n['eid'] ? $n['eid'] . ' (' . $n['text'] . ')' : $n['text'] ) ) ), 'buildwire/fix-color-contrast' );
 			}
 		}
 		return $out;
@@ -720,7 +722,7 @@ final class BuildWire_Ab_Design {
 		$out = array();
 		foreach ( $m['nodes'] as $n ) {
 			if ( $n['size'] >= 44 && empty( $n['styles']['mobile']['font-size'] ) && false === strpos( isset( $n['styles']['desktop']['font-size'] ) ? $n['styles']['desktop']['font-size'] : '', 'clamp' ) ) {
-				$out[] = self::f( 'medium', sprintf( 'A %spx font size has no smaller mobile size, so it may overflow phones.', $n['size'] ), array( 'element' => $n['id'] ? $n['id'] : $n['text'] ), 'buildwire/fix-responsive-values' );
+				$out[] = self::f( 'medium', sprintf( 'A %spx font size has no smaller mobile size, so it may overflow phones.', $n['size'] ), array( 'element' => ( $n['id'] ? $n['id'] : ( $n['eid'] ? $n['eid'] . ' (' . $n['text'] . ')' : $n['text'] ) ) ), 'buildwire/fix-responsive-values' );
 			}
 			foreach ( array( 'width', 'min-width' ) as $prop ) {
 				if ( isset( $n['styles']['desktop'][ $prop ] ) && self::px( $n['styles']['desktop'][ $prop ] ) > 420 ) {

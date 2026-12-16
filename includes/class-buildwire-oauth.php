@@ -616,7 +616,7 @@ final class BuildWire_OAuth {
 		$body .= '<div class="bwo-app"><span class="bwo-app__icon" aria-hidden="true">' . esc_html( strtoupper( substr( $client['name'], 0, 1 ) ) ) . '</span><div><strong>' . esc_html( $client['name'] ) . '</strong><span>' . esc_html( sprintf( /* translators: %s: host name. */ __( 'Returns to %s', 'buildwire' ), $host ) ) . '</span></div></div>';
 		$body .= '<p class="bwo-text">' . sprintf(
 			/* translators: 1: app name, 2: site name. */
-			esc_html__( '%1$s wants to build and edit pages on %2$s through BuildWire. Choose what it may do. You can revoke it any time under BuildWire, Keys.', 'buildwire' ),
+			esc_html__( '%1$s wants to work on %2$s through BuildWire: pages, content and media. Choose what it may do. You can revoke it any time under BuildWire, Keys.', 'buildwire' ),
 			'<strong>' . esc_html( $client['name'] ) . '</strong>',
 			'<strong>' . esc_html( get_bloginfo( 'name' ) ) . '</strong>'
 		) . '</p>';
