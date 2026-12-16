@@ -29,6 +29,36 @@ final class BuildWire_Auth {
 	private static $current = null;
 
 	/**
+	 * Depth of internal REST requests made by BuildWire tools for the current key.
+	 *
+	 * @var int
+	 */
+	private static $internal = 0;
+
+	/**
+	 * Run a core REST request on behalf of a BuildWire tool. The key's scope limit is lifted
+	 * for this one internal request only; the user's own capabilities still apply.
+	 *
+	 * @param string $method Method.
+	 * @param string $route  Route, e.g. /wp/v2/templates.
+	 * @param array  $params Parameters.
+	 * @return array|WP_Error Response data.
+	 */
+	public static function rest( $method, $route, array $params = array() ) {
+		$request = new WP_REST_Request( $method, $route );
+		foreach ( $params as $key => $value ) {
+			$request->set_param( $key, $value );
+		}
+		++self::$internal;
+		$response = rest_do_request( $request );
+		--self::$internal;
+		if ( $response->is_error() ) {
+			return $response->as_error();
+		}
+		return $response->get_data();
+	}
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -245,6 +275,9 @@ final class BuildWire_Auth {
 	 * @return mixed
 	 */
 	public static function limit_to_namespace( $result, $server, $request ) {
+		if ( self::$internal ) {
+			return $result;
+		}
 		if ( self::$current && 0 !== strpos( (string) $request->get_route(), '/buildwire/' ) ) {
 			return new WP_Error( 'buildwire_key_scope', __( 'BuildWire keys only work for BuildWire routes.', 'buildwire' ), array( 'status' => 403 ) );
 		}
