@@ -914,7 +914,7 @@ final class BuildWire_Admin {
 		echo '<div class="wrap bw-app">';
 		echo '<h1 class="screen-reader-text">' . esc_html__( 'BuildWire', 'buildwire' ) . '</h1>';
 		echo '<header class="bw-hero"><div class="bw-hero__top">';
-		echo '<div class="bw-hero__brand">' . wp_kses_post( self::mark() ) . '<div><p class="bw-hero__title">' . esc_html__( 'BuildWire', 'buildwire' ) . ' <span class="bw-version">v' . esc_html( BUILDWIRE_VERSION ) . '</span></p><p class="bw-hero__lede">' . esc_html__( 'Claude, ChatGPT and other AI clients build pages and look after your site through MCP. New pages start as drafts, and page changes can be undone.', 'buildwire' ) . '</p></div></div>';
+		echo '<div class="bw-hero__brand">' . wp_kses_post( self::mark() ) . '<div><p class="bw-hero__title">' . esc_html__( 'BuildWire', 'buildwire' ) . ' <span class="bw-version">v' . esc_html( BUILDWIRE_VERSION ) . '</span></p><p class="bw-hero__lede">' . esc_html__( 'Run your whole WordPress site from Claude, ChatGPT and other AI apps: pages, posts, media, menus, SEO links, and site admin when you allow it. New pages start as drafts and page changes can be undone.', 'buildwire' ) . '</p></div></div>';
 		echo '<div class="bw-hero__status">';
 		$live_key = self::live_key();
 		if ( $live_key ) {
@@ -1122,6 +1122,7 @@ final class BuildWire_Admin {
 			__( 'Use buildwire to read my design tokens, then build a draft home page for my business and give me the share link.', 'buildwire' ),
 			__( 'Use buildwire to build a draft services page with a hero, three service cards and a contact section. Inspect it and fix every warning.', 'buildwire' ),
 			__( 'Use buildwire to make the hero on page [id] full width, with a 64px heading, and undo it if I say so.', 'buildwire' ),
+			__( 'Use buildwire to write a draft blog post about [topic] with headings, a category, tags and an openly licensed featured image, then suggest internal links to my other pages.', 'buildwire' ),
 		) as $prompt ) {
 			echo '<li class="bw-code bw-prompt">' . wp_kses_post( self::icon( 'format-chat' ) ) . '<code>' . esc_html( $prompt ) . '</code><button type="button" class="bw-btn bw-btn--ghost bw-copy">' . esc_html__( 'Copy', 'buildwire' ) . '</button></li>';
 		}
