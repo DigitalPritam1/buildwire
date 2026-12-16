@@ -914,7 +914,7 @@ final class BuildWire_Admin {
 		echo '<div class="wrap bw-app">';
 		echo '<h1 class="screen-reader-text">' . esc_html__( 'BuildWire', 'buildwire' ) . '</h1>';
 		echo '<header class="bw-hero"><div class="bw-hero__top">';
-		echo '<div class="bw-hero__brand">' . wp_kses_post( self::mark() ) . '<div><p class="bw-hero__title">' . esc_html__( 'BuildWire', 'buildwire' ) . ' <span class="bw-version">v' . esc_html( BUILDWIRE_VERSION ) . '</span></p><p class="bw-hero__lede">' . esc_html__( 'Run your whole WordPress site from Claude, ChatGPT and other AI apps: pages, posts, media, menus, SEO links, and site admin when you allow it. New pages start as drafts and page changes can be undone.', 'buildwire' ) . '</p></div></div>';
+		echo '<div class="bw-hero__brand">' . wp_kses_post( self::mark() ) . '<div><p class="bw-hero__title">' . esc_html__( 'BuildWire', 'buildwire' ) . ' <span class="bw-version">v' . esc_html( BUILDWIRE_VERSION ) . '</span></p><p class="bw-hero__lede"><span class="bw-hero__lede-long">' . esc_html__( 'Run your whole WordPress site from Claude, ChatGPT and other AI apps: pages, posts, media, menus, SEO links, and site admin when you allow it. New pages start as drafts and page changes can be undone.', 'buildwire' ) . '</span><span class="bw-hero__lede-short">' . esc_html__( 'Run your whole WordPress site from your AI app. Drafts first, undo built in.', 'buildwire' ) . '</span></p></div></div>';
 		echo '<div class="bw-hero__status">';
 		$live_key = self::live_key();
 		if ( $live_key ) {
