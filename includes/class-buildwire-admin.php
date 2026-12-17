@@ -975,7 +975,7 @@ final class BuildWire_Admin {
 			return;
 		}
 		$on = ! empty( BuildWire_Gate::safety()['admin_tools'] );
-		echo '<label class="bw-choice bw-choice--admin"><input type="radio" name="key_profile" value="admin" data-bw-admin-pick /><span><strong>' . esc_html( $all['admin']['label'] ) . ' <span class="bw-tag bw-tag--danger">' . esc_html__( 'Full access', 'buildwire' ) . '</span></strong><em>' . esc_html( $all['admin']['help'] ) . '</em></span></label>';
+		echo '<label class="bw-choice bw-choice--admin"><input type="radio" name="key_profile" value="admin" data-bw-admin-pick /><span><strong>' . esc_html( $all['admin']['label'] ) . ' <span class="bw-tag bw-tag--danger">' . esc_html__( 'Full access', 'buildwire' ) . '</span></strong><em>' . esc_html__( 'Full access plus site administration: plugins, themes, users, settings and maintenance.', 'buildwire' ) . '</em></span></label>';
 		echo '<div class="bw-caution" data-bw-admin-caution hidden><p><strong>' . esc_html__( 'Only for an AI app you fully trust.', 'buildwire' ) . '</strong></p><ul>';
 		foreach ( array(
 			__( 'It can install, update and delete plugins and themes, manage users, change settings and run database and file tools.', 'buildwire' ),

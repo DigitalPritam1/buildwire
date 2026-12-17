@@ -120,6 +120,8 @@ BuildWire stores connection key hashes, settings, page snapshots, font files and
 
 BuildWire is complete on its own: every tool, screen and setting described here is free, with no limits and no account. BuildWire Pro is a separate, paid plugin from the same developer that adds more tools on the same connection, such as WooCommerce, forms and CRM, LMS and membership sites, client reports and approval, session undo, backups before risky actions and a security scan. It is not sold or unlocked through this plugin, and nothing in BuildWire is disabled or held back for it. Details: https://www.readymadewp.com/buildwire-pro/
 
+Where you will see it: a small BuildWire Pro card on the Setup, Logs and Settings screens ("Hide" removes it), and, after you have used BuildWire for a while, at most one short note on the Dashboard and one window on BuildWire's own screens, each shown once and dismissible. Only administrators see them, never more than one a day, and none of them appear once the add-on is active. Your AI app is also told, in one line of its instructions, that the add-on covers WooCommerce, forms, courses, client reports, session undo and backups, so it can mention it when you ask for one of those; it never mentions it otherwise. Turn that off with "Let AI apps mention BuildWire Pro" in Settings. None of this sends anything anywhere.
+
 = For developers =
 
 BuildWire has documented actions and filters for add-ons: change history (buildwire_change_recorded, buildwire_allow_change, buildwire_before_change), permissions (buildwire_ability_permission, buildwire_grantable_profiles, buildwire_oauth_key_profile, buildwire_oauth_brand), the request log (buildwire_log_refusal, buildwire_call_logged) and the admin screens (tabs, header chips, Tools groups, Activity columns and row actions). The full list with parameters and examples: https://github.com/DigitalPritam1/buildwire/blob/main/DEVELOPERS.md
@@ -217,7 +219,15 @@ Block themes have no PHP header or footer, so Elementor's "Header and Footer" te
 
 = Does it support Elementor Pro widgets, WooCommerce or Theme Builder templates? =
 
-Elementor Pro widgets that are installed on your site can be written with the raw Elementor tools. WooCommerce and Theme Builder templates are not covered.
+Elementor Pro widgets that are installed on your site can be written with the raw Elementor tools. WooCommerce and Theme Builder templates are not covered by BuildWire; the separate BuildWire Pro add-on has tools for WooCommerce.
+
+= Can I give an AI app full admin access? =
+
+Yes, if you trust it fully. When you create a key on the Setup screen or in the setup wizard, choose "Site admin", read the warning and tick the box. That key can then manage plugins, themes, users, settings, the database and files, and BuildWire turns on "Allow admin tools" on the Safety screen for you. Undo covers page changes only, so take a full backup first. You can revoke the key or turn admin tools off at any time.
+
+= Will BuildWire ask me for a review? =
+
+Once, after about two weeks and ten changes by your AI apps, an administrator sees a short note with "Leave a review", "Maybe later" (asks again in 30 days) and "I already did". Nothing is tracked.
 
 == Screenshots ==
 
@@ -233,6 +243,7 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 10. A landing page built with BuildWire, open in the Elementor editor.
 11. A full landing page built with one build-page call, using native blocks.
 12. Example prompts on the Setup screen, each with Copy and plain Open in Claude and Open in ChatGPT links.
+13. Site admin keys on the Setup screen: full access only after a clear warning and a ticked box.
 
 Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openverse, imported with upload-media: Sourdough loaf by muffinn, Walnut Bread by grongar, Sourdough Loaf by Key West Wedding Photography, Croissant by danxoneil and Pastry display by 6SN7 (CC BY 2.0); Pig's Ear cinnamon bun by avlxyz (CC BY-SA 2.0). Sources: https://openverse.org
 
@@ -244,7 +255,10 @@ Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openve
 * New: each change in the history now records the MCP session (or request) it came from, so changes from one conversation can be grouped. Existing history keeps working; older rows simply have no session.
 * New: documented hooks for add-ons: before and after every change (with a way to refuse one), a permission filter that can only refuse, key levels on the sign-in screen and for OAuth keys, the sign-in screen name and icon, refused-call logging, and admin screen extension points (tabs, header chips, a logo badge, Tools groups, Activity columns and row actions). See "For developers" in the description.
 * New: add-ons that run a BuildWire tool from PHP can get the real reason when it is refused, instead of WordPress's generic permission error.
-* New: one dismissible line on the Settings screen about the separate BuildWire Pro add-on. It never shows when the add-on is active.
+* New: "Site admin" on the Setup screen and in the setup wizard. Picking it shows what full access allows and needs a ticked box; creating the key turns on "Allow admin tools" on the Safety screen. Administrators only.
+* New: a short review request for administrators after about two weeks and ten changes, with Maybe later and I already did.
+* New: a BuildWire Pro card on the Setup, Logs and Settings screens, and later one Dashboard note and one window about the separate add-on. Each is dismissible, at most one prompt a day, administrators only, and none show when the add-on is active.
+* New: "Let AI apps mention BuildWire Pro" in Settings (on by default). When you ask your AI app for something BuildWire has no tool for, such as WooCommerce, it can say the add-on covers it. It never mentions it otherwise.
 * Fixed: HTML parsing in inspect-page, design audits and write-post no longer switches on or clears libxml's error list, which crashed some PHP 7.4 WebAssembly builds (such as WordPress Playground). Results are unchanged.
 * Changed: an undo or redo refused by an add-on shows the add-on's reason on the Activity screen.
 
@@ -335,7 +349,7 @@ Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openve
 == Upgrade Notice ==
 
 = 1.3.1 =
-Redo on the Activity screen, Open in Claude and ChatGPT links for example prompts, session ids in the change history (added automatically, old history kept) and documented hooks for add-ons.
+Redo on the Activity screen, Site admin keys from the Setup screen with a clear warning, Open in Claude and ChatGPT links, session ids in the change history (added automatically, old history kept) and documented hooks for add-ons.
 
 = 1.3.0 =
 474 tools in 24 toolsets, compact tool mode, Safety and Tools screens, a new setup, and a fix for theme fonts disappearing on block themes after add-font. Admin tools stay off until you turn them on.

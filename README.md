@@ -152,7 +152,7 @@ Compact mode sends one tool per toolset to save context, or switch to direct. Sw
 </td>
 </tr>
 <tr>
-<td><img src=".github/assets/screenshot-whatsnew.jpg" alt="What's new in BuildWire 1.3.0 window"></td>
+<td><img src=".github/assets/screenshot-whatsnew.jpg" alt="What's new in BuildWire window"></td>
 <td><img src=".github/assets/screenshot-tools.jpg" alt="Tools screen with compact and direct modes and collapsible toolsets"></td>
 </tr>
 <tr>
@@ -171,7 +171,7 @@ Requests, success rate, speed and active apps for 24 hours, 7 days or 30 days, w
 </tr>
 <tr>
 <td><img src=".github/assets/screenshot-safety.jpg" alt="Safety screen with read-only mode, the admin tools switch and key levels"></td>
-<td><img src=".github/assets/screenshot-logs.jpg" alt="Logs screen with request stats and the request list"></td>
+<td><img src=".github/assets/screenshot-logs.jpg" alt="Logs screen with request stats, the request list and the BuildWire Pro card"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -193,6 +193,8 @@ Every AI change, which app made it and on which page. Undo restores the page exa
 </tr>
 </table>
 
+<p align="center"><img src=".github/assets/screenshot-admin-key.jpg" alt="Creating a Site admin key on the Setup screen: a red warning lists what full access allows and a box must be ticked" width="820"></p>
+
 <details>
 <summary><b>First prompts with Open in Claude and Open in ChatGPT</b></summary>
 <br>
@@ -210,7 +212,7 @@ Each example prompt on the Setup screen has Copy plus plain Open in Claude and O
 
 <img src=".github/assets/screenshot-write-post.jpg" alt="A blog post written with write-post, open in the block editor">
 
-<img src=".github/assets/screenshot-settings.jpg" alt="BuildWire settings: connections, OAuth sign-in, undo and log windows, default builder, and the one-line note about the separate Pro add-on">
+<img src=".github/assets/screenshot-settings.jpg" alt="BuildWire settings: connections, OAuth sign-in, the AI add-on hint switch, undo and log windows, default builder, and the BuildWire Pro card">
 </details>
 
 ## Quick start
