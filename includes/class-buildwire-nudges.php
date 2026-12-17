@@ -1,8 +1,8 @@
 <?php
 /**
  * Occasional, dismissible prompts: a review request and a note about the separate BuildWire Pro
- * add-on. They wait until BuildWire has been used for a while, show one at a time, never more than
- * once a week, only on the Dashboard and BuildWire's own screens, and only to administrators.
+ * add-on. They wait until BuildWire has been used for a while, show one at a time, at most one a day,
+ * only on the Dashboard and BuildWire's own screens, and only to administrators.
  * Nothing is sent anywhere: the counts come from this site's own change history.
  *
  * @package BuildWire
@@ -101,7 +101,7 @@ class BuildWire_Nudges {
 		if ( isset( $state[ $which ] ) && ( 'done' === $state[ $which ] || (int) $state[ $which ] > time() ) ) {
 			return false;
 		}
-		if ( ! empty( $state['last'] ) && (int) $state['last'] > time() - WEEK_IN_SECONDS ) {
+		if ( ! empty( $state['last'] ) && (int) $state['last'] > time() - DAY_IN_SECONDS ) {
 			return false;
 		}
 		$since = (int) get_option( self::SINCE, time() );
