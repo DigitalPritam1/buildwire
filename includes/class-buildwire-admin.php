@@ -273,6 +273,9 @@ final class BuildWire_Admin {
 	 * @return array
 	 */
 	public static function action_links( $links ) {
+		if ( ! self::visible() ) {
+			return $links;
+		}
 		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Connect AI', 'buildwire' ) . '</a>' );
 		return $links;
 	}
@@ -502,10 +505,27 @@ final class BuildWire_Admin {
 	}
 
 	/**
+	 * May the current user see BuildWire notices and links outside BuildWire's own screens.
+	 * An add-on can hide them, for example from administrators an agency does not want to
+	 * see BuildWire.
+	 *
+	 * @return bool
+	 */
+	public static function visible() {
+		/**
+		 * Filter whether BuildWire notices, prompts and Plugins screen links show for a user.
+		 *
+		 * @param bool $visible Whether they show.
+		 * @param int  $user_id Current user.
+		 */
+		return (bool) apply_filters( 'buildwire_admin_visible', true, get_current_user_id() );
+	}
+
+	/**
 	 * Notice on the Plugins screen and BuildWire's own screen while the MCP Adapter is not active.
 	 */
 	public static function adapter_notice() {
-		if ( BuildWire_Server::adapter_active() || ! current_user_can( 'activate_plugins' ) ) {
+		if ( BuildWire_Server::adapter_active() || ! current_user_can( 'activate_plugins' ) || ! self::visible() ) {
 			return;
 		}
 		// Shown only where it is relevant: the Plugins screen and BuildWire's own screen.
@@ -524,7 +544,7 @@ final class BuildWire_Admin {
 	 * One-time, dismissible welcome after activation, on the Plugins screen only.
 	 */
 	public static function welcome_notice() {
-		if ( ! get_option( 'buildwire_onboarding' ) || ! current_user_can( self::CAP ) ) {
+		if ( ! get_option( 'buildwire_onboarding' ) || ! current_user_can( self::CAP ) || ! self::visible() ) {
 			return;
 		}
 		if ( ! self::is_plugins_screen() ) {
@@ -539,7 +559,7 @@ final class BuildWire_Admin {
 	 * "What's new" window. Administrators only, until they open or dismiss it.
 	 */
 	public static function news_notice() {
-		if ( ! self::news_due() || self::is_screen() ) {
+		if ( ! self::news_due() || self::is_screen() || ! self::visible() ) {
 			return;
 		}
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;

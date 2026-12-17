@@ -228,8 +228,8 @@ final class BuildWire_OAuth {
 			'authorization_servers'    => array( self::issuer() ),
 			'bearer_methods_supported' => array( 'header' ),
 			'scopes_supported'         => array( 'buildwire' ),
-			/* translators: %s: site name. */
-			'resource_name'            => sprintf( __( 'BuildWire on %s', 'buildwire' ), get_bloginfo( 'name' ) ),
+			/* translators: 1: product name (BuildWire, or an agency name), 2: site name. */
+			'resource_name'            => sprintf( __( '%1$s on %2$s', 'buildwire' ), self::brand()['name'], get_bloginfo( 'name' ) ),
 		);
 	}
 

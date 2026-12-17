@@ -94,7 +94,7 @@ class BuildWire_Nudges {
 		 * @param bool   $show  Whether the prompt may show.
 		 * @param string $which pro_notice, review or pro_popup.
 		 */
-		if ( ! apply_filters( 'buildwire_show_nudge', true, $which ) ) {
+		if ( ! BuildWire_Admin::visible() || ! apply_filters( 'buildwire_show_nudge', true, $which ) ) {
 			return false;
 		}
 		$state = self::state();
