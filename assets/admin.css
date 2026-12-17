@@ -405,3 +405,31 @@
 .bw-builder .bw-btn{max-width:100%;white-space:normal;text-align:center;line-height:1.25;padding-top:6px;padding-bottom:6px}
 @media (max-width:1100px){.bw-builders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.bw-builders{grid-template-columns:minmax(0,1fr)}}
+
+/* BuildWire Pro card. */
+.bw-app .bw-pro-card{position:relative;overflow:hidden;border-color:#c9d3ff;background:linear-gradient(160deg,#fff 55%,var(--accent-soft))}
+.bw-app .bw-pro-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent),var(--pink))}
+.bw-pro-card__head{display:flex;align-items:center;gap:10px}
+.bw-pro-card__head h2{flex:1}
+.bw-pro-card__mark{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 8px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#7b5cff);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;box-shadow:0 4px 10px -4px rgba(56,88,233,.6)}
+.bw-pro-card__fit{margin:10px 0 0!important;padding:6px 10px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-size:12px;font-weight:600}
+.bw-pro-card__list{margin:12px 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+.bw-pro-card__list li{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:13px;line-height:1.4}
+.bw-pro-card__list .dashicons{flex:none;width:18px;height:18px;font-size:16px;line-height:18px;color:var(--accent)}
+.bw-app .bw-pro-card__cta{display:flex;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none}
+.bw-pro-card__foot{display:flex;justify-content:space-between;gap:10px;margin:10px 0 0!important;font-size:12px;color:var(--muted)}
+.bw-app .bw-pro-card__foot a{color:var(--muted);flex:none}
+
+/* Site admin key choice. */
+.bw-tag--danger{background:var(--danger-soft);color:var(--danger)}
+.bw-app .bw-choice--admin:has(input:checked){border-color:var(--danger);background:#fffafa}
+.bw-app .bw-caution{grid-column:1/-1;padding:12px 14px;border:1px solid #f3c2bd;border-left:4px solid var(--danger);border-radius:12px;background:var(--danger-soft);font-size:13px}
+.bw-app .bw-caution[hidden]{display:none}
+.bw-app .bw-caution p{margin:0 0 6px}
+.bw-app .bw-caution strong{color:var(--danger)}
+.bw-app .bw-caution ul{margin:0 0 8px 18px;list-style:disc}
+.bw-app .bw-caution li{margin:2px 0}
+.bw-app .bw-caution .bw-check{display:flex;gap:8px;align-items:flex-start;font-weight:600;color:var(--text)}
+.bw-app .bw-caution .bw-check input{margin-top:2px}
+.bw-app a.bw-modal__close{text-decoration:none}
+.bw-modal--pro .bw-modal__box>.bw-muted{margin:14px 0 0}

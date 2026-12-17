@@ -398,3 +398,49 @@
 		window.setTimeout( start, 400 );
 	}
 }() );
+
+/* BuildWire Pro window: opens once, closes when the add-on page opens in a new tab. */
+( function () {
+	var modal = document.querySelector( '[data-bw-pro-auto]' );
+	if ( ! modal || document.querySelector( '[data-bw-news-auto]' ) ) {
+		if ( modal ) {
+			modal.hidden = true;
+		}
+		return;
+	}
+	var box = modal.querySelector( '.bw-modal__box' );
+	box.focus();
+	var close = modal.querySelector( '.bw-modal__close' );
+	modal.addEventListener( 'click', function ( e ) {
+		if ( e.target === modal ) {
+			window.location.href = close.href;
+		} else if ( e.target.closest && e.target.closest( '[data-bw-pro-go]' ) ) {
+			modal.hidden = true;
+		}
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key && ! modal.hidden ) {
+			window.location.href = close.href;
+		}
+	} );
+}() );
+
+/* Site admin key choice: show the warning and require the box only when it is picked. */
+( function () {
+	var sync = function ( form ) {
+		var pick = form.querySelector( '[data-bw-admin-pick]' );
+		var box = form.querySelector( '[data-bw-admin-caution]' );
+		var tick = form.querySelector( '[data-bw-admin-confirm]' );
+		if ( ! pick || ! box || ! tick ) {
+			return;
+		}
+		box.hidden = ! pick.checked;
+		tick.required = pick.checked;
+	};
+	document.addEventListener( 'change', function ( e ) {
+		if ( e.target && 'key_profile' === e.target.name && e.target.form ) {
+			sync( e.target.form );
+		}
+	} );
+	document.querySelectorAll( 'form' ).forEach( sync );
+}() );

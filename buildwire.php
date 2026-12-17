@@ -63,6 +63,7 @@ require_once BUILDWIRE_DIR . 'includes/class-buildwire-server.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-oauth.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-clients.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-admin.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-nudges.php';
 
 register_activation_hook( __FILE__, 'buildwire_activate' );
 register_deactivation_hook( __FILE__, array( 'BuildWire_History', 'deactivate' ) );
@@ -109,5 +110,6 @@ function buildwire_boot() {
 	BuildWire_OAuth::init();
 	if ( is_admin() ) {
 		BuildWire_Admin::init();
+		BuildWire_Nudges::init();
 	}
 }

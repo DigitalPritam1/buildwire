@@ -180,7 +180,7 @@ final class BuildWire_Server {
 			self::NS,
 			self::ROUTE,
 			'BuildWire',
-			'Build pages and manage the WordPress site ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '. Start with buildwire-get-started. ' . ( 'compact' === self::mode() ? 'Tools are grouped in toolsets: call a toolset with action discover, then info, then execute. ' : '' ) . 'Every page is created as a draft, every change returns a preview link and a change_id for undo.',
+			'Build pages and manage the WordPress site ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '. Start with buildwire-get-started. ' . ( 'compact' === self::mode() ? 'Tools are grouped in toolsets: call a toolset with action discover, then info, then execute. ' : '' ) . 'Every page is created as a draft, every change returns a preview link and a change_id for undo.' . BuildWire_Nudges::ai_hint(),
 			BUILDWIRE_VERSION,
 			array( $transport ),
 			$errors,

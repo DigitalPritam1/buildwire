@@ -63,6 +63,7 @@ final class BuildWire_Admin {
 				'elementor_format'    => 'auto',
 				'log_days'            => 30,
 				'tool_mode'           => 'compact',
+				'ai_addon_hint'       => 1,
 			)
 		);
 	}
@@ -854,6 +855,7 @@ final class BuildWire_Admin {
 			'elementor_format'    => isset( $input['elementor_format'] ) && in_array( $input['elementor_format'], array( 'auto', 'classic', 'atomic' ), true ) ? $input['elementor_format'] : 'auto',
 			'log_days'            => max( 1, min( 365, isset( $input['log_days'] ) ? (int) $input['log_days'] : 30 ) ),
 			'tool_mode'           => isset( $input['tool_mode'] ) && 'direct' === $input['tool_mode'] ? 'direct' : ( isset( $input['tool_mode'] ) ? 'compact' : self::settings()['tool_mode'] ),
+			'ai_addon_hint'       => empty( $input['ai_addon_hint'] ) ? 0 : 1,
 		);
 	}
 
@@ -935,6 +937,22 @@ final class BuildWire_Admin {
 		// A key always acts as the user who creates it, so nobody can hand out another user's rights.
 		$user    = get_current_user_id();
 		$pages   = isset( $_POST['key_pages'] ) ? array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['key_pages'] ) ) ) ) ) : array();
+		if ( 'admin' === $profile ) {
+			// Full access needs an administrator and a ticked warning, every time.
+			if ( ! current_user_can( 'manage_options' ) || empty( $_POST['confirm_admin'] ) ) {
+				self::back( 'connect', 'admin_confirm' );
+			}
+			$safety = BuildWire_Gate::safety();
+			if ( empty( $safety['admin_tools'] ) ) {
+				$safety['admin_tools'] = 1;
+				update_option( BuildWire_Gate::SAFETY_OPTION, $safety );
+				if ( ! isset( BuildWire_Auth::grantable_profiles()[ $profile ] ) ) {
+					// An add-on does not let this user grant full access: leave the switch as it was.
+					$safety['admin_tools'] = 0;
+					update_option( BuildWire_Gate::SAFETY_OPTION, $safety );
+				}
+			}
+		}
 		$result  = isset( BuildWire_Auth::grantable_profiles()[ $profile ] ) ? BuildWire_Auth::create_key( $name, $user, $profile, $pages ) : new WP_Error( 'buildwire_bad_profile', '' );
 		if ( is_wp_error( $result ) ) {
 			self::back( 'connect', 'key_error' );
@@ -945,6 +963,32 @@ final class BuildWire_Admin {
 			exit;
 		}
 		self::back( 'connect', 'key_created' );
+	}
+
+	/**
+	 * The "Site admin" choice on the key forms, with a warning and a box to tick. Choosing it turns
+	 * on "Allow admin tools" on the Safety screen. Administrators only.
+	 */
+	private static function render_admin_choice() {
+		$all = BuildWire_Auth::profiles();
+		if ( ! isset( $all['admin'] ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$on = ! empty( BuildWire_Gate::safety()['admin_tools'] );
+		echo '<label class="bw-choice bw-choice--admin"><input type="radio" name="key_profile" value="admin" data-bw-admin-pick /><span><strong>' . esc_html( $all['admin']['label'] ) . ' <span class="bw-tag bw-tag--danger">' . esc_html__( 'Full access', 'buildwire' ) . '</span></strong><em>' . esc_html( $all['admin']['help'] ) . '</em></span></label>';
+		echo '<div class="bw-caution" data-bw-admin-caution hidden><p><strong>' . esc_html__( 'Only for an AI app you fully trust.', 'buildwire' ) . '</strong></p><ul>';
+		foreach ( array(
+			__( 'It can install, update and delete plugins and themes, manage users, change settings and run database and file tools.', 'buildwire' ),
+			__( 'Undo covers page changes only. Take a full backup before you start.', 'buildwire' ),
+			__( 'Keep the key private. You can revoke it here at any time.', 'buildwire' ),
+		) as $line ) {
+			echo '<li>' . esc_html( $line ) . '</li>';
+		}
+		echo '</ul>';
+		if ( ! $on ) {
+			echo '<p class="bw-muted bw-small">' . esc_html__( 'This also turns on "Allow admin tools" on the Safety screen. You can turn it off there.', 'buildwire' ) . '</p>';
+		}
+		echo '<label class="bw-check"><input type="checkbox" name="confirm_admin" value="1" data-bw-admin-confirm /> ' . esc_html__( 'I understand the risk and want to give this app full site admin access.', 'buildwire' ) . '</label></div>';
 	}
 
 	/**
@@ -1086,6 +1130,7 @@ final class BuildWire_Admin {
 		self::render_header( $tab );
 		self::notice();
 		self::render_whats_new();
+		BuildWire_Nudges::render_popup();
 		if ( 'activity' === $tab ) {
 			self::render_activity();
 		} elseif ( 'logs' === $tab ) {
@@ -1231,6 +1276,7 @@ final class BuildWire_Admin {
 		$messages = array(
 			'key_created'  => array( 'ok', __( 'Key created. Copy it now. It won\'t be shown again.', 'buildwire' ) ),
 			'key_error'    => array( 'warn', __( 'The key couldn\'t be created. The key user must be able to edit pages.', 'buildwire' ) ),
+			'admin_confirm' => array( 'warn', __( 'No key was created. To give full site admin access, tick the box that you understand the risk.', 'buildwire' ) ),
 			'key_revoked'  => array( 'ok', __( 'Key revoked. Clients using it are disconnected.', 'buildwire' ) ),
 			'undone'       => array( 'ok', __( 'Change undone. The undo is in the log too, so you can reverse it.', 'buildwire' ) ),
 			'undo_error'   => array( 'warn', __( 'That change couldn\'t be undone. Its snapshot may have expired.', 'buildwire' ) ),
@@ -1351,13 +1397,12 @@ final class BuildWire_Admin {
 		echo '<label class="bw-field"><span>' . esc_html__( 'Name', 'buildwire' ) . '</span><input name="key_name" type="text" placeholder="' . esc_attr__( 'Claude on my laptop', 'buildwire' ) . '" required /></label>';
 		echo '<fieldset class="bw-field"><legend>' . esc_html__( 'Permission', 'buildwire' ) . '</legend><div class="bw-choices">';
 		foreach ( BuildWire_Auth::grantable_profiles() as $slug => $profile ) {
+			if ( 'admin' === $slug ) {
+				continue;
+			}
 			echo '<label class="bw-choice"><input type="radio" name="key_profile" value="' . esc_attr( $slug ) . '"' . checked( 'draft', $slug, false ) . ' /><span><strong>' . esc_html( $profile['label'] ) . ( 'draft' === $slug ? ' <span class="bw-tag bw-tag--accent">' . esc_html__( 'Recommended', 'buildwire' ) . '</span>' : '' ) . '</strong><em>' . esc_html( $profile['help'] ) . '</em></span></label>';
 		}
-		$all_profiles = BuildWire_Auth::profiles();
-		if ( isset( $all_profiles['admin'] ) && ! isset( BuildWire_Auth::grantable_profiles()['admin'] ) && current_user_can( 'manage_options' ) ) {
-			// Show why Site admin is missing instead of hiding it silently.
-			echo '<div class="bw-choice is-disabled" aria-disabled="true"><input type="radio" disabled /><span><strong>' . esc_html( $all_profiles['admin']['label'] ) . ' <span class="bw-tag">' . esc_html__( 'Off', 'buildwire' ) . '</span></strong><em>' . esc_html( $all_profiles['admin']['help'] ) . '</em><em class="bw-choice__why">' . esc_html__( 'Turn on "Allow admin tools" on the Safety screen to create Site admin keys.', 'buildwire' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG . '-safety' ) ) . '">' . esc_html__( 'Open Safety', 'buildwire' ) . '</a></em></span></div>';
-		}
+		self::render_admin_choice();
 		echo '</div></fieldset>';
 		echo '<div class="bw-row"><label class="bw-field"><span>' . esc_html__( 'Limit to page ids (optional)', 'buildwire' ) . '</span><input name="key_pages" type="text" placeholder="12, 48" /></label></div>';
 		echo '<button type="submit" class="bw-btn bw-btn--primary">' . wp_kses_post( self::icon( 'admin-network' ) ) . esc_html__( 'Create key', 'buildwire' ) . '</button>';
@@ -1468,6 +1513,7 @@ final class BuildWire_Admin {
 			echo '<li>' . wp_kses_post( self::icon( $line[0] ) ) . esc_html( $line[1] ) . '</li>';
 		}
 		echo '</ul></section>';
+		self::render_addon_note();
 		self::render_more_plugins();
 		echo '</aside></div>';
 	}
@@ -1702,6 +1748,7 @@ final class BuildWire_Admin {
 					}
 					echo '<label class="bw-choice"><input type="radio" name="key_profile" value="' . esc_attr( $slug ) . '"' . checked( 'draft', $slug, false ) . ' /><span><strong>' . esc_html( $profile['label'] ) . '</strong><em>' . esc_html( $profile['help'] ) . '</em></span></label>';
 				}
+				self::render_admin_choice();
 				echo '</div><button type="submit" class="bw-btn bw-btn--primary bw-btn--lg">' . esc_html__( 'Create key', 'buildwire' ) . '</button></form>';
 				set_transient( 'buildwire_wizard_client_' . get_current_user_id(), $client, HOUR_IN_SECONDS );
 			} else {
@@ -1868,6 +1915,7 @@ final class BuildWire_Admin {
 			echo '</section>';
 		}
 		echo '</div><aside class="bw-col bw-col--side">';
+		self::render_addon_note();
 		echo '<section class="bw-card' . ( $example ? ' is-example' : '' ) . '"><h2>' . wp_kses_post( self::icon( 'star-filled' ) ) . esc_html__( 'Most used tools', 'buildwire' ) . '</h2>';
 		if ( $stats['top'] ) {
 			echo '<ul class="bw-bars">';
@@ -2059,6 +2107,11 @@ final class BuildWire_Admin {
 		settings_fields( 'buildwire_settings' );
 		echo '<label class="bw-toggle"><input type="checkbox" name="' . esc_attr( $name ) . '[allow_app_passwords]" value="1"' . checked( 1, (int) $s['allow_app_passwords'], false ) . ' /><span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html__( 'Allow connections without a BuildWire key', 'buildwire' ) . '</strong><em>' . esc_html__( 'Application Passwords, WP-CLI and other MCP servers can use BuildWire with the full rights of their user.', 'buildwire' ) . '</em></span></label>';
 		echo '<label class="bw-toggle"><input type="checkbox" name="' . esc_attr( $name ) . '[allow_oauth]" value="1"' . checked( 1, (int) $s['allow_oauth'], false ) . ' /><span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html__( 'Allow sign-in with OAuth', 'buildwire' ) . '</strong><em>' . esc_html__( 'Claude.ai and other apps connect with just the endpoint URL. You approve each one on a BuildWire screen, and it gets its own key.', 'buildwire' ) . '</em></span></label>';
+		if ( ! BuildWire_Nudges::pro_active() ) {
+			echo '<label class="bw-toggle"><input type="checkbox" name="' . esc_attr( $name ) . '[ai_addon_hint]" value="1"' . checked( 1, (int) $s['ai_addon_hint'], false ) . ' /><span class="bw-toggle__ui" aria-hidden="true"></span><span><strong>' . esc_html__( 'Let AI apps mention BuildWire Pro', 'buildwire' ) . '</strong><em>' . esc_html__( 'When you ask your AI app for something BuildWire has no tool for, such as WooCommerce or forms, it can tell you the separate add-on covers it. It never mentions it otherwise.', 'buildwire' ) . '</em></span></label>';
+		} else {
+			echo '<input type="hidden" name="' . esc_attr( $name ) . '[ai_addon_hint]" value="' . esc_attr( $s['ai_addon_hint'] ) . '" />';
+		}
 		echo '<label class="bw-field"><span>' . esc_html__( 'Keep undo snapshots for (days)', 'buildwire' ) . '</span><input type="number" min="1" max="365" name="' . esc_attr( $name ) . '[retention_days]" value="' . esc_attr( $s['retention_days'] ) . '" class="bw-narrow" /></label>';
 		echo '<label class="bw-field"><span>' . esc_html__( 'Keep the request log for (days)', 'buildwire' ) . '</span><input type="number" min="1" max="365" name="' . esc_attr( $name ) . '[log_days]" value="' . esc_attr( $s['log_days'] ) . '" class="bw-narrow" /></label>';
 		echo '<input type="hidden" name="' . esc_attr( $name ) . '[tool_mode]" value="' . esc_attr( $s['tool_mode'] ) . '" />';
@@ -2082,11 +2135,12 @@ final class BuildWire_Admin {
 		echo '</select></label>';
 		echo '<button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save settings', 'buildwire' ) . '</button>';
 		echo '</form></section>';
-		self::render_addon_note();
 		echo '</div>';
 
 		$fonts = BuildWire_Fonts::all();
-		echo '<aside class="bw-col bw-col--side"><section class="bw-card"><div class="bw-card__head"><h2>' . wp_kses_post( self::icon( 'editor-textcolor' ) ) . esc_html__( 'Self-hosted fonts', 'buildwire' ) . '</h2><span class="bw-count">' . esc_html( (string) count( $fonts ) ) . '</span></div>';
+		echo '<aside class="bw-col bw-col--side">';
+		self::render_addon_note();
+		echo '<section class="bw-card"><div class="bw-card__head"><h2>' . wp_kses_post( self::icon( 'editor-textcolor' ) ) . esc_html__( 'Self-hosted fonts', 'buildwire' ) . '</h2><span class="bw-count">' . esc_html( (string) count( $fonts ) ) . '</span></div>';
 		echo '<p class="bw-muted">' . esc_html__( 'Downloaded once from Google Fonts and served from your uploads folder. Visitors never connect to Google.', 'buildwire' ) . '</p>';
 		if ( ! $fonts ) {
 			echo '<p class="bw-muted">' . esc_html__( 'None yet. Your AI client adds them with add-font.', 'buildwire' ) . '</p>';
@@ -2113,24 +2167,42 @@ final class BuildWire_Admin {
 	}
 
 	/**
-	 * One line about the separate paid add-on, on the Settings screen only. It never shows when
-	 * the add-on is active, and "Don't show again" hides it for good for this user.
+	 * BuildWire Pro card in the side column of Setup, Activity and Settings. It never shows when
+	 * the add-on is active, and "Hide" removes it for good for this user. Nothing is fetched or tracked.
 	 */
 	private static function render_addon_note() {
 		$active = defined( 'BWP_VERSION' ) || in_array( 'buildwire-pro/buildwire-pro.php', (array) get_option( 'active_plugins', array() ), true );
 		/**
-		 * Filter whether the one-line BuildWire Pro note shows on the Settings screen.
+		 * Filter whether the BuildWire Pro card shows on BuildWire's screens.
 		 *
 		 * @since 1.3.1
 		 *
-		 * @param bool $show True unless the add-on is active or the user hid the note.
+		 * @param bool $show True unless the add-on is active or the user hid the card.
 		 */
 		$show = (bool) apply_filters( 'buildwire_show_addon_note', ! $active && current_user_can( 'install_plugins' ) && ! get_user_meta( get_current_user_id(), 'buildwire_hide_addon_note', true ) );
 		if ( ! $show ) {
 			return;
 		}
-		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_hide_addon_note' ), 'buildwire_hide_addon_note' );
-		echo '<p class="bw-addon-note"><span class="bw-tag">' . esc_html__( 'Add-on', 'buildwire' ) . '</span><span>' . esc_html__( 'BuildWire Pro is a separate paid add-on with extra tools, such as WooCommerce, forms, client reports and session undo. Everything in BuildWire stays free and unlimited.', 'buildwire' ) . ' <a href="' . esc_url( 'https://www.readymadewp.com/buildwire-pro/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'About BuildWire Pro', 'buildwire' ) . '</a></span><a class="bw-addon-note__hide" href="' . esc_url( $hide ) . '">' . esc_html__( 'Don\'t show again', 'buildwire' ) . '</a></p>';
+		$benefits = array(
+			array( 'undo', __( 'Undo a whole AI session in one click', 'buildwire' ) ),
+			array( 'backup', __( 'Backup before risky changes, daily limits per key', 'buildwire' ) ),
+			array( 'cart', __( 'WooCommerce, forms, CRM, courses and memberships', 'buildwire' ) ),
+			array( 'shield', __( 'Security scan against WordPress.org checksums', 'buildwire' ) ),
+			array( 'groups', __( 'Client approval, reports and white label', 'buildwire' ) ),
+		);
+		$found = class_exists( 'BuildWire_Nudges' ) ? array_keys( BuildWire_Nudges::context() ) : array();
+		$hide  = wp_nonce_url( admin_url( 'admin-post.php?action=buildwire_hide_addon_note' ), 'buildwire_hide_addon_note' );
+		echo '<section class="bw-card bw-pro-card"><div class="bw-pro-card__head"><span class="bw-pro-card__mark" aria-hidden="true">PRO</span><h2>' . esc_html__( 'BuildWire Pro', 'buildwire' ) . '</h2><span class="bw-tag">' . esc_html__( 'Add-on', 'buildwire' ) . '</span></div>';
+		if ( $found ) {
+			/* translators: %s: plugin names, e.g. WooCommerce, WPForms. */
+			echo '<p class="bw-pro-card__fit">' . esc_html( sprintf( __( 'Works with %s on this site.', 'buildwire' ), implode( ', ', $found ) ) ) . '</p>';
+		}
+		echo '<ul class="bw-pro-card__list">';
+		foreach ( $benefits as $item ) {
+			echo '<li><span class="dashicons dashicons-' . esc_attr( $item[0] ) . '" aria-hidden="true"></span>' . esc_html( $item[1] ) . '</li>';
+		}
+		echo '</ul><a class="bw-btn bw-btn--primary bw-pro-card__cta" href="' . esc_url( 'https://www.readymadewp.com/buildwire-pro/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'See BuildWire Pro', 'buildwire' ) . '</a>';
+		echo '<p class="bw-pro-card__foot"><span>' . esc_html__( 'Separate paid plugin. BuildWire stays free and unlimited.', 'buildwire' ) . '</span><a href="' . esc_url( $hide ) . '">' . esc_html__( 'Hide', 'buildwire' ) . '</a></p></section>';
 	}
 
 	/**
@@ -2142,7 +2214,8 @@ final class BuildWire_Admin {
 		}
 		check_admin_referer( 'buildwire_hide_addon_note' );
 		update_user_meta( get_current_user_id(), 'buildwire_hide_addon_note', 1 );
-		self::back( 'settings', 'note_hidden' );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : self::url( 'settings' ) );
+		exit;
 	}
 
 	/**
