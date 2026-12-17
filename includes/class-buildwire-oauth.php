@@ -434,7 +434,8 @@ final class BuildWire_OAuth {
 			exit;
 		}
 		if ( ! current_user_can( 'edit_pages' ) ) {
-			self::page_error( __( 'Your account cannot edit pages, so it cannot connect BuildWire. Sign in as an editor or administrator.', 'buildwire' ) );
+			/* translators: %s: product name, BuildWire unless an add-on changed it. */
+			self::page_error( sprintf( __( 'Your account cannot edit pages, so it cannot connect %s. Sign in as an editor or administrator.', 'buildwire' ), self::brand()['name'] ) );
 		}
 		$client = '' !== $p['client_id'] ? self::client( $p['client_id'] ) : null;
 		if ( ! $client ) {
@@ -460,9 +461,9 @@ final class BuildWire_OAuth {
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified just above.
 		$profile  = isset( $_POST['profile'] ) ? sanitize_key( wp_unslash( $_POST['profile'] ) ) : 'draft';
-		$profiles = BuildWire_Auth::grantable_profiles();
+		$profiles = BuildWire_Auth::grantable_profiles( 'oauth' );
 		if ( ! isset( $profiles[ $profile ] ) ) {
-			$profile = 'draft';
+			$profile = isset( $profiles['draft'] ) || ! $profiles ? 'draft' : (string) key( $profiles );
 		}
 		$code = wp_generate_password( 48, false );
 		set_transient(
@@ -514,8 +515,26 @@ final class BuildWire_OAuth {
 			return self::rest_error( 'invalid_grant', 'PKCE verification failed.' );
 		}
 		/* translators: 1: app name, 2: date. */
-		$name = sprintf( __( '%1$s (signed in %2$s)', 'buildwire' ), $data['client_name'], wp_date( 'j M Y' ) );
-		$key  = BuildWire_Auth::create_key( $name, (int) $data['user_id'], $data['profile'], array() );
+		$name     = sprintf( __( '%1$s (signed in %2$s)', 'buildwire' ), $data['client_name'], wp_date( 'j M Y' ) );
+		$profiles = BuildWire_Auth::profiles();
+		$order    = array_keys( $profiles );
+		/**
+		 * Filter the key level an OAuth sign-in gets, just before its key is created. Return a lower
+		 * level to cap it; a higher or unknown level is ignored.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param string $profile   Level the user chose on the sign-in screen.
+		 * @param int    $user_id   User who approved the app.
+		 * @param string $client_id OAuth client id of the app.
+		 */
+		$profile = (string) apply_filters( 'buildwire_oauth_key_profile', (string) $data['profile'], (int) $data['user_id'], (string) $data['client_id'] );
+		$chosen  = array_search( (string) $data['profile'], $order, true );
+		$wanted  = array_search( $profile, $order, true );
+		if ( false === $wanted || false === $chosen || $wanted > $chosen ) {
+			$profile = (string) $data['profile'];
+		}
+		$key = BuildWire_Auth::create_key( $name, (int) $data['user_id'], $profile, array() );
 		if ( is_wp_error( $key ) ) {
 			return self::rest_error( 'server_error', $key->get_error_message(), 500 );
 		}
@@ -547,8 +566,37 @@ final class BuildWire_OAuth {
 		wp_print_styles( 'buildwire-oauth' );
 		echo '</head><body class="bwo">';
 		echo '<main class="bwo-card">' . wp_kses( $body, self::page_html() ) . '</main>';
-		echo '<p class="bwo-foot">' . esc_html__( 'Secured by BuildWire', 'buildwire' ) . '</p></body></html>';
+		/* translators: %s: product name, BuildWire unless an add-on changed it. */
+		echo '<p class="bwo-foot">' . esc_html( sprintf( __( 'Secured by %s', 'buildwire' ), self::brand()['name'] ) ) . '</p></body></html>';
 		exit;
+	}
+
+	/**
+	 * Name and icon shown on the sign-in screens.
+	 *
+	 * @return array{name:string,icon:string}
+	 */
+	private static function brand() {
+		$default = array(
+			'name' => 'BuildWire',
+			'icon' => BUILDWIRE_URL . 'assets/icon.svg',
+		);
+		/**
+		 * Filter the product name and icon on the OAuth sign-in screens, for example for an agency
+		 * that connects AI apps under its own name. The site name is always shown as well.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param array $brand name (plain text) and icon (image URL, shown at 48 by 48 pixels).
+		 */
+		$brand = apply_filters( 'buildwire_oauth_brand', $default );
+		$brand = is_array( $brand ) ? $brand : array();
+		$name  = isset( $brand['name'] ) ? trim( sanitize_text_field( (string) $brand['name'] ) ) : '';
+		$icon  = isset( $brand['icon'] ) ? esc_url_raw( (string) $brand['icon'] ) : '';
+		return array(
+			'name' => '' !== $name ? $name : $default['name'],
+			'icon' => '' !== $icon ? $icon : $default['icon'],
+		);
 	}
 
 	/**
@@ -588,7 +636,7 @@ final class BuildWire_OAuth {
 	 * @return string
 	 */
 	private static function head( $title ) {
-		return '<div class="bwo-head"><img src="' . esc_url( BUILDWIRE_URL . 'assets/icon.svg' ) . '" width="48" height="48" alt=""><div><p class="bwo-site">' . esc_html( get_bloginfo( 'name' ) ) . '</p><h1>' . esc_html( $title ) . '</h1></div></div>';
+		return '<div class="bwo-head"><img src="' . esc_url( self::brand()['icon'] ) . '" width="48" height="48" alt=""><div><p class="bwo-site">' . esc_html( get_bloginfo( 'name' ) ) . '</p><h1>' . esc_html( $title ) . '</h1></div></div>';
 	}
 
 	/**
@@ -615,17 +663,20 @@ final class BuildWire_OAuth {
 		$body  = self::head( __( 'Connect an AI app', 'buildwire' ) );
 		$body .= '<div class="bwo-app"><span class="bwo-app__icon" aria-hidden="true">' . esc_html( strtoupper( substr( $client['name'], 0, 1 ) ) ) . '</span><div><strong>' . esc_html( $client['name'] ) . '</strong><span>' . esc_html( sprintf( /* translators: %s: host name. */ __( 'Returns to %s', 'buildwire' ), $host ) ) . '</span></div></div>';
 		$body .= '<p class="bwo-text">' . sprintf(
-			/* translators: 1: app name, 2: site name. */
-			esc_html__( '%1$s wants to work on %2$s through BuildWire: pages, content and media. Choose what it may do. You can revoke it any time under BuildWire, Keys.', 'buildwire' ),
+			/* translators: 1: app name, 2: site name, 3: product name (BuildWire unless an add-on changed it). */
+			esc_html__( '%1$s wants to work on %2$s through %3$s: pages, content and media. Choose what it may do. You can revoke it any time under %3$s, Keys.', 'buildwire' ),
 			'<strong>' . esc_html( $client['name'] ) . '</strong>',
-			'<strong>' . esc_html( get_bloginfo( 'name' ) ) . '</strong>'
+			'<strong>' . esc_html( get_bloginfo( 'name' ) ) . '</strong>',
+			esc_html( self::brand()['name'] )
 		) . '</p>';
 		// The request's OAuth values travel in the form address, so the decision is read the same way as the screen.
 		$body .= '<form method="post" action="' . esc_url( add_query_arg( array_map( 'rawurlencode', array_filter( $p, 'strlen' ) ), self::url( 'authorize' ) ) ) . '">';
 		$body .= wp_nonce_field( 'buildwire_oauth_' . $p['client_id'], '_wpnonce', true, false );
 		$body .= '<fieldset class="bwo-choices"><legend>' . esc_html__( 'Permission', 'buildwire' ) . '</legend>';
-		foreach ( BuildWire_Auth::grantable_profiles() as $slug => $profile ) {
-			$body .= '<label class="bwo-choice"><input type="radio" name="profile" value="' . esc_attr( $slug ) . '"' . checked( 'draft', $slug, false ) . '><span><strong>' . esc_html( $profile['label'] ) . ( 'draft' === $slug ? ' <em>' . esc_html__( 'Recommended', 'buildwire' ) . '</em>' : '' ) . '</strong><small>' . esc_html( $profile['help'] ) . '</small></span></label>';
+		$choices = BuildWire_Auth::grantable_profiles( 'oauth' );
+		$default = isset( $choices['draft'] ) || ! $choices ? 'draft' : (string) key( $choices );
+		foreach ( $choices as $slug => $profile ) {
+			$body .= '<label class="bwo-choice"><input type="radio" name="profile" value="' . esc_attr( $slug ) . '"' . checked( $default, $slug, false ) . '><span><strong>' . esc_html( $profile['label'] ) . ( 'draft' === $slug ? ' <em>' . esc_html__( 'Recommended', 'buildwire' ) . '</em>' : '' ) . '</strong><small>' . esc_html( $profile['help'] ) . '</small></span></label>';
 		}
 		$body .= '</fieldset><div class="bwo-actions"><button type="submit" name="decision" value="allow" class="bwo-btn bwo-btn--allow">' . esc_html__( 'Allow', 'buildwire' ) . '</button><button type="submit" name="decision" value="deny" class="bwo-btn bwo-btn--deny">' . esc_html__( 'Deny', 'buildwire' ) . '</button></div></form>';
 		$body .= '<p class="bwo-who">' . sprintf(

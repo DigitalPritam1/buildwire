@@ -21,6 +21,7 @@ function buildwire_uninstall_site() {
 	}
 	delete_metadata( 'user', 0, 'buildwire_seen_news', '', true );
 	delete_metadata( 'user', 0, 'buildwire_hide_more', '', true );
+	delete_metadata( 'user', 0, 'buildwire_hide_addon_note', '', true );
 	foreach ( array( '_buildwire_css', '_buildwire_layout', '_buildwire_preview', '_buildwire_state', '_buildwire_credit' ) as $buildwire_meta_key ) {
 		delete_post_meta_by_key( $buildwire_meta_key );
 	}

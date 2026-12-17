@@ -27,6 +27,10 @@ final class BuildWire_Site {
 	 * @return array|WP_Error
 	 */
 	public static function change( $ability, $post_id, $summary, callable $work ) {
+		$allowed = self::allow_change( $ability, $post_id, $summary );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
 		$before  = BuildWire_History::capture( $post_id );
 		$outside = $post_id ? self::outside_changes( $post_id ) : array();
 		$result  = call_user_func( $work );
@@ -55,6 +59,55 @@ final class BuildWire_Site {
 			$out['warnings'] = $warnings;
 		}
 		return array_merge( $out, $result, BuildWire_Checks::page_facts( $target ), BuildWire_Util::links( $target ) );
+	}
+
+	/**
+	 * Let add-ons refuse a change before anything is written, then announce it.
+	 *
+	 * @param string $ability Ability name.
+	 * @param int    $post_id Post id, 0 when the change creates a post.
+	 * @param string $summary Human summary.
+	 * @param array  $extra   Extra context, for example undo_of.
+	 * @return true|WP_Error
+	 */
+	public static function allow_change( $ability, $post_id, $summary, array $extra = array() ) {
+		$key     = BuildWire_Auth::current_key();
+		$context = array_merge(
+			array(
+				'ability'    => (string) $ability,
+				'post_id'    => (int) $post_id,
+				'summary'    => (string) $summary,
+				'user_id'    => get_current_user_id(),
+				'key_id'     => $key ? (string) $key['id'] : '',
+				'profile'    => BuildWire_Auth::current_profile(),
+				'request_id' => BuildWire_History::request_id(),
+				'undo_of'    => 0,
+			),
+			$extra
+		);
+		/**
+		 * Filter whether a change may run. Return a WP_Error to refuse it; its message reaches the
+		 * AI client and nothing is written or recorded.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param true|WP_Error $allowed True to let the change run.
+		 * @param array         $context ability, post_id (0 when a post is about to be created),
+		 *                               summary, user_id, key_id, profile, request_id, undo_of.
+		 */
+		$allowed = apply_filters( 'buildwire_allow_change', true, $context );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		/**
+		 * Fires before a change is written, after the snapshot checks and add-on vetoes passed.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param array $context Same keys as the buildwire_allow_change filter.
+		 */
+		do_action( 'buildwire_before_change', $context );
+		return true;
 	}
 
 	/**

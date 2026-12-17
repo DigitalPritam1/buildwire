@@ -120,7 +120,8 @@
 			return false;
 		}
 		var page = url.searchParams.get( 'page' ) || '';
-		return url.origin === window.location.origin && /\/wp-admin\/admin\.php$/.test( url.pathname ) && /^buildwire(-(activity|logs|tools|safety|settings))?$/.test( page ) && ! url.searchParams.get( 'notice' );
+		var pages = labels.pages || [ 'buildwire', 'buildwire-activity', 'buildwire-logs', 'buildwire-tools', 'buildwire-safety', 'buildwire-settings' ];
+		return url.origin === window.location.origin && /\/wp-admin\/admin\.php$/.test( url.pathname ) && pages.indexOf( page ) !== -1 && ! url.searchParams.get( 'notice' );
 	};
 	var loading = false;
 	var go = function ( href, push, link ) {
@@ -133,7 +134,8 @@
 		var page = new URL( href, window.location.href ).searchParams.get( 'page' );
 		var slug = ( page || '' ).replace( /^buildwire-?/, '' ) || 'connect';
 		app.querySelectorAll( '.bw-tab' ).forEach( function ( t ) {
-			t.classList.toggle( 'is-active', t.getAttribute( 'data-bw-tab' ) === slug );
+			var own = t.getAttribute( 'data-bw-page' );
+			t.classList.toggle( 'is-active', own ? own === page : t.getAttribute( 'data-bw-tab' ) === slug );
 		} );
 		app.setAttribute( 'aria-busy', 'true' );
 		var slow = window.setTimeout( function () {

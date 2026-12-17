@@ -246,10 +246,8 @@ final class BuildWire_Writer {
 	 */
 	public static function to_blocks( $html, array &$notes ) {
 		$doc  = new DOMDocument();
-		$prev = libxml_use_internal_errors( true );
-		$doc->loadHTML( '<?xml encoding="utf-8" ?><div id="bw-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
-		libxml_clear_errors();
-		libxml_use_internal_errors( $prev );
+		// Quiet parse without touching libxml's error list (see BuildWire_Inspect).
+		$doc->loadHTML( '<?xml encoding="utf-8" ?><div id="bw-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NOERROR | LIBXML_NOWARNING );
 		$root = $doc->getElementById( 'bw-root' );
 		if ( ! $root ) {
 			return array();

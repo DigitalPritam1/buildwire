@@ -105,14 +105,28 @@ final class BuildWire_Auth {
 	 * Profiles the current user may give a new key. Site admin needs an administrator and the
 	 * admin tools switch on the Safety screen.
 	 *
+	 * @param string $context Where the choice is offered: admin (Setup screen) or oauth (sign-in screen).
 	 * @return array
 	 */
-	public static function grantable_profiles() {
-		$profiles = self::profiles();
+	public static function grantable_profiles( $context = 'admin' ) {
+		$all      = self::profiles();
+		$profiles = $all;
 		if ( empty( BuildWire_Gate::safety()['admin_tools'] ) || ! current_user_can( 'manage_options' ) ) {
 			unset( $profiles['admin'] );
 		}
-		return $profiles;
+		/**
+		 * Filter the key levels the current user may choose. Add-ons can remove levels, for example
+		 * to cap what a role may grant. Levels that BuildWire does not know, or that it already
+		 * removed, are ignored, so this filter can only narrow the choice.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param array  $profiles Profile slug => array( label, help ).
+		 * @param int    $user_id  Current user.
+		 * @param string $context  admin or oauth.
+		 */
+		$filtered = apply_filters( 'buildwire_grantable_profiles', $profiles, get_current_user_id(), (string) $context );
+		return is_array( $filtered ) ? array_intersect_key( $profiles, $filtered ) : $profiles;
 	}
 
 	/**

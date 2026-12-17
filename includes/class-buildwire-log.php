@@ -18,6 +18,20 @@ final class BuildWire_Log {
 	const MAX_ROWS = 50000;
 
 	/**
+	 * Refusals already logged in this request, keyed by ability and code.
+	 *
+	 * @var array
+	 */
+	private static $refused = array();
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'buildwire_log_refusal', array( __CLASS__, 'refused' ), 10, 2 );
+	}
+
+	/**
 	 * Table name.
 	 *
 	 * @return string
@@ -100,6 +114,49 @@ final class BuildWire_Log {
 		if ( $key && $ok && empty( $key['first_call'] ) ) {
 			BuildWire_Auth::mark_first_call( (string) $key['id'] );
 		}
+		/**
+		 * Fires after a tool call is written to the request log.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param array $entry ability, action, ok, error_code, duration_ms, bytes_out, key_id,
+		 *                     client, toolset, request_id. Arguments and results are never included.
+		 */
+		do_action(
+			'buildwire_call_logged',
+			array(
+				'ability'     => (string) $ability,
+				'action'      => (string) $action,
+				'ok'          => (bool) $ok,
+				'error_code'  => (string) $error_code,
+				'duration_ms' => max( 0, (int) $duration_ms ),
+				'bytes_out'   => max( 0, (int) $bytes_out ),
+				'key_id'      => $key ? (string) $key['id'] : '',
+				'client'      => $client,
+				'toolset'     => $meta['toolset'],
+				'request_id'  => BuildWire_History::request_id(),
+			)
+		);
+	}
+
+	/**
+	 * Log a refused call once per request, ability and reason. Add-ons that wrap BuildWire's
+	 * permission checks call this (or fire the buildwire_log_refusal action) so their refusals
+	 * appear on the Logs screen next to BuildWire's own.
+	 *
+	 * @param string          $ability Ability name.
+	 * @param WP_Error|string $error   The refusal, or its error code.
+	 * @return void
+	 */
+	public static function refused( $ability, $error = '' ) {
+		$code = is_wp_error( $error ) ? (string) $error->get_error_code() : sanitize_key( (string) $error );
+		$code = '' === $code ? 'forbidden' : $code;
+		$slot = (string) $ability . '|' . $code;
+		if ( isset( self::$refused[ $slot ] ) ) {
+			return;
+		}
+		self::$refused[ $slot ] = true;
+		self::add( (string) $ability, 'execute', false, $code, 0, 0 );
 	}
 
 	/**

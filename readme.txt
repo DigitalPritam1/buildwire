@@ -4,7 +4,7 @@ Tags: mcp, ai, elementor, page builder, block editor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,9 +111,18 @@ BuildWire never phones home, has no licence check and does no tracking. It conta
 * **search-images** sends the search words to Openverse (api.openverse.org), the openly licensed media search run by WordPress.org. Terms: https://docs.openverse.org/terms_of_service.html, privacy: https://wordpress.org/about/privacy/
 * **Admin tools** (only with a Site admin key and admin tools switched on): search-wporg-plugins, install-plugin, rollback-plugin, search-wporg-themes and install-theme call the WordPress.org API (api.wordpress.org) and download from downloads.wordpress.org; check-updates, update-plugin, update-theme, update-core and update-translations use WordPress's own update checks; verify-plugin-checksums downloads that plugin's checksum file from downloads.wordpress.org. loopback-test, rest-api-status, wp-cron-status, page-cache-detect and the site check request your own site only. WordPress.org privacy: https://wordpress.org/about/privacy/
 * **Claude Desktop extension** (optional download from BuildWire, Setup): a small Node.js bridge that runs on your computer inside Claude Desktop and sends requests only to the site address you enter, with your BuildWire key. It contacts no other service.
+* **Open in Claude / Open in ChatGPT** links next to the example prompts are plain links. Only when you click one does your browser open claude.ai or chatgpt.com in a new tab with that example prompt filled in; BuildWire itself sends nothing. Anthropic privacy: https://www.anthropic.com/legal/privacy, OpenAI privacy: https://openai.com/policies/privacy-policy/
 * **OAuth sign-in**: when an app identifies itself with a client metadata URL (Claude.ai and ChatGPT do), BuildWire fetches that public document from the address the app gives, at most once a day per app and only after a signed-in editor opens the sign-in screen, to read the app's name and return addresses. The request carries no data about your site or users. Anthropic privacy: https://www.anthropic.com/legal/privacy, OpenAI privacy: https://openai.com/policies/privacy-policy/
 
 BuildWire stores connection key hashes, settings, page snapshots, font files and image credits on your own site. Shared preview links expire and are not indexed. Uninstalling removes BuildWire's data; pages you built stay.
+
+= BuildWire Pro (separate paid add-on) =
+
+BuildWire is complete on its own: every tool, screen and setting described here is free, with no limits and no account. BuildWire Pro is a separate, paid plugin from the same developer that adds more tools on the same connection, such as WooCommerce, forms and CRM, LMS and membership sites, client reports and approval, session undo, backups before risky actions and a security scan. It is not sold or unlocked through this plugin, and nothing in BuildWire is disabled or held back for it. Details: https://www.readymadewp.com/buildwire-pro/
+
+= For developers =
+
+BuildWire has documented actions and filters for add-ons: change history (buildwire_change_recorded, buildwire_allow_change, buildwire_before_change), permissions (buildwire_ability_permission, buildwire_grantable_profiles, buildwire_oauth_key_profile, buildwire_oauth_brand), the request log (buildwire_log_refusal, buildwire_call_logged) and the admin screens (tabs, header chips, Tools groups, Activity columns and row actions). The full list with parameters and examples: https://github.com/DigitalPritam1/buildwire/blob/main/DEVELOPERS.md
 
 = More free plugins from the same developer =
 
@@ -228,6 +237,16 @@ Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openve
 
 == Changelog ==
 
+= 1.3.1 =
+* New: Redo on the Activity screen. An undone change shows Redo, which puts it back; the redo is recorded too, so it can be undone again.
+* New: "Open in Claude" and "Open in ChatGPT" links next to the example prompts. They are plain links that open the app in a new tab with the prompt filled in; nothing is sent by BuildWire.
+* New: each change in the history now records the MCP session (or request) it came from, so changes from one conversation can be grouped. Existing history keeps working; older rows simply have no session.
+* New: documented hooks for add-ons: before and after every change (with a way to refuse one), a permission filter that can only refuse, key levels on the sign-in screen and for OAuth keys, the sign-in screen name and icon, refused-call logging, and admin screen extension points (tabs, header chips, a logo badge, Tools groups, Activity columns and row actions). See "For developers" in the description.
+* New: add-ons that run a BuildWire tool from PHP can get the real reason when it is refused, instead of WordPress's generic permission error.
+* New: one dismissible line on the Settings screen about the separate BuildWire Pro add-on. It never shows when the add-on is active.
+* Fixed: HTML parsing in inspect-page, design audits and write-post no longer switches on or clears libxml's error list, which crashed some PHP 7.4 WebAssembly builds (such as WordPress Playground). Results are unchanged.
+* Changed: an undo or redo refused by an add-on shows the add-on's reason on the Activity screen.
+
 = 1.3.0 =
 * New: 440 new tools, 474 in all, in 24 toolsets: blocks, Elementor, design audits and fixes, media, fonts, content, taxonomies, comments, menus, widgets, search, users, settings, admin screens, plugins, themes, updates, cron, cache, health, database and files.
 * New: compact tool mode. AI apps see one tool per toolset and reach every tool through discover, info and execute, which keeps their context small. Sites updating from 1.2 stay in direct mode until you switch.
@@ -313,6 +332,9 @@ Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openve
 * First release: 27 abilities for Elementor (classic and atomic) and the block editor (core, Kadence Blocks, GenerateBlocks), design tokens, media, draft-first publishing, undo, activity log and per-key permissions on the official MCP Adapter.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Redo on the Activity screen, Open in Claude and ChatGPT links for example prompts, session ids in the change history (added automatically, old history kept) and documented hooks for add-ons.
 
 = 1.3.0 =
 474 tools in 24 toolsets, compact tool mode, Safety and Tools screens, a new setup, and a fix for theme fonts disappearing on block themes after add-font. Admin tools stay off until you turn them on.
