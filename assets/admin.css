@@ -400,3 +400,8 @@
 .bw-addon-note>span:nth-child(2){flex:1;min-width:220px}
 .bw-addon-note a{font-weight:600}
 .bw-app .bw-addon-note__hide{font-weight:500;color:var(--muted)!important}
+/* Page builder cards never force the Setup card wider than a phone screen. */
+.bw-builder{min-width:0}
+.bw-builder .bw-btn{max-width:100%;white-space:normal;text-align:center;line-height:1.25;padding-top:6px;padding-bottom:6px}
+@media (max-width:1100px){.bw-builders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.bw-builders{grid-template-columns:minmax(0,1fr)}}

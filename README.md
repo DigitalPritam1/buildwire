@@ -182,16 +182,25 @@ Claude.ai and ChatGPT open BuildWire's consent screen on your site. Pick what th
 </td>
 <td width="50%" valign="top">
 
-**Activity log with one-click undo**<br>
-Every AI change, which app made it and on which page. Undo restores the page exactly as it was, and undo is logged too.
+**Activity log with one-click undo and redo**<br>
+Every AI change, which app made it and on which page. Undo restores the page exactly as it was, Redo puts an undone change back, and both are logged too.
 
 </td>
 </tr>
 <tr>
 <td><img src=".github/assets/screenshot-oauth.jpg" alt="BuildWire OAuth consent screen with permission levels"></td>
-<td><img src=".github/assets/screenshot-activity.jpg" alt="BuildWire activity log listing every AI change with an Undo button"></td>
+<td><img src=".github/assets/screenshot-activity.jpg" alt="BuildWire activity log listing every AI change with Undo and Redo buttons"></td>
 </tr>
 </table>
+
+<details>
+<summary><b>First prompts with Open in Claude and Open in ChatGPT</b></summary>
+<br>
+
+Each example prompt on the Setup screen has Copy plus plain Open in Claude and Open in ChatGPT links. They open the app in a new tab with the prompt filled in; BuildWire itself sends nothing.
+
+<img src=".github/assets/screenshot-prompts.jpg" alt="Example prompts on the BuildWire Setup screen with Claude, ChatGPT and Copy buttons">
+</details>
 
 <details>
 <summary><b>Blog posts in the normal editor, and the Settings screen</b></summary>
@@ -201,7 +210,7 @@ Every AI change, which app made it and on which page. Undo restores the page exa
 
 <img src=".github/assets/screenshot-write-post.jpg" alt="A blog post written with write-post, open in the block editor">
 
-<img src=".github/assets/screenshot-settings.jpg" alt="BuildWire settings: connections, OAuth sign-in, undo and log windows, default builder">
+<img src=".github/assets/screenshot-settings.jpg" alt="BuildWire settings: connections, OAuth sign-in, undo and log windows, default builder, and the one-line note about the separate Pro add-on">
 </details>
 
 ## Quick start
@@ -387,7 +396,8 @@ assets/                  Admin CSS and JS, icons
 assets/mcpb/             Claude Desktop extension (dependency-free Node bridge and icon)
 languages/               Translation template
 uninstall.php            Removes BuildWire data; pages you built stay
-.wordpress-org/          Playground blueprint
+.wordpress-org/          WordPress.org banners, icons, screenshots and Playground blueprint (not shipped)
+DEVELOPERS.md            Hooks for add-ons (not shipped)
 .github/                 README images and GitHub templates (not shipped)
 ```
 
@@ -396,6 +406,10 @@ Run it locally with [WordPress Playground](https://wordpress.github.io/wordpress
 ```bash
 npx @wp-playground/cli@latest server --mount=.:/wordpress/wp-content/plugins/buildwire --login --blueprint=.github/dev-blueprint.json
 ```
+
+### Hooks for add-ons
+
+BuildWire 1.3.1 has documented actions and filters for add-ons: before and after every change (with a veto), a permission filter that can only refuse, the request id of each MCP session on every change, key levels and branding on the OAuth sign-in screen, refused-call logging, and admin screen extension points (tabs, header chips, a logo badge, Tools groups, Activity columns and row actions). Every hook, with parameters and examples, is in [DEVELOPERS.md](DEVELOPERS.md).
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and report security issues privately as described in [SECURITY.md](SECURITY.md).
 

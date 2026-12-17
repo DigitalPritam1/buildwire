@@ -228,10 +228,11 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 5. Safety: read-only mode, the admin tools switch (off by default) and the key levels.
 6. Logs: every request with its app, result and speed, for 24 hours, 7 days or 30 days.
 7. Claude.ai and ChatGPT sign in on your own site: pick what the app may do, then Allow or Deny.
-8. Activity log with one-click undo for every AI change.
+8. Activity log with one-click Undo for every AI change, and Redo for anything undone.
 9. A blog post written with write-post in the normal block editor, with excerpt and featured image.
 10. A landing page built with BuildWire, open in the Elementor editor.
 11. A full landing page built with one build-page call, using native blocks.
+12. Example prompts on the Setup screen, each with Copy and plain Open in Claude and Open in ChatGPT links.
 
 Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openverse, imported with upload-media: Sourdough loaf by muffinn, Walnut Bread by grongar, Sourdough Loaf by Key West Wedding Photography, Croissant by danxoneil and Pastry display by 6SN7 (CC BY 2.0); Pig's Ear cinnamon bun by avlxyz (CC BY-SA 2.0). Sources: https://openverse.org
 
