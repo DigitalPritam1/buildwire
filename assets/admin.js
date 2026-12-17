@@ -60,7 +60,7 @@
 		if ( t.matches && t.matches( '.bw-clients__search' ) ) {
 			var q = t.value.trim().toLowerCase();
 			t.closest( '.bw-clients' ).querySelectorAll( 'button.bw-client-card' ).forEach( function ( c ) {
-				c.hidden = q && c.textContent.toLowerCase().indexOf( q ) === -1;
+				c.hidden = q && ( c.textContent + ' ' + ( c.getAttribute( 'data-also' ) || '' ) ).toLowerCase().indexOf( q ) === -1;
 			} );
 		} else if ( t.matches && t.matches( '.bw-tools-search' ) ) {
 			filterTools();

@@ -12,7 +12,7 @@ Free MCP server: Claude, ChatGPT and other AI apps build Elementor and block pag
 
 == Description ==
 
-**BuildWire** is a free WordPress MCP server (Model Context Protocol) and AI page builder. It connects Claude, ChatGPT, Cursor and any other MCP client or AI agent to your WordPress site so they can build and edit real pages in the builder you already use: **Elementor** (classic containers or the new atomic editor) or the **block editor** (core blocks, **Kadence Blocks** or **GenerateBlocks**).
+**BuildWire** is a free WordPress MCP server (Model Context Protocol) and AI page builder. It connects Claude, ChatGPT, Grok Build (formerly Cursor) and any other MCP client or AI agent to your WordPress site so they can build and edit real pages in the builder you already use: **Elementor** (classic containers or the new atomic editor) or the **block editor** (core blocks, **Kadence Blocks** or **GenerateBlocks**).
 
 [Try BuildWire in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/DigitalPritam1/buildwire/main/.wordpress-org/blueprints/blueprint.json): a temporary WordPress site in your browser with BuildWire from WordPress.org, the MCP Adapter and a sample page built by BuildWire. Source code: [github.com/DigitalPritam1/buildwire](https://github.com/DigitalPritam1/buildwire).
 
@@ -71,13 +71,13 @@ BuildWire 1.3.0 is an all-in-one WordPress MCP server. Page building stays its c
 * Elementor atomic editor (v4) elements: div block, flexbox, heading, paragraph, button, image
 * Block editor with core blocks, Kadence Blocks 3.x, GenerateBlocks 2.x
 * Block themes and classic themes, including Kadence, GeneratePress, Astra, Hello Elementor
-* ChatGPT (custom MCP server), Claude.ai custom connectors, Claude Code, Claude Desktop, Cursor, Windsurf, VS Code, and other MCP clients
+* ChatGPT (custom MCP server), Claude.ai custom connectors, Claude Code, Claude Desktop, Grok Build, Windsurf, VS Code, and other MCP clients
 
 = Quick start =
 
 1. Install and activate BuildWire. A short setup opens: one click installs the free **MCP Adapter** from WordPress.org, you pick your AI app from 16, get its exact config, and the last step turns green when your app makes its first call.
 2. **Claude.ai or ChatGPT:** paste your MCP endpoint as a custom connector (see Connect your AI app below). Sign in to your site, pick a permission and click Allow.
-3. **Claude Code, Cursor and others:** create a key in BuildWire > Setup and copy the ready-made command, for example:
+3. **Claude Code, Grok Build and others:** create a key in BuildWire > Setup and copy the ready-made command, for example:
    `claude mcp add --transport http buildwire https://your-site.com/wp-json/buildwire/mcp --header "Authorization: Bearer YOUR_KEY"`
 4. The setup page turns green as each step completes, and its site check tests HTTPS, permalinks, the endpoint, the Authorization header and the sign-in addresses.
 5. Ask: "Use BuildWire to read my design tokens, then build a draft home page for my bakery and give me the preview link."
@@ -89,7 +89,7 @@ Your MCP endpoint is `https://your-site.com/wp-json/buildwire/mcp`. BuildWire > 
 * **ChatGPT:** open Plugins, Add, Add custom MCP server. Paste the endpoint, keep Authentication on OAuth, then sign in to your site and click Allow.
 * **Claude.ai:** Settings, Connectors, Add custom connector. Paste the endpoint, click Connect, sign in and click Allow.
 * **Claude Code:** `claude mcp add --transport http buildwire https://your-site.com/wp-json/buildwire/mcp --header "Authorization: Bearer YOUR_KEY"`
-* **Claude Desktop, Cursor and Windsurf:** add a server to the app's JSON config that runs `npx mcp-remote` with the endpoint and an `Authorization: Bearer YOUR_KEY` header. BuildWire > Setup gives the exact JSON.
+* **Claude Desktop, Grok Build and Windsurf:** add a server to the app's JSON config that runs `npx mcp-remote` with the endpoint and an `Authorization: Bearer YOUR_KEY` header. BuildWire > Setup gives the exact JSON.
 * **VS Code and other clients:** add an HTTP MCP server with the endpoint and the same Authorization header.
 
 Each app gets its own key, so you can see its changes in the activity log and revoke it on its own. A Read only key only lists the tools that read.
@@ -135,7 +135,7 @@ BuildWire has documented actions and filters for add-ons: change history (buildw
 
 1. In wp-admin go to Plugins > Add New, search for BuildWire, then click Install Now and Activate. The BuildWire setup screen opens.
 2. Click "Install and activate MCP Adapter". BuildWire installs the free, official MCP Adapter plugin from WordPress.org and activates it.
-3. Connect your AI app: paste the MCP endpoint into Claude.ai or ChatGPT, or create a key for Claude Code, Cursor and other clients.
+3. Connect your AI app: paste the MCP endpoint into Claude.ai or ChatGPT, or create a key for Claude Code, Grok Build and other clients.
 
 Requirements: WordPress 6.9 or newer (for the Abilities API), PHP 7.4 or newer, the MCP Adapter plugin (installed from the setup screen), and HTTPS for remote AI clients.
 
@@ -183,7 +183,7 @@ Yes. There is no limit on pages, edits or AI actions, and no account.
 
 = Which AI clients work? =
 
-Any client that speaks the Model Context Protocol over HTTP: ChatGPT, Claude.ai custom connectors, Claude Code, Claude Desktop (through mcp-remote), Cursor, Windsurf, VS Code and other AI agents.
+Any client that speaks the Model Context Protocol over HTTP: ChatGPT, Claude.ai custom connectors, Claude Code, Claude Desktop (through mcp-remote), Grok Build, Windsurf, VS Code and other AI agents.
 
 = Does it work without Elementor? =
 
@@ -260,6 +260,7 @@ Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openve
 * New: a BuildWire Pro card on the Setup, Logs and Settings screens, and later one Dashboard note and one window about the separate add-on. Each is dismissible, at most one prompt a day, administrators only, and none show when the add-on is active.
 * New: "Let AI apps mention BuildWire Pro" in Settings (on by default). When you ask your AI app for something BuildWire has no tool for, such as WooCommerce, it can say the add-on covers it. It never mentions it otherwise.
 * Fixed: HTML parsing in inspect-page, design audits and write-post no longer switches on or clears libxml's error list, which crashed some PHP 7.4 WebAssembly builds (such as WordPress Playground). Results are unchanged.
+* Changed: Cursor is now listed as Grok Build, its new name. Search still finds it by "cursor", and existing setups keep working.
 * Changed: an undo or redo refused by an add-on shows the add-on's reason on the Activity screen.
 
 = 1.3.0 =

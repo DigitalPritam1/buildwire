@@ -5,7 +5,7 @@
 <h1>BuildWire</h1>
 
 <p><b>The free, all-in-one WordPress MCP server.</b><br>
-Claude, ChatGPT, Cursor and any MCP client build real Elementor and block editor pages and run your whole site:<br>
+Claude, ChatGPT, Grok Build (formerly Cursor) and any MCP client build real Elementor and block editor pages and run your whole site:<br>
 posts, media, menus, SEO links and, when you allow it, plugins, users and settings.<br>
 474 tools. Drafts first. One-click undo. No account, no cloud relay, no limits.</p>
 
@@ -32,7 +32,7 @@ posts, media, menus, SEO links and, when you allow it, plugins, users and settin
 
 </div>
 
-<a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: run your WordPress site with AI prompts. Free all-in-one MCP server for Claude, ChatGPT, Cursor and AI agents." width="100%"></a>
+<a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: run your WordPress site with AI prompts. Free all-in-one MCP server for Claude, ChatGPT, Grok Build and AI agents." width="100%"></a>
 
 ---
 
@@ -69,7 +69,7 @@ No credits, no account, no API key to buy, no BuildWire server. Your AI client t
 <td valign="top">
 
 **Works with your AI app**<br>
-Ready-made setup for 16 apps: Claude.ai, ChatGPT, Claude Code, a one-click Claude Desktop extension, Cursor, VS Code and more.
+Ready-made setup for 16 apps: Claude.ai, ChatGPT, Claude Code, a one-click Claude Desktop extension, Grok Build, VS Code and more.
 
 </td>
 <td valign="top">
@@ -264,7 +264,7 @@ Under BuildWire > Setup > Claude Desktop, click **Download for Claude Desktop**.
 </details>
 
 <details>
-<summary><b>Cursor, Windsurf and Claude Desktop by hand</b></summary>
+<summary><b>Grok Build, Windsurf and Claude Desktop by hand</b></summary>
 <br>
 
 Add this to the app's MCP config. BuildWire > Setup gives you the exact JSON with your endpoint filled in.
@@ -336,7 +336,7 @@ Every tool is a WordPress ability in the `buildwire/` namespace, so other MCP se
 | Page builders | Themes | AI clients |
 | --- | --- | --- |
 | Elementor 3.x and 4.x (Free is enough), including the atomic editor | Block themes and classic themes | Claude.ai, ChatGPT, Claude Code, Claude Desktop (extension) |
-| Block editor with core blocks | Kadence, GeneratePress, Astra, Hello Elementor | Cursor, VS Code, Windsurf, Gemini CLI, OpenAI Codex, Cline |
+| Block editor with core blocks | Kadence, GeneratePress, Astra, Hello Elementor | Grok Build, VS Code, Windsurf, Gemini CLI, OpenAI Codex, Cline |
 | Kadence Blocks 3.x, GenerateBlocks 2.x | Twenty Twenty-Five and other default themes | Zed, LM Studio, Goose, Continue, Mistral Le Chat, any MCP client over HTTP |
 
 ## Privacy

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T08:13:48+00:00\n"
+"POT-Creation-Date: 2026-12-17T12:23:44+00:00\n"
 "Project-Id-Version: BuildWire – AI Page Builder MCP Server for Elementor & Block Editor 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buildwire\n"
 "X-Domain: buildwire\n"
@@ -2678,12 +2678,12 @@ msgid "This key cannot run that tool."
 msgstr ""
 
 #: includes/class-buildwire-abilities.php:117
-#: includes/class-buildwire-admin.php:111
 #: includes/class-buildwire-admin.php:112
-#: includes/class-buildwire-admin.php:120
-#: includes/class-buildwire-admin.php:1085
-#: includes/class-buildwire-admin.php:1118
-#: includes/class-buildwire-admin.php:1659
+#: includes/class-buildwire-admin.php:113
+#: includes/class-buildwire-admin.php:121
+#: includes/class-buildwire-admin.php:1129
+#: includes/class-buildwire-admin.php:1163
+#: includes/class-buildwire-admin.php:1705
 msgid "BuildWire"
 msgstr ""
 
@@ -2894,489 +2894,524 @@ msgstr ""
 msgid "replace may contain inline tags such as <strong>, but no other quotes or angle brackets. Use typographic quotes (“ ”) in text."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:122
-#: includes/class-buildwire-admin.php:2217
+#: includes/class-buildwire-admin.php:123
+#: includes/class-buildwire-admin.php:2290
 msgid "More plugins from the developer of BuildWire"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:122
+#: includes/class-buildwire-admin.php:123
 msgid "More plugins"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:123
+#: includes/class-buildwire-admin.php:124
 msgid "Set up BuildWire"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:123
+#: includes/class-buildwire-admin.php:124
 msgid "Set up"
-msgstr ""
-
-#: includes/class-buildwire-admin.php:135
-#: includes/class-buildwire-admin.php:405
-msgid "Setup"
 msgstr ""
 
 #: includes/class-buildwire-admin.php:136
 #: includes/class-buildwire-admin.php:406
-msgid "Activity"
+msgid "Setup"
 msgstr ""
 
 #: includes/class-buildwire-admin.php:137
 #: includes/class-buildwire-admin.php:407
-msgid "Logs"
+msgid "Activity"
 msgstr ""
 
 #: includes/class-buildwire-admin.php:138
 #: includes/class-buildwire-admin.php:408
-msgid "Tools"
+msgid "Logs"
 msgstr ""
 
 #: includes/class-buildwire-admin.php:139
 #: includes/class-buildwire-admin.php:409
-msgid "Safety"
+msgid "Tools"
 msgstr ""
 
 #: includes/class-buildwire-admin.php:140
 #: includes/class-buildwire-admin.php:410
+msgid "Safety"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:141
+#: includes/class-buildwire-admin.php:411
 #: includes/class-buildwire-toolsets.php:55
 msgid "Settings"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:275
+#: includes/class-buildwire-admin.php:276
 msgid "Connect AI"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:331
+#: includes/class-buildwire-admin.php:332
 msgid "Copied"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:332
-#: includes/class-buildwire-admin.php:1272
-#: includes/class-buildwire-admin.php:1382
-#: includes/class-buildwire-admin.php:1714
-#: includes/class-buildwire-admin.php:1724
-#: includes/class-buildwire-admin.php:1730
+#: includes/class-buildwire-admin.php:333
+#: includes/class-buildwire-admin.php:1318
+#: includes/class-buildwire-admin.php:1427
+#: includes/class-buildwire-admin.php:1761
+#: includes/class-buildwire-admin.php:1771
+#: includes/class-buildwire-admin.php:1777
 #: includes/class-buildwire-clients.php:267
 msgid "Copy"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:335
-#: includes/class-buildwire-admin.php:1371
-#: includes/class-buildwire-admin.php:1731
+#: includes/class-buildwire-admin.php:336
+#: includes/class-buildwire-admin.php:1416
+#: includes/class-buildwire-admin.php:1778
 msgid "Waiting for the first call from your AI app..."
 msgstr ""
 
 #. translators: 1: client, 2: time, 3: tool.
-#: includes/class-buildwire-admin.php:337
+#: includes/class-buildwire-admin.php:338
 #, php-format
 msgid "It works: %1$s connected at %2$s and ran %3$s."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:340
+#: includes/class-buildwire-admin.php:341
 msgid "Next"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:341
+#: includes/class-buildwire-admin.php:342
 msgid "Back"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:342
-#: includes/class-buildwire-admin.php:1284
+#: includes/class-buildwire-admin.php:343
+#: includes/class-buildwire-admin.php:1330
 msgid "Done"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:343
+#: includes/class-buildwire-admin.php:344
 msgid "Skip tour"
 msgstr ""
 
 #. translators: 1: step, 2: total.
-#: includes/class-buildwire-admin.php:345
-#: includes/class-buildwire-admin.php:1664
+#: includes/class-buildwire-admin.php:346
+#: includes/class-buildwire-admin.php:1710
 #, php-format
 msgid "Step %1$d of %2$d"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:378
+#: includes/class-buildwire-admin.php:379
 msgid "474 tools in 24 toolsets"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:378
+#: includes/class-buildwire-admin.php:379
 msgid "Beyond page building, your AI app can now manage posts, menus, media, comments, users, plugins, settings and site health."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:379
+#: includes/class-buildwire-admin.php:380
 msgid "Compact mode"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:379
+#: includes/class-buildwire-admin.php:380
 msgid "One tool per toolset instead of hundreds, so your AI app keeps more room for your conversation. Your apps keep the full list until you switch."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:380
+#: includes/class-buildwire-admin.php:381
 msgid "Safety screen"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:380
+#: includes/class-buildwire-admin.php:381
 msgid "Read-only mode in one click. Admin tools stay off until you allow them, and only Site admin keys can use them."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:381
+#: includes/class-buildwire-admin.php:382
 msgid "Logs and Tools screens"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:381
+#: includes/class-buildwire-admin.php:382
 msgid "See every request your AI apps make, and switch off any tool you do not want them to use."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:382
+#: includes/class-buildwire-admin.php:383
 msgid "Easier setup"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:382
+#: includes/class-buildwire-admin.php:383
 msgid "Ready-made steps for 16 AI apps, and a check that turns green when your app makes its first call."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:383
+#: includes/class-buildwire-admin.php:384
 msgid "Theme fonts fixed"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:383
+#: includes/class-buildwire-admin.php:384
 msgid "On block themes, fonts added through BuildWire no longer hide the theme's own fonts."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:386
+#: includes/class-buildwire-admin.php:387
+#: includes/class-buildwire-nudges.php:220
 msgid "Close"
 msgstr ""
 
 #. translators: %s: version.
-#: includes/class-buildwire-admin.php:387
+#: includes/class-buildwire-admin.php:388
 #, php-format
 msgid "BuildWire %s"
 msgstr ""
 
 #. translators: %s: version.
-#: includes/class-buildwire-admin.php:388
+#: includes/class-buildwire-admin.php:389
 msgid "What's new: one plugin for your whole site"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:393
+#: includes/class-buildwire-admin.php:394
 msgid "Take the 1-minute tour"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:393
+#: includes/class-buildwire-admin.php:394
 msgid "Got it"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:404
+#: includes/class-buildwire-admin.php:405
 msgid "Your status at a glance"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:404
+#: includes/class-buildwire-admin.php:405
 msgid "Which AI app connected last, the MCP Adapter, how many tools your apps see and how much room they take."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:405
+#: includes/class-buildwire-admin.php:406
 msgid "Connect an AI app: copy your endpoint, create a key for each app and run the site check."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:406
+#: includes/class-buildwire-admin.php:407
 msgid "Every change an AI app made to your pages, with one-click undo."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:407
+#: includes/class-buildwire-admin.php:408
 msgid "Every request, which app sent it and whether it worked, for the last 24 hours, 7 days and 30 days."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:408
+#: includes/class-buildwire-admin.php:409
 msgid "Choose compact or direct mode, and switch any tool or whole toolset off."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:409
+#: includes/class-buildwire-admin.php:410
 msgid "Read-only mode, and the switch that allows admin tools for Site admin keys."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:410
+#: includes/class-buildwire-admin.php:411
 msgid "How long undo snapshots and logs are kept, and other defaults."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:411
+#: includes/class-buildwire-admin.php:412
 msgid "Come back any time"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:411
+#: includes/class-buildwire-admin.php:412
 msgid "Open this tour or the What's new window again from here."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:487
+#: includes/class-buildwire-admin.php:488
 msgid "Install and activate MCP Adapter"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/class-buildwire-admin.php:491
+#: includes/class-buildwire-admin.php:492
 #, php-format
 msgid "Activate %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/class-buildwire-admin.php:495
+#: includes/class-buildwire-admin.php:496
 #, php-format
 msgid "Install %s"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:519
+#: includes/class-buildwire-admin.php:520
 msgid "BuildWire is switched off."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:519
+#: includes/class-buildwire-admin.php:520
 msgid "The MCP Adapter plugin is installed but not active, so AI clients can't connect."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:519
+#: includes/class-buildwire-admin.php:520
 msgid "It needs the free MCP Adapter plugin from WordPress.org before AI clients can connect."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:519
+#: includes/class-buildwire-admin.php:520
 msgid "Open BuildWire setup"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:533
+#: includes/class-buildwire-admin.php:534
 msgid "BuildWire is installed."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:533
+#: includes/class-buildwire-admin.php:534
 msgid "Open the setup screen to connect your AI client."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:533
+#: includes/class-buildwire-admin.php:534
 msgid "Start setup"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:533
-#: includes/class-buildwire-admin.php:549
+#: includes/class-buildwire-admin.php:534
+#: includes/class-buildwire-admin.php:550
 msgid "Dismiss"
 msgstr ""
 
 #. translators: %s: version.
-#: includes/class-buildwire-admin.php:549
+#: includes/class-buildwire-admin.php:550
 #, php-format
 msgid "BuildWire %s is here."
 msgstr ""
 
 #. translators: %s: version.
-#: includes/class-buildwire-admin.php:549
+#: includes/class-buildwire-admin.php:550
 msgid "Your AI apps can now look after your whole site, with 474 tools, a Safety screen and request logs. Your existing connections keep working."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:549
+#: includes/class-buildwire-admin.php:550
 msgid "See what's new"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:557
-#: includes/class-buildwire-admin.php:652
-#: includes/class-buildwire-admin.php:682
-#: includes/class-buildwire-admin.php:809
-#: includes/class-buildwire-admin.php:930
-#: includes/class-buildwire-admin.php:955
-#: includes/class-buildwire-admin.php:968
-#: includes/class-buildwire-admin.php:1742
-#: includes/class-buildwire-admin.php:1766
-#: includes/class-buildwire-admin.php:2141
-#: includes/class-buildwire-admin.php:2239
+#: includes/class-buildwire-admin.php:558
+#: includes/class-buildwire-admin.php:653
+#: includes/class-buildwire-admin.php:683
+#: includes/class-buildwire-admin.php:810
+#: includes/class-buildwire-admin.php:932
+#: includes/class-buildwire-admin.php:999
+#: includes/class-buildwire-admin.php:1012
+#: includes/class-buildwire-admin.php:1789
+#: includes/class-buildwire-admin.php:1813
+#: includes/class-buildwire-admin.php:2213
+#: includes/class-buildwire-admin.php:2312
 #: includes/class-buildwire-clients.php:189
+#: includes/class-buildwire-nudges.php:237
 msgid "You are not allowed to do that."
 msgstr ""
 
 #. translators: %s: version.
-#: includes/class-buildwire-admin.php:575
-#: includes/class-buildwire-admin.php:1450
+#: includes/class-buildwire-admin.php:576
+#: includes/class-buildwire-admin.php:1495
 #, php-format
 msgid "What's new in %s"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:593
+#: includes/class-buildwire-admin.php:594
 msgid "HTTPS"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:593
+#: includes/class-buildwire-admin.php:594
 msgid "The site runs on HTTPS."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:593
+#: includes/class-buildwire-admin.php:594
 msgid "AI apps such as Claude.ai only connect to HTTPS sites. Turn on SSL with your host."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:595
+#: includes/class-buildwire-admin.php:596
 msgid "Permalinks"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:595
+#: includes/class-buildwire-admin.php:596
 msgid "Pretty permalinks are on."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:595
+#: includes/class-buildwire-admin.php:596
 msgid "Plain permalinks can hide the sign-in addresses. Pick any other option under Settings, Permalinks."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:606
-#: includes/class-buildwire-admin.php:608
-#: includes/class-buildwire-admin.php:610
-#: includes/class-buildwire-admin.php:1391
+#: includes/class-buildwire-admin.php:607
+#: includes/class-buildwire-admin.php:609
+#: includes/class-buildwire-admin.php:611
+#: includes/class-buildwire-admin.php:1436
 msgid "MCP endpoint"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:606
+#: includes/class-buildwire-admin.php:607
 msgid "The endpoint answers, and AI apps can reach it."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:608
+#: includes/class-buildwire-admin.php:609
 msgid "The endpoint is missing. Check that the MCP Adapter is active and that a security plugin is not blocking the REST API."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:610
+#: includes/class-buildwire-admin.php:611
 msgid "This server could not reach its own endpoint, so the check could not finish. Apps on the internet may still connect."
 msgstr ""
 
 #. translators: %d: HTTP status.
-#: includes/class-buildwire-admin.php:610
+#: includes/class-buildwire-admin.php:611
 #, php-format
 msgid "The endpoint answered with HTTP %d. A firewall or security plugin may be in the way."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:615
-#: includes/class-buildwire-admin.php:617
+#: includes/class-buildwire-admin.php:616
+#: includes/class-buildwire-admin.php:618
 msgid "Authorization header"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:615
+#: includes/class-buildwire-admin.php:616
 msgid "Your host passes the Authorization header to WordPress."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:617
+#: includes/class-buildwire-admin.php:618
 msgid "Your host seems to strip the Authorization header. Connect with OAuth sign-in, or ask your host to pass the header through."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:623
+#: includes/class-buildwire-admin.php:624
 msgid "OAuth sign-in"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:623
+#: includes/class-buildwire-admin.php:624
 msgid "Claude.ai can find this site's own sign-in screen."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:623
+#: includes/class-buildwire-admin.php:624
 msgid "The sign-in address did not answer. Re-save Settings, Permalinks, and clear any page cache for /.well-known/ addresses."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:626
+#: includes/class-buildwire-admin.php:627
 msgid "Public address"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:626
-msgid "This site is on a local address. Apps on your computer (Claude Code, Cursor) can connect; cloud apps (Claude.ai, ChatGPT) need the site online or a tunnel with an https address."
+#: includes/class-buildwire-admin.php:627
+msgid "This site is on a local address. Apps on your computer (Claude Code, Grok Build) can connect; cloud apps (Claude.ai, ChatGPT) need the site online or a tunnel with an https address."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:630
+#: includes/class-buildwire-admin.php:631
 msgid "WordPress REST API"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:630
+#: includes/class-buildwire-admin.php:631
 msgid "The REST API answers."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:630
+#: includes/class-buildwire-admin.php:631
 msgid "The REST API did not answer normally. A security plugin or firewall may block it; AI apps need it."
 msgstr ""
 
 #. translators: %s: PHP version.
-#: includes/class-buildwire-admin.php:633
+#: includes/class-buildwire-admin.php:634
 msgid "PHP version"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:633
+#: includes/class-buildwire-admin.php:634
 #, php-format
 msgid "PHP %s."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:633
+#: includes/class-buildwire-admin.php:634
 #, php-format
 msgid "PHP %s works, but 8.1 or newer is faster and still gets security fixes."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:640
+#: includes/class-buildwire-admin.php:641
 msgid "Scheduled tasks"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:640
+#: includes/class-buildwire-admin.php:641
 msgid "Several scheduled tasks are late, so WP-Cron may not be running. Log cleanup and undo expiry depend on it."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:640
+#: includes/class-buildwire-admin.php:641
 msgid "WP-Cron is running."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:642
+#: includes/class-buildwire-admin.php:643
 msgid "Page cache"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:642
+#: includes/class-buildwire-admin.php:643
 msgid "A page cache is active. Make sure it never caches /wp-json/ and /.well-known/ addresses, or sign-in can fail."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:642
+#: includes/class-buildwire-admin.php:643
 msgid "No page cache in front of the sign-in addresses."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:702
+#: includes/class-buildwire-admin.php:703
 msgid "Activate and return to BuildWire setup"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1008
+#: includes/class-buildwire-admin.php:978
+#: includes/class-buildwire-auth.php:92
+msgid "Full access"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:978
+msgid "Full access plus site administration: plugins, themes, users, settings and maintenance."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:979
+msgid "Only for an AI app you fully trust."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:981
+msgid "It can install, update and delete plugins and themes, manage users, change settings and run database and file tools."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:982
+msgid "Undo covers page changes only. Take a full backup before you start."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:983
+msgid "Keep the key private. You can revoke it here at any time."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:989
+msgid "This also turns on \"Allow admin tools\" on the Safety screen. You can turn it off there."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:991
+msgid "I understand the risk and want to give this app full site admin access."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:1052
 msgid "You are not allowed to undo this change."
 msgstr ""
 
 #. translators: %s: AI app name.
-#: includes/class-buildwire-admin.php:1068
+#: includes/class-buildwire-admin.php:1112
 #, php-format
 msgid "Open in %s (new tab)"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1102
+#: includes/class-buildwire-admin.php:1147
 msgid "BuildWire is free and unlimited. No account, no tracking, no cloud relay."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1118
+#: includes/class-buildwire-admin.php:1163
 msgid "Run your whole WordPress site from Claude, ChatGPT and other AI apps: pages, posts, media, menus, SEO links, and site admin when you allow it. New pages start as drafts and page changes can be undone."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1118
+#: includes/class-buildwire-admin.php:1163
 msgid "Run your whole WordPress site from your AI app. Drafts first, undo built in."
 msgstr ""
 
 #. translators: 1: key name, 2: time ago.
-#: includes/class-buildwire-admin.php:1123
+#: includes/class-buildwire-admin.php:1168
 #, php-format
 msgid "Connected: %1$s, %2$s ago"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/class-buildwire-admin.php:1128
+#: includes/class-buildwire-admin.php:1173
 #, php-format
 msgid "MCP Adapter via %s"
 msgstr ""
 
 #. translators: %s: version.
-#: includes/class-buildwire-admin.php:1130
+#: includes/class-buildwire-admin.php:1175
 #, php-format
 msgid "MCP Adapter %s"
 msgstr ""
 
 #. translators: %s: version.
-#: includes/class-buildwire-admin.php:1130
+#: includes/class-buildwire-admin.php:1175
 msgid "MCP Adapter missing"
 msgstr ""
 
 #. translators: %d: count.
-#: includes/class-buildwire-admin.php:1134
+#: includes/class-buildwire-admin.php:1179
 #, php-format
 msgid "%d client connected"
 msgid_plural "%d clients connected"
@@ -3384,296 +3419,291 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: tool count, 2: token estimate.
-#: includes/class-buildwire-admin.php:1136
-#: includes/class-buildwire-admin.php:1924
+#: includes/class-buildwire-admin.php:1181
+#: includes/class-buildwire-admin.php:1972
 #, php-format
 msgid "%1$d tools · ~%2$s tokens"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1139
-#: includes/class-buildwire-admin.php:2022
+#: includes/class-buildwire-admin.php:1184
+#: includes/class-buildwire-admin.php:2070
 msgid "Read-only mode"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1149
+#: includes/class-buildwire-admin.php:1194
 msgid "Block theme"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1149
+#: includes/class-buildwire-admin.php:1194
 msgid "Classic theme"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1172
+#: includes/class-buildwire-admin.php:1217
 msgid "What's new"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1173
-#: includes/class-buildwire-admin.php:1459
+#: includes/class-buildwire-admin.php:1218
+#: includes/class-buildwire-admin.php:1504
 msgid "Take the tour"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1174
+#: includes/class-buildwire-admin.php:1219
 msgid "BuildWire sections"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1232
+#: includes/class-buildwire-admin.php:1277
 msgid "Key created. Copy it now. It won't be shown again."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1233
+#: includes/class-buildwire-admin.php:1278
 msgid "The key couldn't be created. The key user must be able to edit pages."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1234
+#: includes/class-buildwire-admin.php:1279
+msgid "No key was created. To give full site admin access, tick the box that you understand the risk."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:1280
 msgid "Key revoked. Clients using it are disconnected."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1235
+#: includes/class-buildwire-admin.php:1281
 msgid "Change undone. The undo is in the log too, so you can reverse it."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1236
+#: includes/class-buildwire-admin.php:1282
 msgid "That change couldn't be undone. Its snapshot may have expired."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1237
+#: includes/class-buildwire-admin.php:1283
 msgid "Change redone. The redo is in the log too, so you can undo it again."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1238
+#: includes/class-buildwire-admin.php:1284
 msgid "That change couldn't be redone."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1239
+#: includes/class-buildwire-admin.php:1285
 msgid "Hidden. It won't show again for your account."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1240
+#: includes/class-buildwire-admin.php:1286
 msgid "Font removed. Pages that used it now show their fallback font."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1241
+#: includes/class-buildwire-admin.php:1287
 msgid "Plugin activated. BuildWire picks it up straight away."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1242
+#: includes/class-buildwire-admin.php:1288
 msgid "Site check ran again. Results are below."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1243
+#: includes/class-buildwire-admin.php:1289
 msgid "Tools saved. AI clients get the new list on their next connection."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1244
+#: includes/class-buildwire-admin.php:1290
 msgid "Request log emptied."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1245
+#: includes/class-buildwire-admin.php:1291
 msgid "That plugin couldn't be activated. Open the Plugins screen to see why."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1246
+#: includes/class-buildwire-admin.php:1292
 msgid "MCP Adapter is installed and active. Next, create a key or connect Claude.ai or ChatGPT."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1247
+#: includes/class-buildwire-admin.php:1293
 msgid "WordPress could not download the MCP Adapter. Try again, or install it from Plugins, Add New."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1248
+#: includes/class-buildwire-admin.php:1294
 msgid "The MCP Adapter was installed but could not be activated. Activate it on the Plugins screen."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1249
+#: includes/class-buildwire-admin.php:1295
 msgid "This site does not allow installing plugins from the dashboard. Ask your host to install the MCP Adapter plugin."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1250
+#: includes/class-buildwire-admin.php:1296
 msgid "Only a site administrator can install plugins. Ask them to install and activate the MCP Adapter plugin."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1312
+#: includes/class-buildwire-admin.php:1358
 msgid "Connect an AI client"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1312
+#: includes/class-buildwire-admin.php:1358
 msgid "Five steps, about two minutes."
 msgstr ""
 
 #. translators: %d: steps done.
-#: includes/class-buildwire-admin.php:1312
+#: includes/class-buildwire-admin.php:1358
 #, php-format
 msgid "%d of 5 done"
 msgstr ""
 
 #. translators: %s: plugin name, for example Elementor.
-#: includes/class-buildwire-admin.php:1317
+#: includes/class-buildwire-admin.php:1363
 #, php-format
 msgid "Working: %s ships its own copy of the MCP Adapter. Activate the standalone plugin too, so BuildWire keeps working if you switch that plugin off."
 msgstr ""
 
 #. translators: %s: version.
-#: includes/class-buildwire-admin.php:1320
+#: includes/class-buildwire-admin.php:1366
 #, php-format
 msgid "MCP Adapter %s is active. It is the official WordPress plugin that lets AI clients talk to your site."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1322
+#: includes/class-buildwire-admin.php:1368
 msgid "BuildWire needs the free, official MCP Adapter plugin from WordPress.org to talk to AI clients. One click installs and activates it."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1324
+#: includes/class-buildwire-admin.php:1370
 msgid "Install the MCP Adapter"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1329
+#: includes/class-buildwire-admin.php:1375
 msgid "Ask a site administrator to install and activate the MCP Adapter plugin."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1333
+#: includes/class-buildwire-admin.php:1379
 msgid "Pick your page builder"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1333
+#: includes/class-buildwire-admin.php:1379
 msgid "The block editor works out of the box. Add Elementor, Kadence Blocks or GenerateBlocks if you build with them."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1335
-#: includes/class-buildwire-admin.php:1670
-#: includes/class-buildwire-admin.php:2069
+#: includes/class-buildwire-admin.php:1381
+#: includes/class-buildwire-admin.php:1716
+#: includes/class-buildwire-admin.php:2122
 msgid "Block editor"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1335
+#: includes/class-buildwire-admin.php:1381
 msgid "Built in"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1337
-#: includes/class-buildwire-admin.php:2170
-#: includes/class-buildwire-admin.php:2223
+#: includes/class-buildwire-admin.php:1383
+#: includes/class-buildwire-admin.php:2243
+#: includes/class-buildwire-admin.php:2296
 msgid "Active"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1338
+#: includes/class-buildwire-admin.php:1384
 msgid "Installed, not active"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1339
+#: includes/class-buildwire-admin.php:1385
 msgid "Not installed"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1347
+#: includes/class-buildwire-admin.php:1393
 msgid "Create a connection key"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1347
+#: includes/class-buildwire-admin.php:1393
 msgid "You have a key already. Create one more for each extra AI client."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1347
+#: includes/class-buildwire-admin.php:1393
 msgid "One key per AI client. Pick how much it may do."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1351
+#: includes/class-buildwire-admin.php:1397
 msgid "Name"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1351
+#: includes/class-buildwire-admin.php:1397
 msgid "Claude on my laptop"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1352
+#: includes/class-buildwire-admin.php:1398
 #: includes/class-buildwire-oauth.php:675
 msgid "Permission"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1354
-#: includes/class-buildwire-admin.php:1925
+#: includes/class-buildwire-admin.php:1403
+#: includes/class-buildwire-admin.php:1973
 #: includes/class-buildwire-oauth.php:679
 msgid "Recommended"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1359
-#: includes/class-buildwire-admin.php:1391
-#: includes/class-buildwire-admin.php:2044
-msgid "Off"
-msgstr ""
-
-#: includes/class-buildwire-admin.php:1359
-msgid "Turn on \"Allow admin tools\" on the Safety screen to create Site admin keys."
-msgstr ""
-
-#: includes/class-buildwire-admin.php:1359
-msgid "Open Safety"
-msgstr ""
-
-#: includes/class-buildwire-admin.php:1362
+#: includes/class-buildwire-admin.php:1407
 msgid "Limit to page ids (optional)"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1363
-#: includes/class-buildwire-admin.php:1705
+#: includes/class-buildwire-admin.php:1408
+#: includes/class-buildwire-admin.php:1752
 msgid "Create key"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1366
+#: includes/class-buildwire-admin.php:1411
 msgid "Connect your AI client"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1366
+#: includes/class-buildwire-admin.php:1411
 msgid "Your key is filled in below. Copy it now: it won't be shown again."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1366
+#: includes/class-buildwire-admin.php:1411
 msgid "Replace YOUR_BUILDWIRE_KEY with the key you saved when you created it."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1366
+#: includes/class-buildwire-admin.php:1411
 msgid "Create a key first. It replaces YOUR_BUILDWIRE_KEY in these snippets."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1368
+#: includes/class-buildwire-admin.php:1413
 msgid "Your new key"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1374
+#: includes/class-buildwire-admin.php:1419
 msgid "Try a first prompt"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1374
+#: includes/class-buildwire-admin.php:1419
 msgid "Paste one into your AI client."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1377
+#: includes/class-buildwire-admin.php:1422
 msgid "Use buildwire to read my design tokens, then build a draft home page for my business and give me the share link."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1378
+#: includes/class-buildwire-admin.php:1423
 msgid "Use buildwire to build a draft services page with a hero, three service cards and a contact section. Inspect it and fix every warning."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1379
+#: includes/class-buildwire-admin.php:1424
 msgid "Use buildwire to make the hero on page [id] full width, with a 64px heading, and undo it if I say so."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1380
+#: includes/class-buildwire-admin.php:1425
 msgid "Use buildwire to write a draft blog post about [topic] with headings, a category, tags and an openly licensed featured image, then suggest internal links to my other pages."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1391
+#: includes/class-buildwire-admin.php:1436
 msgid "Live"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1397
+#: includes/class-buildwire-admin.php:1436
+#: includes/class-buildwire-admin.php:2092
+msgid "Off"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:1442
 msgid "Off until the MCP Adapter is active. Step 1 has the button."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1406
+#: includes/class-buildwire-admin.php:1451
 msgid "Site check"
 msgstr ""
 
 #. translators: %d: issues.
-#: includes/class-buildwire-admin.php:1406
+#: includes/class-buildwire-admin.php:1451
 #, php-format
 msgid "%d to look at"
 msgid_plural "%d to look at"
@@ -3681,741 +3711,778 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: issues.
-#: includes/class-buildwire-admin.php:1406
+#: includes/class-buildwire-admin.php:1451
 msgid "All good"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1410
+#: includes/class-buildwire-admin.php:1455
 msgid "Check again"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1418
+#: includes/class-buildwire-admin.php:1463
 msgid "Your host will move this site to a newer PHP version. Check that your plugins and themes are ready with Compatwise."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1420
+#: includes/class-buildwire-admin.php:1465
 msgid "Copy a report for your host"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1421
+#: includes/class-buildwire-admin.php:1466
 msgid "Report"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1424
+#: includes/class-buildwire-admin.php:1469
 msgid "Keys"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1426
+#: includes/class-buildwire-admin.php:1471
 msgid "No keys yet. Create one to connect a client."
 msgstr ""
 
 #. translators: %s: time.
-#: includes/class-buildwire-admin.php:1442
+#: includes/class-buildwire-admin.php:1487
 #, php-format
 msgid "used %s ago"
 msgstr ""
 
 #. translators: %s: time.
-#: includes/class-buildwire-admin.php:1442
+#: includes/class-buildwire-admin.php:1487
 msgid "never used"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1444
+#: includes/class-buildwire-admin.php:1489
 msgid "pages"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1444
+#: includes/class-buildwire-admin.php:1489
 msgid "Revoke"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1452
+#: includes/class-buildwire-admin.php:1497
 msgid "474 tools for your whole site"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1453
+#: includes/class-buildwire-admin.php:1498
 msgid "Compact mode keeps AI context small"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1454
+#: includes/class-buildwire-admin.php:1499
 msgid "Safety screen and read-only mode"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1455
+#: includes/class-buildwire-admin.php:1500
 msgid "Logs of every request"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1459
+#: includes/class-buildwire-admin.php:1504
 msgid "See everything new"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1461
+#: includes/class-buildwire-admin.php:1506
 msgid "How BuildWire keeps you safe"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1463
+#: includes/class-buildwire-admin.php:1508
 msgid "New pages are always drafts"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1464
-#: includes/class-buildwire-admin.php:2032
+#: includes/class-buildwire-admin.php:1509
+#: includes/class-buildwire-admin.php:2080
 msgid "Page changes have one-click undo"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1465
+#: includes/class-buildwire-admin.php:1510
 msgid "Keys carry their own permission"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1466
+#: includes/class-buildwire-admin.php:1511
 msgid "Raw HTML, shortcodes and scripts are blocked"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1491
+#: includes/class-buildwire-admin.php:1537
 msgid "Changes recorded"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1492
+#: includes/class-buildwire-admin.php:1538
 msgid "Pages touched"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1493
+#: includes/class-buildwire-admin.php:1539
 msgid "Undo window"
 msgstr ""
 
 #. translators: %d: days.
-#: includes/class-buildwire-admin.php:1493
+#: includes/class-buildwire-admin.php:1539
 #, php-format
 msgid "%d day"
 msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-buildwire-admin.php:1498
+#: includes/class-buildwire-admin.php:1544
 msgid "Every AI change, newest first"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1498
+#: includes/class-buildwire-admin.php:1544
 msgid "Undo restores the page exactly as it was before that change."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1500
+#: includes/class-buildwire-admin.php:1546
 msgid "Your activity log starts here"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1500
+#: includes/class-buildwire-admin.php:1546
 msgid "Connect a client and ask it to build a draft. Each change shows up here with an undo button."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1505
-#: includes/class-buildwire-admin.php:1846
+#: includes/class-buildwire-admin.php:1551
+#: includes/class-buildwire-admin.php:1893
 msgid "When"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1506
-#: includes/class-buildwire-admin.php:1846
+#: includes/class-buildwire-admin.php:1552
+#: includes/class-buildwire-admin.php:1893
 msgid "Client"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1507
+#: includes/class-buildwire-admin.php:1553
 msgid "Change"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1508
+#: includes/class-buildwire-admin.php:1554
 msgid "Page"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1523
+#: includes/class-buildwire-admin.php:1569
 msgid "Actions"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1566
-#: includes/class-buildwire-admin.php:1862
+#: includes/class-buildwire-admin.php:1612
+#: includes/class-buildwire-admin.php:1909
 msgid "Newer"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1567
-#: includes/class-buildwire-admin.php:1863
+#: includes/class-buildwire-admin.php:1613
+#: includes/class-buildwire-admin.php:1910
 msgid "Older"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1600
-#: includes/class-buildwire-admin.php:1610
+#: includes/class-buildwire-admin.php:1646
+#: includes/class-buildwire-admin.php:1656
 msgid "Redo"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1602
+#: includes/class-buildwire-admin.php:1648
 msgid "Undo"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1605
+#: includes/class-buildwire-admin.php:1651
 msgid "Reversed"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1609
+#: includes/class-buildwire-admin.php:1655
 msgid "Undone"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1612
+#: includes/class-buildwire-admin.php:1658
 msgid "Redone"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1654
+#: includes/class-buildwire-admin.php:1700
 msgid "Ready"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1655
+#: includes/class-buildwire-admin.php:1701
 msgid "Your AI app"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1656
+#: includes/class-buildwire-admin.php:1702
 msgid "Connect"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1657
+#: includes/class-buildwire-admin.php:1703
 msgid "Check it works"
 msgstr ""
 
 #. translators: 1: step, 2: total.
-#: includes/class-buildwire-admin.php:1664
+#: includes/class-buildwire-admin.php:1710
 msgid "Skip to dashboard"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1667
+#: includes/class-buildwire-admin.php:1713
 msgid "Let AI build and manage this site, safely."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1667
-msgid "Claude, ChatGPT, Cursor and other AI apps will work on your site through BuildWire. New pages start as drafts, page changes can be undone, and each app gets only the access you give it."
+#: includes/class-buildwire-admin.php:1713
+msgid "Claude, ChatGPT, Grok Build and other AI apps will work on your site through BuildWire. New pages start as drafts, page changes can be undone, and each app gets only the access you give it."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1668
+#: includes/class-buildwire-admin.php:1714
 msgid "MCP Adapter"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1668
+#: includes/class-buildwire-admin.php:1714
 msgid "Active. It lets AI apps talk to WordPress."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1668
+#: includes/class-buildwire-admin.php:1714
 msgid "Needed. It is the official, free plugin from WordPress.org."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1671
+#: includes/class-buildwire-admin.php:1717
 msgid "Page builder"
 msgstr ""
 
 #. translators: %d: tools.
-#: includes/class-buildwire-admin.php:1673
+#: includes/class-buildwire-admin.php:1719
 #, php-format
 msgid "%d tools ready"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1673
+#: includes/class-buildwire-admin.php:1719
 msgid "Pages, design, content, media and more. Admin tools stay off until you turn them on."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1673
+#: includes/class-buildwire-admin.php:1719
 msgid "Pages, design, content, media and site admin tools."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1676
+#: includes/class-buildwire-admin.php:1722
 msgid "Ask a site administrator to install the MCP Adapter plugin."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1678
+#: includes/class-buildwire-admin.php:1724
 msgid "Start"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1682
+#: includes/class-buildwire-admin.php:1728
 msgid "Which AI app will you use?"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1682
+#: includes/class-buildwire-admin.php:1728
 msgid "Apps marked \"Paste a URL\" sign in on your site, so you do not need a key. For the others, create a key on the next step."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1685
+#: includes/class-buildwire-admin.php:1731
 #: includes/class-buildwire-clients.php:81
 msgid "Paste a URL"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1685
+#: includes/class-buildwire-admin.php:1731
 msgid "Needs a key"
 msgstr ""
 
 #. translators: %s: app.
-#: includes/class-buildwire-admin.php:1693
+#: includes/class-buildwire-admin.php:1739
 #, php-format
 msgid "Connect %s"
 msgstr ""
 
 #. translators: %s: app.
-#: includes/class-buildwire-admin.php:1693
+#: includes/class-buildwire-admin.php:1739
 msgid "Connect your AI app"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1695
+#: includes/class-buildwire-admin.php:1741
 msgid "Create a key for this app. Build drafts is a safe start: it can create and edit drafts but cannot touch live pages."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1713
+#: includes/class-buildwire-admin.php:1760
 msgid "Copy your key now. It is shown only once."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1714
+#: includes/class-buildwire-admin.php:1761
 msgid "Your key"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1722
+#: includes/class-buildwire-admin.php:1769
 msgid "This site is on a local address. Cloud apps cannot reach it until it is online or behind a tunnel with an https address."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1724
+#: includes/class-buildwire-admin.php:1771
 #: includes/class-buildwire-clients.php:246
 msgid "MCP address"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1724
+#: includes/class-buildwire-admin.php:1771
 #: includes/class-buildwire-clients.php:246
 msgid "Config"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1725
+#: includes/class-buildwire-admin.php:1772
 msgid "I have added it"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1725
+#: includes/class-buildwire-admin.php:1772
 msgid "Pick another app"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1728
+#: includes/class-buildwire-admin.php:1775
 msgid "Check that it works"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1728
+#: includes/class-buildwire-admin.php:1775
 msgid "Ask your AI app this. The box below turns green as soon as BuildWire gets its first call."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1729
+#: includes/class-buildwire-admin.php:1776
 msgid "Use buildwire to read my site overview and tell me which page builder this site uses. Do not change anything."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1732
+#: includes/class-buildwire-admin.php:1779
 msgid "Go to the dashboard"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1734
+#: includes/class-buildwire-admin.php:1781
 msgid "Free and unlimited. No account, no tracking, no cloud relay."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1778
+#: includes/class-buildwire-admin.php:1825
 msgid "Last 24 hours"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1779
+#: includes/class-buildwire-admin.php:1826
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1780
+#: includes/class-buildwire-admin.php:1827
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1810
+#: includes/class-buildwire-admin.php:1857
 msgid "Example"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1810
+#: includes/class-buildwire-admin.php:1857
 msgid "These are sample numbers so you can see what this screen shows. Connect an AI client and your real numbers replace them."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1814
+#: includes/class-buildwire-admin.php:1861
 msgid "Requests"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1815
+#: includes/class-buildwire-admin.php:1862
 msgid "Success rate"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1816
+#: includes/class-buildwire-admin.php:1863
 msgid "Average time"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1817
+#: includes/class-buildwire-admin.php:1864
 msgid "Tokens returned (est.)"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1818
+#: includes/class-buildwire-admin.php:1865
 msgid "Active clients"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1823
+#: includes/class-buildwire-admin.php:1870
 msgid "Tokens are estimated from the size of the results, at about four bytes per token. They show how much context BuildWire returns, not what your AI provider bills."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1826
+#: includes/class-buildwire-admin.php:1873
 msgid "Every request, newest first"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1828
+#: includes/class-buildwire-admin.php:1875
 msgid "All"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1829
-#: includes/class-buildwire-admin.php:1883
+#: includes/class-buildwire-admin.php:1876
+#: includes/class-buildwire-admin.php:1931
 msgid "Errors"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1835
+#: includes/class-buildwire-admin.php:1882
 msgid "No requests yet"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1835
+#: includes/class-buildwire-admin.php:1882
 msgid "Each tool call shows here with its client, time taken and result. Arguments and results are never stored."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1846
+#: includes/class-buildwire-admin.php:1893
 msgid "Tool"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1846
+#: includes/class-buildwire-admin.php:1893
 msgid "Result"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1846
+#: includes/class-buildwire-admin.php:1893
 msgid "Time"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1846
+#: includes/class-buildwire-admin.php:1893
 msgid "Size"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1849
+#: includes/class-buildwire-admin.php:1896
 msgid "OK"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1871
+#: includes/class-buildwire-admin.php:1919
 msgid "Most used tools"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1880
+#: includes/class-buildwire-admin.php:1928
 msgid "Nothing in this period."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1891
+#: includes/class-buildwire-admin.php:1939
 msgid "No errors in this period."
 msgstr ""
 
 #. translators: %d: days.
-#: includes/class-buildwire-admin.php:1896
+#: includes/class-buildwire-admin.php:1944
 msgid "What is kept"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1896
+#: includes/class-buildwire-admin.php:1944
 #, php-format
 msgid "Tool name, client, time taken, result size and any error code, for %d days (change it in Settings), up to 50,000 rows. Never the arguments or results."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1898
+#: includes/class-buildwire-admin.php:1946
 msgid "Empty the log"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1918
+#: includes/class-buildwire-admin.php:1966
 msgid "How AI clients see your tools"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1918
+#: includes/class-buildwire-admin.php:1966
 msgid "Every tool is available in both modes. Compact sends far less to the AI client, so it keeps more room for your conversation."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1920
+#: includes/class-buildwire-admin.php:1968
 msgid "Compact"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1920
+#: includes/class-buildwire-admin.php:1968
 msgid "One tool per group. The AI lists a group, reads one tool, then runs it."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1921
+#: includes/class-buildwire-admin.php:1969
 msgid "Direct"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1921
+#: includes/class-buildwire-admin.php:1969
 msgid "Every tool on its own. Simple, but costs more context as the list grows."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1927
+#: includes/class-buildwire-admin.php:1975
 msgid "After changing the mode, start a new chat or reconnect the client so it loads the new list."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1929
+#: includes/class-buildwire-admin.php:1977
 msgid "Search tools"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1929
+#: includes/class-buildwire-admin.php:1977
 msgid "Filter by risk"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1929
+#: includes/class-buildwire-admin.php:1977
 msgid "Every risk"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1933
+#: includes/class-buildwire-admin.php:1981
 msgid "Expand all"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1933
+#: includes/class-buildwire-admin.php:1981
 msgid "Collapse all"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1933
 #: includes/class-buildwire-admin.php:1981
+#: includes/class-buildwire-admin.php:2029
 msgid "Save tools"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1979
+#: includes/class-buildwire-admin.php:2027
 msgid "Elementor's own tools"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:1979
+#: includes/class-buildwire-admin.php:2027
 msgid "Elementor registers these itself. In compact mode the Elementor toolset lists them too, behind BuildWire's key levels and read-only mode. Manage them in Elementor, MCP."
 msgstr ""
 
 #. translators: 1: tools on, 2: tools in group.
-#: includes/class-buildwire-admin.php:2001
+#: includes/class-buildwire-admin.php:2049
 #, php-format
 msgid "%1$d / %2$d on"
 msgstr ""
 
 #. translators: 1: tools on, 2: tools in group.
-#: includes/class-buildwire-admin.php:2001
+#: includes/class-buildwire-admin.php:2049
 msgid "All on"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2001
+#: includes/class-buildwire-admin.php:2049
 msgid "All off"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2006
+#: includes/class-buildwire-admin.php:2054
 msgid "Needs admin tools on (Safety)"
 msgstr ""
 
 #. translators: %s: key permission level.
-#: includes/class-buildwire-admin.php:2007
+#: includes/class-buildwire-admin.php:2055
 #, php-format
 msgid "Needs a \"%s\" key"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2020
+#: includes/class-buildwire-admin.php:2068
 msgid "What AI clients may do on this site"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2022
+#: includes/class-buildwire-admin.php:2070
 msgid "Every client, with every key, can look but not change anything. Use it while you test, or when you are away."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2023
+#: includes/class-buildwire-admin.php:2071
 msgid "Allow admin tools"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2023
+#: includes/class-buildwire-admin.php:2071
 msgid "Lets \"Site admin\" keys manage plugins, themes, users, settings, cron, cache, the database and files. Off by default. Only administrators can create those keys."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2024
+#: includes/class-buildwire-admin.php:2072
 msgid "Save safety settings"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2026
+#: includes/class-buildwire-admin.php:2074
 msgid "This site has a user named \"admin\", the first name bots guess. SmartUsername renames it safely and keeps its posts."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2029
+#: includes/class-buildwire-admin.php:2077
 msgid "Always on"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2031
+#: includes/class-buildwire-admin.php:2079
 msgid "New pages are created as drafts"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2033
+#: includes/class-buildwire-admin.php:2081
 msgid "Tools that cannot be undone ask the user first (confirm: true)"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2034
+#: includes/class-buildwire-admin.php:2082
 msgid "No raw SQL, no PHP file writes, no code execution"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2035
+#: includes/class-buildwire-admin.php:2083
 msgid "Plugins and themes install only from WordPress.org"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2036
+#: includes/class-buildwire-admin.php:2084
 msgid "Keys work only for BuildWire, never the rest of the REST API"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2041
+#: includes/class-buildwire-admin.php:2089
 msgid "Key levels"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2046
+#: includes/class-buildwire-admin.php:2094
 msgid "Each key also stays within its WordPress user's own permissions."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2058
+#: includes/class-buildwire-admin.php:2106
 msgid "Behaviour"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2060
+#: includes/class-buildwire-admin.php:2108
 msgid "Allow connections without a BuildWire key"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2060
+#: includes/class-buildwire-admin.php:2108
 msgid "Application Passwords, WP-CLI and other MCP servers can use BuildWire with the full rights of their user."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2061
+#: includes/class-buildwire-admin.php:2109
 msgid "Allow sign-in with OAuth"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2061
+#: includes/class-buildwire-admin.php:2109
 msgid "Claude.ai and other apps connect with just the endpoint URL. You approve each one on a BuildWire screen, and it gets its own key."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2062
+#: includes/class-buildwire-admin.php:2111
+msgid "Let AI apps mention BuildWire Pro"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2111
+msgid "When you ask your AI app for something BuildWire has no tool for, such as WooCommerce or forms, it can tell you the separate add-on covers it. It never mentions it otherwise."
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2115
 msgid "Keep undo snapshots for (days)"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2063
+#: includes/class-buildwire-admin.php:2116
 msgid "Keep the request log for (days)"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2065
+#: includes/class-buildwire-admin.php:2118
 msgid "New pages are built with"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2067
+#: includes/class-buildwire-admin.php:2120
 msgid "Auto: Elementor when active, otherwise blocks (posts always use the block editor)"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2068
+#: includes/class-buildwire-admin.php:2121
 #: includes/class-buildwire-toolsets.php:44
 msgid "Elementor"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2074
+#: includes/class-buildwire-admin.php:2127
 msgid "Elementor output"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2076
+#: includes/class-buildwire-admin.php:2129
 msgid "Auto: atomic elements when the site has them on"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2077
+#: includes/class-buildwire-admin.php:2130
 msgid "Classic flexbox containers and widgets"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2078
+#: includes/class-buildwire-admin.php:2131
 msgid "Atomic elements (editor v4)"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2083
+#: includes/class-buildwire-admin.php:2136
 msgid "Save settings"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2089
+#: includes/class-buildwire-admin.php:2143
 msgid "Self-hosted fonts"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2090
+#: includes/class-buildwire-admin.php:2144
 msgid "Downloaded once from Google Fonts and served from your uploads folder. Visitors never connect to Google."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2092
+#: includes/class-buildwire-admin.php:2146
 msgid "None yet. Your AI client adds them with add-font."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2106
+#: includes/class-buildwire-admin.php:2160
 msgid "Remove"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2133
+#: includes/class-buildwire-admin.php:2187
+msgid "Undo a whole AI session in one click"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2188
+msgid "Backup before risky changes, daily limits per key"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2189
+msgid "WooCommerce, forms, CRM, courses and memberships"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2190
+msgid "Security scan against WordPress.org checksums"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2191
+msgid "Client approval, reports and white label"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2195
+msgid "BuildWire Pro"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2195
 msgid "Add-on"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2133
-msgid "BuildWire Pro is a separate paid add-on with extra tools, such as WooCommerce, forms, client reports and session undo. Everything in BuildWire stays free and unlimited."
+#. translators: %s: plugin names, e.g. WooCommerce, WPForms.
+#: includes/class-buildwire-admin.php:2198
+#, php-format
+msgid "Works with %s on this site."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2133
-msgid "About BuildWire Pro"
+#: includes/class-buildwire-admin.php:2204
+#: includes/class-buildwire-nudges.php:195
+#: includes/class-buildwire-nudges.php:228
+msgid "See BuildWire Pro"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2133
-msgid "Don't show again"
+#: includes/class-buildwire-admin.php:2205
+msgid "Separate paid plugin. BuildWire stays free and unlimited."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2159
-msgid "Show more plugins from the developer of BuildWire"
-msgstr ""
-
-#: includes/class-buildwire-admin.php:2164
-msgid "More free plugins from the developer of BuildWire"
-msgstr ""
-
-#: includes/class-buildwire-admin.php:2164
+#: includes/class-buildwire-admin.php:2205
+#: includes/class-buildwire-admin.php:2237
 msgid "Hide"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2172
-#: includes/class-buildwire-admin.php:2225
+#: includes/class-buildwire-admin.php:2232
+msgid "Show more plugins from the developer of BuildWire"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2237
+msgid "More free plugins from the developer of BuildWire"
+msgstr ""
+
+#: includes/class-buildwire-admin.php:2245
+#: includes/class-buildwire-admin.php:2298
 msgid "Installed"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/class-buildwire-admin.php:2174
+#: includes/class-buildwire-admin.php:2247
 #, php-format
 msgid "More details about %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/class-buildwire-admin.php:2174
+#: includes/class-buildwire-admin.php:2247
 msgid "See details"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/class-buildwire-admin.php:2195
+#: includes/class-buildwire-admin.php:2268
 #, php-format
 msgid "See %s"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2205
+#: includes/class-buildwire-admin.php:2278
 msgid "Will your plugins break on the next PHP update?"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2205
+#: includes/class-buildwire-admin.php:2278
 msgid "Find out before your host upgrades PHP. One click checks every plugin and theme."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2205
+#: includes/class-buildwire-admin.php:2278
 msgid "Hosts move sites to newer PHP versions on their own schedule. Compatwise checks every plugin and theme against PHP 8.4, 8.5 and 8.6 and the latest WordPress, and flags closed, abandoned and outdated plugins, so you can fix things before your site breaks."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2206
+#: includes/class-buildwire-admin.php:2279
 msgid "Is \"admin\" still your login name?"
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2206
+#: includes/class-buildwire-admin.php:2279
 msgid "Change any username safely, including admin, and hide login names from bots."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2206
+#: includes/class-buildwire-admin.php:2279
 msgid "Bots guess \"admin\" and read login names from author pages. SmartUsername renames any user in place, keeps their posts attached, logs every rename and hides login names from the front of your site."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2217
+#: includes/class-buildwire-admin.php:2290
 msgid "Free on WordPress.org, built with the same care: no account, no tracking."
 msgstr ""
 
-#: includes/class-buildwire-admin.php:2227
+#: includes/class-buildwire-admin.php:2300
 msgid "See details and install"
 msgstr ""
 
@@ -4441,10 +4508,6 @@ msgstr ""
 
 #: includes/class-buildwire-auth.php:88
 msgid "Everything in Build drafts, plus edits to published pages. Cannot publish or unpublish."
-msgstr ""
-
-#: includes/class-buildwire-auth.php:92
-msgid "Full access"
 msgstr ""
 
 #: includes/class-buildwire-auth.php:93
@@ -4790,6 +4853,114 @@ msgstr ""
 
 #: includes/class-buildwire-history.php:544
 msgid "There is nothing to redo for this change. Only an undone change can be redone."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:138
+msgid "products, orders, coupons and Indian payment checks"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:147
+msgid "forms, entries and CRM"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:159
+msgid "courses, members and access rules"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:193
+#, php-format
+msgid "Your site runs %s. BuildWire Pro lets your AI app work with them too."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:194
+msgid "BuildWire Pro adds session undo, backups before risky changes, a security scan, client reports and tools for WooCommerce, forms and courses."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:195
+msgid "Your AI app has made 10+ changes with BuildWire."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:195
+msgid "It is a separate paid add-on; BuildWire stays free."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:195
+msgid "Don't show again"
+msgstr ""
+
+#. translators: %d: number of changes.
+#: includes/class-buildwire-nudges.php:199
+#, php-format
+msgid "Your AI app has made %d changes with BuildWire."
+msgstr ""
+
+#. translators: %d: number of changes.
+#: includes/class-buildwire-nudges.php:199
+msgid "If it saves you time, a short review on WordPress.org helps other people find it. It takes a minute."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:199
+msgid "Leave a review"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:199
+msgid "Maybe later"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:199
+msgid "I already did"
+msgstr ""
+
+#. translators: 1: plugin name, 2: what the add-on covers.
+#: includes/class-buildwire-nudges.php:213
+#, php-format
+msgid "Tools for %1$s"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:215
+msgid "Undo a whole AI session"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:215
+msgid "Roll back everything one chat changed, in one click."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:216
+msgid "Backups before risky changes"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:216
+msgid "Plugin updates, deletes and bulk edits start a backup first."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:217
+msgid "Security scan and limits"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:217
+msgid "Core files checked against WordPress.org, and daily limits for each key."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:221
+msgid "BuildWire Pro, a separate add-on"
+msgstr ""
+
+#. translators: %d: number of changes.
+#: includes/class-buildwire-nudges.php:222
+#, php-format
+msgid "%d changes so far. Your AI app can do more."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:227
+msgid "Everything in BuildWire stays free and unlimited. This window will not open again."
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:228
+msgid "Not now"
+msgstr ""
+
+#: includes/class-buildwire-nudges.php:243
+msgid "Unknown prompt."
 msgstr ""
 
 #. translators: %s: site name.

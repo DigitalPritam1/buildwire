@@ -624,7 +624,7 @@ final class BuildWire_Admin {
 			$rows[] = array( $ok ? 'ok' : 'warn', __( 'OAuth sign-in', 'buildwire' ), $ok ? __( 'Claude.ai can find this site\'s own sign-in screen.', 'buildwire' ) : __( 'The sign-in address did not answer. Re-save Settings, Permalinks, and clear any page cache for /.well-known/ addresses.', 'buildwire' ) );
 		}
 		if ( BuildWire_Clients::is_local() ) {
-			$rows[] = array( 'warn', __( 'Public address', 'buildwire' ), __( 'This site is on a local address. Apps on your computer (Claude Code, Cursor) can connect; cloud apps (Claude.ai, ChatGPT) need the site online or a tunnel with an https address.', 'buildwire' ) );
+			$rows[] = array( 'warn', __( 'Public address', 'buildwire' ), __( 'This site is on a local address. Apps on your computer (Claude Code, Grok Build) can connect; cloud apps (Claude.ai, ChatGPT) need the site online or a tunnel with an https address.', 'buildwire' ) );
 		}
 		$core   = wp_remote_get( rest_url(), $args );
 		$core_c = is_wp_error( $core ) ? 0 : (int) wp_remote_retrieve_response_code( $core );
@@ -1710,7 +1710,7 @@ final class BuildWire_Admin {
 		echo '</ol><a class="bw-wizard__skip" href="' . esc_url( $skip ) . '">' . esc_html__( 'Skip to dashboard', 'buildwire' ) . '</a></header><main class="bw-wizard__body"><p class="bw-eyebrow">' . esc_html( sprintf( __( 'Step %1$d of %2$d', 'buildwire' ), $step, 4 ) ) . '</p>';
 
 		if ( 1 === $step ) {
-			echo '<h1>' . esc_html__( 'Let AI build and manage this site, safely.', 'buildwire' ) . '</h1><p class="bw-lede">' . esc_html__( 'Claude, ChatGPT, Cursor and other AI apps will work on your site through BuildWire. New pages start as drafts, page changes can be undone, and each app gets only the access you give it.', 'buildwire' ) . '</p><ul class="bw-wizard__checks">';
+			echo '<h1>' . esc_html__( 'Let AI build and manage this site, safely.', 'buildwire' ) . '</h1><p class="bw-lede">' . esc_html__( 'Claude, ChatGPT, Grok Build and other AI apps will work on your site through BuildWire. New pages start as drafts, page changes can be undone, and each app gets only the access you give it.', 'buildwire' ) . '</p><ul class="bw-wizard__checks">';
 			echo '<li class="' . ( $adapter ? 'is-ok' : 'is-warn' ) . '">' . wp_kses_post( self::icon( $adapter ? 'yes-alt' : 'warning' ) ) . '<span><strong>' . esc_html__( 'MCP Adapter', 'buildwire' ) . '</strong> ' . esc_html( $adapter ? __( 'Active. It lets AI apps talk to WordPress.', 'buildwire' ) : __( 'Needed. It is the official, free plugin from WordPress.org.', 'buildwire' ) ) . '</span></li>';
 			$overview = BuildWire_Site::overview();
 			$builder  = isset( $overview['builders']['elementor'] ) ? 'Elementor ' . $overview['builders']['elementor']['version'] : __( 'Block editor', 'buildwire' );
