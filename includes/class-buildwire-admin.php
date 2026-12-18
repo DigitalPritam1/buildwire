@@ -1018,31 +1018,41 @@ final class BuildWire_Admin {
 	}
 
 	/**
-	 * "Change access" for one key in the Keys list. Lowering applies at once; Site admin needs the
-	 * same warning and ticked box as a new key, and only shows when the key acts as an administrator.
+	 * "Edit" for one key in the Keys list: rename it and change its access. Lowering applies at
+	 * once; Site admin needs the same warning and ticked box as a new key, and only shows when the
+	 * key acts as an administrator. Levels an add-on does not allow for the key user are left out.
 	 *
 	 * @param array        $key  Key record.
 	 * @param WP_User|bool $user Key user.
 	 */
 	private static function render_key_change( array $key, $user ) {
-		$profiles = BuildWire_Auth::profiles();
-		echo '<details class="bw-keychange"><summary>' . esc_html__( 'Change access', 'buildwire' ) . '</summary>';
+		$all     = BuildWire_Auth::profiles();
+		$choices = BuildWire_Auth::change_choices( $key, true );
+		echo '<details class="bw-keychange"><summary>' . esc_html__( 'Edit name or access', 'buildwire' ) . '</summary>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="bw-form">';
 		wp_nonce_field( 'buildwire_change_key_' . $key['id'] );
-		echo '<input type="hidden" name="action" value="buildwire_change_key" /><input type="hidden" name="key" value="' . esc_attr( $key['id'] ) . '" /><div class="bw-choices">';
-		foreach ( $profiles as $slug => $profile ) {
+		echo '<input type="hidden" name="action" value="buildwire_change_key" /><input type="hidden" name="key" value="' . esc_attr( $key['id'] ) . '" />';
+		echo '<label class="bw-field"><span>' . esc_html__( 'Name', 'buildwire' ) . '</span><input name="key_name" type="text" maxlength="80" value="' . esc_attr( $key['name'] ) . '" required /></label>';
+		echo '<p class="bw-field__label"><strong>' . esc_html__( 'Access', 'buildwire' ) . '</strong></p><div class="bw-choices">';
+		foreach ( $choices as $slug => $profile ) {
 			if ( 'admin' === $slug ) {
 				continue;
 			}
-			echo '<label class="bw-choice"><input type="radio" name="key_profile" value="' . esc_attr( $slug ) . '"' . checked( $key['profile'], $slug, false ) . ' /><span><strong>' . esc_html( $profile['label'] ) . ( $key['profile'] === $slug ? ' <span class="bw-tag">' . esc_html__( 'Now', 'buildwire' ) . '</span>' : '' ) . '</strong><em>' . esc_html( $profile['help'] ) . '</em></span></label>';
+			$now = $key['profile'] === $slug;
+			echo '<label class="bw-choice"><input type="radio" name="key_profile" value="' . esc_attr( $slug ) . '"' . checked( $now, true, false ) . ' /><span><strong>' . esc_html( $profile['label'] ) . ( $now ? ' <span class="bw-tag">' . esc_html__( 'Now', 'buildwire' ) . '</span>' : '' ) . '</strong><em>' . esc_html( $profile['help'] ) . '</em></span></label>';
 		}
-		if ( $user && user_can( $user, 'manage_options' ) ) {
+		if ( isset( $choices['admin'] ) ) {
 			self::render_admin_choice( 'admin' === $key['profile'] );
-		} elseif ( isset( $profiles['admin'] ) ) {
+		} elseif ( isset( $all['admin'] ) && ! ( $user && user_can( $user, 'manage_options' ) ) ) {
 			echo '<p class="bw-muted bw-small">' . esc_html__( 'Site admin is not offered: this key acts as a user who is not an administrator.', 'buildwire' ) . '</p>';
 		}
+		$base    = array_diff_key( $all, array( 'admin' => 1 ) );
+		$limited = (bool) array_diff_key( $base, $choices ) || ! empty( $choices[ $key['profile'] ]['bw_locked'] );
+		if ( $limited ) {
+			echo '<p class="bw-muted bw-small">' . esc_html__( 'Some levels are hidden: an add-on limits what this key\'s user may have.', 'buildwire' ) . '</p>';
+		}
 		echo '</div><p class="bw-muted bw-small">' . esc_html__( 'The app gets the new level on its next request. It does not need to reconnect.', 'buildwire' ) . '</p>';
-		echo '<button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save access', 'buildwire' ) . '</button></form></details>';
+		echo '<button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save', 'buildwire' ) . '</button></form></details>';
 	}
 
 	/**
@@ -1116,14 +1126,17 @@ final class BuildWire_Admin {
 		$id = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';
 		check_admin_referer( 'buildwire_change_key_' . $id );
 		$profile = isset( $_POST['key_profile'] ) ? sanitize_key( wp_unslash( $_POST['key_profile'] ) ) : '';
+		$name    = isset( $_POST['key_name'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['key_name'] ) ) ) : '';
 		$keys    = BuildWire_Auth::keys();
 		if ( ! isset( $keys[ $id ] ) ) {
 			self::back( 'connect', 'key_change_error' );
 		}
-		if ( $profile === $keys[ $id ]['profile'] ) {
+		$renamed = '' !== $name && $name !== $keys[ $id ]['name'];
+		$moved   = '' !== $profile && $profile !== $keys[ $id ]['profile'];
+		if ( ! $renamed && ! $moved ) {
 			self::back( 'connect', 'key_unchanged' );
 		}
-		if ( 'admin' === $profile ) {
+		if ( $moved && 'admin' === $profile ) {
 			// Raising to full site access needs an administrator and a ticked warning, every time.
 			if ( ! current_user_can( 'manage_options' ) || empty( $_POST['confirm_admin'] ) ) {
 				self::back( 'connect', 'admin_confirm_change' );
@@ -1134,8 +1147,13 @@ final class BuildWire_Admin {
 				update_option( BuildWire_Gate::SAFETY_OPTION, $safety );
 			}
 		}
-		$result = BuildWire_Auth::change_profile( $id, $profile );
-		self::back( 'connect', is_wp_error( $result ) ? 'key_change_error' : 'key_changed' );
+		if ( $moved && is_wp_error( BuildWire_Auth::change_profile( $id, $profile ) ) ) {
+			self::back( 'connect', 'key_change_error' );
+		}
+		if ( $renamed && is_wp_error( BuildWire_Auth::rename_key( $id, $name ) ) ) {
+			self::back( 'connect', 'key_change_error' );
+		}
+		self::back( 'connect', $moved ? 'key_changed' : 'key_renamed' );
 	}
 
 	/**
@@ -1425,7 +1443,8 @@ final class BuildWire_Admin {
 			'key_error'    => array( 'warn', __( 'The key couldn\'t be created. The key user must be able to edit pages.', 'buildwire' ) ),
 			'admin_confirm' => array( 'warn', __( 'No key was created. To give full site admin access, tick the box that you understand the risk.', 'buildwire' ) ),
 			'key_changed'  => array( 'ok', __( 'Access changed. The app gets the new level on its next request; it does not need to reconnect.', 'buildwire' ) ),
-			'key_unchanged' => array( 'ok', __( 'That key already has this access. Nothing changed.', 'buildwire' ) ),
+			'key_unchanged' => array( 'ok', __( 'Nothing changed: the name and access are the same as before.', 'buildwire' ) ),
+			'key_renamed'  => array( 'ok', __( 'Key renamed. The app keeps working with the same key.', 'buildwire' ) ),
 			'key_change_error' => array( 'warn', __( 'The access could not be changed. Site admin needs a key that acts as an administrator, and an add-on may limit the levels for that user.', 'buildwire' ) ),
 			'admin_confirm_change' => array( 'warn', __( 'Nothing changed. To give full site admin access, tick the box that you understand the risk.', 'buildwire' ) ),
 			'admin_signin_on' => array( 'ok', __( 'Site admin is now offered when an AI app signs in. Pick it on the sign-in screen only for an app you fully trust.', 'buildwire' ) ),
