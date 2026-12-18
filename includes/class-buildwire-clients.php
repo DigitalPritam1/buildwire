@@ -243,6 +243,9 @@ final class BuildWire_Clients {
 			if ( 'oauth' === $c[1] && $local ) {
 				echo '<p class="bw-warn">' . esc_html__( 'This site is on a local address (such as localhost). Cloud apps cannot reach it. Use a tunnel (for example Cloudflare Tunnel or ngrok) and set the site address to the tunnel\'s https URL, or connect once the site is live.', 'buildwire' ) . '</p>';
 			}
+			if ( 'oauth' === $c[1] ) {
+				BuildWire_Admin::render_oauth_access( 'connect' );
+			}
 			self::code( 'oauth' === $c[1] ? __( 'MCP address', 'buildwire' ) : ( 'command' === $c[1] ? __( 'Terminal', 'buildwire' ) : __( 'Config', 'buildwire' ) ), $c[4] );
 			if ( '' !== $c[5] ) {
 				/* translators: %s: app name. */

@@ -76,6 +76,7 @@ final class BuildWire_Admin {
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_buildwire_create_key', array( __CLASS__, 'create_key' ) );
+		add_action( 'admin_post_buildwire_allow_admin_signin', array( __CLASS__, 'allow_admin_signin' ) );
 		add_action( 'admin_post_buildwire_revoke_key', array( __CLASS__, 'revoke_key' ) );
 		add_action( 'admin_post_buildwire_undo', array( __CLASS__, 'undo' ) );
 		add_action( 'admin_post_buildwire_redo', array( __CLASS__, 'redo' ) );
@@ -960,6 +961,10 @@ final class BuildWire_Admin {
 		if ( 'admin' === $profile ) {
 			// Full access needs an administrator and a ticked warning, every time.
 			if ( ! current_user_can( 'manage_options' ) || empty( $_POST['confirm_admin'] ) ) {
+				if ( ! empty( $_POST['from_wizard'] ) ) {
+					wp_safe_redirect( add_query_arg( array( 'page' => self::SLUG . '-welcome', 'step' => '3', 'notice' => 'admin_confirm', '_bwnav' => wp_create_nonce( 'buildwire_nav' ) ), admin_url( 'admin.php' ) ) );
+					exit;
+				}
 				self::back( 'connect', 'admin_confirm' );
 			}
 			$safety = BuildWire_Gate::safety();
@@ -1012,8 +1017,68 @@ final class BuildWire_Admin {
 	}
 
 	/**
-	 * Revoke a key.
+	 * Access choice for apps that sign in with OAuth (Claude.ai, ChatGPT, Le Chat): the level is
+	 * picked on the sign-in screen, and Site admin is offered there only while "Allow admin
+	 * tools" is on. Administrators can switch it on here, behind the same warning as the key form.
+	 *
+	 * @param string $back   Where to return: connect (Setup screen) or wizard.
+	 * @param string $client App id, to return to the same app in the wizard.
 	 */
+	public static function render_oauth_access( $back = 'connect', $client = '' ) {
+		$all = BuildWire_Auth::profiles();
+		echo '<div class="bw-oauth-access"><p class="bw-oauth-access__h"><strong>' . esc_html__( 'Access for this app', 'buildwire' ) . '</strong></p>';
+		echo '<p class="bw-muted">' . esc_html__( 'You choose it on the sign-in screen after you click Connect in the app: Read only, Build drafts, Edit live pages or Full access. Build drafts is a safe start.', 'buildwire' ) . '</p>';
+		if ( ! isset( $all['admin'] ) || ! current_user_can( 'manage_options' ) ) {
+			echo '</div>';
+			return;
+		}
+		if ( ! empty( BuildWire_Gate::safety()['admin_tools'] ) ) {
+			echo '<p class="bw-muted"><span class="bw-tag bw-tag--danger">' . esc_html( $all['admin']['label'] ) . '</span> ' . esc_html__( 'is offered on the sign-in screen too, because admin tools are on. Pick it only for an app you fully trust. Turn it off on the Safety screen.', 'buildwire' ) . '</p></div>';
+			return;
+		}
+		echo '<details class="bw-oauth-access__admin"><summary>' . esc_html__( 'Allow Site admin on the sign-in screen', 'buildwire' ) . ' <span class="bw-tag bw-tag--danger">' . esc_html__( 'Full access', 'buildwire' ) . '</span></summary>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="bw-caution">';
+		wp_nonce_field( 'buildwire_allow_admin_signin' );
+		echo '<input type="hidden" name="action" value="buildwire_allow_admin_signin" /><input type="hidden" name="back" value="' . esc_attr( 'wizard' === $back ? 'wizard' : 'connect' ) . '" /><input type="hidden" name="client" value="' . esc_attr( sanitize_key( $client ) ) . '" />';
+		echo '<p><strong>' . esc_html__( 'Only for an AI app you fully trust.', 'buildwire' ) . '</strong></p><ul>';
+		foreach ( array(
+			__( 'With Site admin it can install, update and delete plugins and themes, manage users, change settings and run database and file tools.', 'buildwire' ),
+			__( 'Undo covers page changes only. Take a full backup before you start.', 'buildwire' ),
+			__( 'This turns on "Allow admin tools" on the Safety screen. You still pick the level for each app when it signs in, and you can revoke it under Keys.', 'buildwire' ),
+		) as $line ) {
+			echo '<li>' . esc_html( $line ) . '</li>';
+		}
+		echo '</ul><label class="bw-check"><input type="checkbox" name="confirm_admin" value="1" required /> ' . esc_html__( 'I understand the risk and want Site admin offered when an AI app signs in.', 'buildwire' ) . '</label>';
+		echo '<p><button type="submit" class="bw-btn bw-btn--ghost">' . esc_html__( 'Allow Site admin', 'buildwire' ) . '</button></p></form></details></div>';
+	}
+
+	/**
+	 * Turn on "Allow admin tools" from the OAuth access box, after the warning was ticked.
+	 */
+	public static function allow_admin_signin() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
+		}
+		check_admin_referer( 'buildwire_allow_admin_signin' );
+		$back   = isset( $_POST['back'] ) && 'wizard' === $_POST['back'] ? 'wizard' : 'connect';
+		$client = isset( $_POST['client'] ) ? sanitize_key( wp_unslash( $_POST['client'] ) ) : '';
+		$code   = 'admin_signin_on';
+		if ( empty( $_POST['confirm_admin'] ) ) {
+			$code = 'admin_signin_confirm';
+		} else {
+			$safety                = BuildWire_Gate::safety();
+			$safety['admin_tools'] = 1;
+			update_option( BuildWire_Gate::SAFETY_OPTION, $safety );
+		}
+		if ( 'wizard' === $back ) {
+			wp_safe_redirect( add_query_arg( array_filter( array( 'page' => self::SLUG . '-welcome', 'step' => '3', 'client' => $client, 'notice' => $code, '_bwnav' => wp_create_nonce( 'buildwire_nav' ) ) ), admin_url( 'admin.php' ) ) );
+			exit;
+		}
+		self::back( 'connect', $code );
+	}
+
+	/**
+	 * Revoke a key.
 	public static function revoke_key() {
 		if ( ! current_user_can( self::CAP ) ) {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
@@ -1297,6 +1362,8 @@ final class BuildWire_Admin {
 			'key_created'  => array( 'ok', __( 'Key created. Copy it now. It won\'t be shown again.', 'buildwire' ) ),
 			'key_error'    => array( 'warn', __( 'The key couldn\'t be created. The key user must be able to edit pages.', 'buildwire' ) ),
 			'admin_confirm' => array( 'warn', __( 'No key was created. To give full site admin access, tick the box that you understand the risk.', 'buildwire' ) ),
+			'admin_signin_on' => array( 'ok', __( 'Site admin is now offered when an AI app signs in. Pick it on the sign-in screen only for an app you fully trust.', 'buildwire' ) ),
+			'admin_signin_confirm' => array( 'warn', __( 'Nothing changed. To offer Site admin on the sign-in screen, tick the box that you understand the risk.', 'buildwire' ) ),
 			'key_revoked'  => array( 'ok', __( 'Key revoked. Clients using it are disconnected.', 'buildwire' ) ),
 			'undone'       => array( 'ok', __( 'Change undone. The undo is in the log too, so you can reverse it.', 'buildwire' ) ),
 			'undo_error'   => array( 'warn', __( 'That change couldn\'t be undone. Its snapshot may have expired.', 'buildwire' ) ),
@@ -1724,10 +1791,17 @@ final class BuildWire_Admin {
 		);
 		echo '<div class="wrap bw-app bw-wizard"><header class="bw-wizard__top">' . wp_kses_post( self::mark() ) . '<strong>' . esc_html__( 'BuildWire', 'buildwire' ) . '</strong><ol class="bw-wizard__steps">';
 		foreach ( $steps as $n => $label ) {
-			echo '<li class="' . ( $n === $step ? 'is-current' : ( $n < $step ? 'is-done' : '' ) ) . '"><span>' . esc_html( (string) $n ) . '</span>' . esc_html( $label ) . '</li>';
+			$inner = '<span>' . esc_html( (string) $n ) . '</span>' . esc_html( $label );
+			if ( $n < $step ) {
+				// Steps already done stay clickable, so a click on Next by mistake is easy to undo.
+				/* translators: %s: step name. */
+				$inner = '<a href="' . esc_url( $goto( $n ) ) . '" title="' . esc_attr( sprintf( __( 'Back to: %s', 'buildwire' ), $label ) ) . '">' . $inner . '</a>';
+			}
+			echo '<li class="' . ( $n === $step ? 'is-current' : ( $n < $step ? 'is-done' : '' ) ) . '"' . ( $n === $step ? ' aria-current="step"' : '' ) . '>' . $inner . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
 		}
 		/* translators: 1: step, 2: total. */
-		echo '</ol><a class="bw-wizard__skip" href="' . esc_url( $skip ) . '">' . esc_html__( 'Skip to dashboard', 'buildwire' ) . '</a></header><main class="bw-wizard__body"><p class="bw-eyebrow">' . esc_html( sprintf( __( 'Step %1$d of %2$d', 'buildwire' ), $step, 4 ) ) . '</p>';
+		echo '</ol><a class="bw-wizard__skip" href="' . esc_url( $skip ) . '">' . esc_html__( 'Skip to dashboard', 'buildwire' ) . '</a></header><main class="bw-wizard__body"><p class="bw-eyebrow">' . ( $step > 1 ? '<a class="bw-wizard__back" href="' . esc_url( $goto( $step - 1 ) ) . '">' . esc_html__( 'Back', 'buildwire' ) . '</a>' : '' ) . esc_html( sprintf( __( 'Step %1$d of %2$d', 'buildwire' ), $step, 4 ) ) . '</p>';
+		self::notice();
 
 		if ( 1 === $step ) {
 			echo '<h1>' . esc_html__( 'Let AI build and manage this site, safely.', 'buildwire' ) . '</h1><p class="bw-lede">' . esc_html__( 'Claude, ChatGPT, Grok Build and other AI apps will work on your site through BuildWire. New pages start as drafts, page changes can be undone, and each app gets only the access you give it.', 'buildwire' ) . '</p><ul class="bw-wizard__checks">';
@@ -1787,6 +1861,9 @@ final class BuildWire_Admin {
 				echo '</ol>';
 				if ( 'oauth' === $c[1] && BuildWire_Clients::is_local() ) {
 					echo '<p class="bw-warn">' . esc_html__( 'This site is on a local address. Cloud apps cannot reach it until it is online or behind a tunnel with an https address.', 'buildwire' ) . '</p>';
+				}
+				if ( 'oauth' === $c[1] ) {
+					self::render_oauth_access( 'wizard', $client );
 				}
 				echo '<div class="bw-code"><div class="bw-code__head"><span class="bw-mono">' . esc_html( 'oauth' === $c[1] ? __( 'MCP address', 'buildwire' ) : __( 'Config', 'buildwire' ) ) . '</span><button type="button" class="bw-btn bw-btn--ghost bw-copy">' . esc_html__( 'Copy', 'buildwire' ) . '</button></div><pre><code>' . esc_html( $c[4] ) . '</code></pre></div>';
 				echo '<div class="bw-wizard__actions"><a class="bw-btn bw-btn--primary bw-btn--lg" href="' . esc_url( $goto( 4 ) ) . '">' . esc_html__( 'I have added it', 'buildwire' ) . '</a><a class="bw-btn bw-btn--ghost" href="' . esc_url( $goto( 2 ) ) . '">' . esc_html__( 'Pick another app', 'buildwire' ) . '</a></div>';

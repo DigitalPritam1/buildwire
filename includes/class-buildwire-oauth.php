@@ -678,6 +678,11 @@ final class BuildWire_OAuth {
 		foreach ( $choices as $slug => $profile ) {
 			$body .= '<label class="bwo-choice"><input type="radio" name="profile" value="' . esc_attr( $slug ) . '"' . checked( $default, $slug, false ) . '><span><strong>' . esc_html( $profile['label'] ) . ( 'draft' === $slug ? ' <em>' . esc_html__( 'Recommended', 'buildwire' ) . '</em>' : '' ) . '</strong><small>' . esc_html( $profile['help'] ) . '</small></span></label>';
 		}
+		$all = BuildWire_Auth::profiles();
+		if ( isset( $all['admin'] ) && ! isset( $choices['admin'] ) && empty( BuildWire_Gate::safety()['admin_tools'] ) && user_can( $user, 'manage_options' ) ) {
+			/* translators: %s: Site admin level label. */
+			$body .= '<p class="bwo-note">' . esc_html( sprintf( __( '%s is not offered because admin tools are off. To give an app full site admin access, open BuildWire, Setup in wp-admin and allow it there first.', 'buildwire' ), $all['admin']['label'] ) ) . '</p>';
+		}
 		$body .= '</fieldset><div class="bwo-actions"><button type="submit" name="decision" value="allow" class="bwo-btn bwo-btn--allow">' . esc_html__( 'Allow', 'buildwire' ) . '</button><button type="submit" name="decision" value="deny" class="bwo-btn bwo-btn--deny">' . esc_html__( 'Deny', 'buildwire' ) . '</button></div></form>';
 		$body .= '<p class="bwo-who">' . sprintf(
 			/* translators: %s: user name. */
