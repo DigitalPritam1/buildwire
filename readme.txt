@@ -14,6 +14,10 @@ Free MCP server: Claude, ChatGPT and other AI apps build Elementor and block pag
 
 **BuildWire** is a free WordPress MCP server (Model Context Protocol) and AI page builder. It connects Claude, ChatGPT, Cursor and any other MCP client or AI agent to your WordPress site so they can build and edit real pages in the builder you already use: **Elementor** (classic containers or the new atomic editor) or the **block editor** (core blocks, **Kadence Blocks** or **GenerateBlocks**).
 
+Watch the two-minute demo:
+
+https://www.youtube.com/watch?v=PKTHJ5fCPEE
+
 [Try BuildWire in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/DigitalPritam1/buildwire/main/.wordpress-org/blueprints/blueprint.json): a temporary WordPress site in your browser with BuildWire from WordPress.org, the MCP Adapter and a sample page built by BuildWire. Source code: [github.com/DigitalPritam1/buildwire](https://github.com/DigitalPritam1/buildwire).
 
 Every page an AI builds is a normal, fully editable page made of native containers, widgets and blocks. No HTML widgets, no shortcodes, no lock-in. Open it in Elementor or the block editor and keep editing by hand.
