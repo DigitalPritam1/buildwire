@@ -78,6 +78,7 @@ final class BuildWire_Admin {
 		add_action( 'admin_post_buildwire_create_key', array( __CLASS__, 'create_key' ) );
 		add_action( 'admin_post_buildwire_allow_admin_signin', array( __CLASS__, 'allow_admin_signin' ) );
 		add_action( 'admin_post_buildwire_revoke_key', array( __CLASS__, 'revoke_key' ) );
+		add_action( 'admin_post_buildwire_change_key', array( __CLASS__, 'change_key' ) );
 		add_action( 'admin_post_buildwire_undo', array( __CLASS__, 'undo' ) );
 		add_action( 'admin_post_buildwire_redo', array( __CLASS__, 'redo' ) );
 		add_action( 'admin_post_buildwire_hide_addon_note', array( __CLASS__, 'hide_addon_note' ) );
@@ -994,13 +995,13 @@ final class BuildWire_Admin {
 	 * The "Site admin" choice on the key forms, with a warning and a box to tick. Choosing it turns
 	 * on "Allow admin tools" on the Safety screen. Administrators only.
 	 */
-	private static function render_admin_choice() {
+	private static function render_admin_choice( $checked = false ) {
 		$all = BuildWire_Auth::profiles();
 		if ( ! isset( $all['admin'] ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		$on = ! empty( BuildWire_Gate::safety()['admin_tools'] );
-		echo '<label class="bw-choice bw-choice--admin"><input type="radio" name="key_profile" value="admin" data-bw-admin-pick /><span><strong>' . esc_html( $all['admin']['label'] ) . ' <span class="bw-tag bw-tag--danger">' . esc_html__( 'Full access', 'buildwire' ) . '</span></strong><em>' . esc_html__( 'Full access plus site administration: plugins, themes, users, settings and maintenance.', 'buildwire' ) . '</em></span></label>';
+		echo '<label class="bw-choice bw-choice--admin"><input type="radio" name="key_profile" value="admin"' . ( $checked ? ' checked' : ' data-bw-admin-pick' ) . ' /><span><strong>' . esc_html( $all['admin']['label'] ) . ' <span class="bw-tag bw-tag--danger">' . esc_html__( 'Full access', 'buildwire' ) . '</span></strong><em>' . esc_html__( 'Full access plus site administration: plugins, themes, users, settings and maintenance.', 'buildwire' ) . '</em></span></label>';
 		echo '<div class="bw-caution" data-bw-admin-caution hidden><p><strong>' . esc_html__( 'Only for an AI app you fully trust.', 'buildwire' ) . '</strong></p><ul>';
 		foreach ( array(
 			__( 'It can install, update and delete plugins and themes, manage users, change settings and run database and file tools.', 'buildwire' ),
@@ -1014,6 +1015,34 @@ final class BuildWire_Admin {
 			echo '<p class="bw-muted bw-small">' . esc_html__( 'This also turns on "Allow admin tools" on the Safety screen. You can turn it off there.', 'buildwire' ) . '</p>';
 		}
 		echo '<label class="bw-check"><input type="checkbox" name="confirm_admin" value="1" data-bw-admin-confirm /> ' . esc_html__( 'I understand the risk and want to give this app full site admin access.', 'buildwire' ) . '</label></div>';
+	}
+
+	/**
+	 * "Change access" for one key in the Keys list. Lowering applies at once; Site admin needs the
+	 * same warning and ticked box as a new key, and only shows when the key acts as an administrator.
+	 *
+	 * @param array        $key  Key record.
+	 * @param WP_User|bool $user Key user.
+	 */
+	private static function render_key_change( array $key, $user ) {
+		$profiles = BuildWire_Auth::profiles();
+		echo '<details class="bw-keychange"><summary>' . esc_html__( 'Change access', 'buildwire' ) . '</summary>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="bw-form">';
+		wp_nonce_field( 'buildwire_change_key_' . $key['id'] );
+		echo '<input type="hidden" name="action" value="buildwire_change_key" /><input type="hidden" name="key" value="' . esc_attr( $key['id'] ) . '" /><div class="bw-choices">';
+		foreach ( $profiles as $slug => $profile ) {
+			if ( 'admin' === $slug ) {
+				continue;
+			}
+			echo '<label class="bw-choice"><input type="radio" name="key_profile" value="' . esc_attr( $slug ) . '"' . checked( $key['profile'], $slug, false ) . ' /><span><strong>' . esc_html( $profile['label'] ) . ( $key['profile'] === $slug ? ' <span class="bw-tag">' . esc_html__( 'Now', 'buildwire' ) . '</span>' : '' ) . '</strong><em>' . esc_html( $profile['help'] ) . '</em></span></label>';
+		}
+		if ( $user && user_can( $user, 'manage_options' ) ) {
+			self::render_admin_choice( 'admin' === $key['profile'] );
+		} elseif ( isset( $profiles['admin'] ) ) {
+			echo '<p class="bw-muted bw-small">' . esc_html__( 'Site admin is not offered: this key acts as a user who is not an administrator.', 'buildwire' ) . '</p>';
+		}
+		echo '</div><p class="bw-muted bw-small">' . esc_html__( 'The app gets the new level on its next request. It does not need to reconnect.', 'buildwire' ) . '</p>';
+		echo '<button type="submit" class="bw-btn bw-btn--primary">' . esc_html__( 'Save access', 'buildwire' ) . '</button></form></details>';
 	}
 
 	/**
@@ -1078,7 +1107,40 @@ final class BuildWire_Admin {
 	}
 
 	/**
+	 * Change the access level of a key from the Keys list.
+	 */
+	public static function change_key() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
+		}
+		$id = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';
+		check_admin_referer( 'buildwire_change_key_' . $id );
+		$profile = isset( $_POST['key_profile'] ) ? sanitize_key( wp_unslash( $_POST['key_profile'] ) ) : '';
+		$keys    = BuildWire_Auth::keys();
+		if ( ! isset( $keys[ $id ] ) ) {
+			self::back( 'connect', 'key_change_error' );
+		}
+		if ( $profile === $keys[ $id ]['profile'] ) {
+			self::back( 'connect', 'key_unchanged' );
+		}
+		if ( 'admin' === $profile ) {
+			// Raising to full site access needs an administrator and a ticked warning, every time.
+			if ( ! current_user_can( 'manage_options' ) || empty( $_POST['confirm_admin'] ) ) {
+				self::back( 'connect', 'admin_confirm_change' );
+			}
+			$safety = BuildWire_Gate::safety();
+			if ( empty( $safety['admin_tools'] ) ) {
+				$safety['admin_tools'] = 1;
+				update_option( BuildWire_Gate::SAFETY_OPTION, $safety );
+			}
+		}
+		$result = BuildWire_Auth::change_profile( $id, $profile );
+		self::back( 'connect', is_wp_error( $result ) ? 'key_change_error' : 'key_changed' );
+	}
+
+	/**
 	 * Revoke a key.
+	 */
 	public static function revoke_key() {
 		if ( ! current_user_can( self::CAP ) ) {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'buildwire' ) );
@@ -1362,6 +1424,10 @@ final class BuildWire_Admin {
 			'key_created'  => array( 'ok', __( 'Key created. Copy it now. It won\'t be shown again.', 'buildwire' ) ),
 			'key_error'    => array( 'warn', __( 'The key couldn\'t be created. The key user must be able to edit pages.', 'buildwire' ) ),
 			'admin_confirm' => array( 'warn', __( 'No key was created. To give full site admin access, tick the box that you understand the risk.', 'buildwire' ) ),
+			'key_changed'  => array( 'ok', __( 'Access changed. The app gets the new level on its next request; it does not need to reconnect.', 'buildwire' ) ),
+			'key_unchanged' => array( 'ok', __( 'That key already has this access. Nothing changed.', 'buildwire' ) ),
+			'key_change_error' => array( 'warn', __( 'The access could not be changed. Site admin needs a key that acts as an administrator, and an add-on may limit the levels for that user.', 'buildwire' ) ),
+			'admin_confirm_change' => array( 'warn', __( 'Nothing changed. To give full site admin access, tick the box that you understand the risk.', 'buildwire' ) ),
 			'admin_signin_on' => array( 'ok', __( 'Site admin is now offered when an AI app signs in. Pick it on the sign-in screen only for an app you fully trust.', 'buildwire' ) ),
 			'admin_signin_confirm' => array( 'warn', __( 'Nothing changed. To offer Site admin on the sign-in screen, tick the box that you understand the risk.', 'buildwire' ) ),
 			'key_revoked'  => array( 'ok', __( 'Key revoked. Clients using it are disconnected.', 'buildwire' ) ),
@@ -1573,7 +1639,9 @@ final class BuildWire_Admin {
 				);
 				$meta   = ( $user ? $user->user_login : '?' ) . ' · ' . ( $key['last_used'] ? sprintf( /* translators: %s: time. */ __( 'used %s ago', 'buildwire' ), human_time_diff( $key['last_used'] ) ) : __( 'never used', 'buildwire' ) );
 				$label  = isset( $profiles[ $key['profile'] ] ) ? $profiles[ $key['profile'] ]['label'] : $key['profile'];
-				echo '<li><span class="bw-avatar" aria-hidden="true">' . esc_html( strtoupper( substr( (string) $key['name'], 0, 1 ) ) ) . '</span><div><strong>' . esc_html( $key['name'] ) . '</strong><span class="bw-muted"><span class="bw-tag">' . esc_html( $label ) . '</span> ' . esc_html( $meta ) . ( $key['pages'] ? ' · ' . esc_html__( 'pages', 'buildwire' ) . ' ' . esc_html( implode( ', ', $key['pages'] ) ) : '' ) . '</span></div><a class="bw-btn bw-btn--ghost bw-btn--danger" href="' . esc_url( $revoke ) . '">' . esc_html__( 'Revoke', 'buildwire' ) . '</a></li>';
+				echo '<li class="bw-keyrow"><span class="bw-avatar" aria-hidden="true">' . esc_html( strtoupper( substr( (string) $key['name'], 0, 1 ) ) ) . '</span><div><strong>' . esc_html( $key['name'] ) . '</strong><span class="bw-muted"><span class="bw-tag' . ( 'admin' === $key['profile'] ? ' bw-tag--danger' : '' ) . '">' . esc_html( $label ) . '</span> ' . esc_html( $meta ) . ( $key['pages'] ? ' · ' . esc_html__( 'pages', 'buildwire' ) . ' ' . esc_html( implode( ', ', $key['pages'] ) ) : '' ) . '</span></div><a class="bw-btn bw-btn--ghost bw-btn--danger" href="' . esc_url( $revoke ) . '">' . esc_html__( 'Revoke', 'buildwire' ) . '</a>';
+				self::render_key_change( $key, $user );
+				echo '</li>';
 			}
 			echo '</ul>';
 		}

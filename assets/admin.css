@@ -444,3 +444,10 @@
 .bw-app .bw-caution .bw-check input{margin-top:2px}
 .bw-app a.bw-modal__close{text-decoration:none}
 .bw-modal--pro .bw-modal__box>.bw-muted{margin:14px 0 0}
+
+.bw-app .bw-keyrow{flex-wrap:wrap}
+.bw-app .bw-keychange{flex-basis:100%;margin:6px 0 0 44px}
+.bw-app .bw-keychange summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13px}
+.bw-app .bw-keychange .bw-form{margin-top:10px}
+.bw-app .bw-keychange li{display:list-item;border:0;padding:2px 0;margin:0}
+.bw-app .bw-keychange .bw-caution ul{margin:6px 0 8px 18px}

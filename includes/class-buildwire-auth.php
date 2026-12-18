@@ -250,6 +250,44 @@ final class BuildWire_Auth {
 	}
 
 	/**
+	 * Change the access level of an existing key. The key keeps acting as the same user, so the
+	 * same rules as a new key apply: Site admin needs an administrator key user and admin tools on,
+	 * and add-ons can narrow the levels through buildwire_grantable_profiles (context "change").
+	 * The new level applies from the app's next request; the app does not need to reconnect.
+	 *
+	 * @param string $id      Key id.
+	 * @param string $profile New profile slug.
+	 * @return true|WP_Error
+	 */
+	public static function change_profile( $id, $profile ) {
+		$keys = self::keys();
+		if ( ! isset( $keys[ $id ] ) ) {
+			return BuildWire_Util::error( 'bad_key', __( 'That key no longer exists.', 'buildwire' ) );
+		}
+		$profiles = self::profiles();
+		if ( ! isset( $profiles[ $profile ] ) ) {
+			return BuildWire_Util::error( 'bad_profile', __( 'Unknown permission profile.', 'buildwire' ) );
+		}
+		$user = get_userdata( (int) $keys[ $id ]['user_id'] );
+		if ( ! $user || ! user_can( $user, 'edit_pages' ) ) {
+			return BuildWire_Util::error( 'bad_user', __( 'The key user must be able to edit pages.', 'buildwire' ) );
+		}
+		if ( 'admin' === $profile && ( empty( BuildWire_Gate::safety()['admin_tools'] ) || ! user_can( $user, 'manage_options' ) ) ) {
+			return BuildWire_Util::error( 'bad_profile', __( 'Site admin keys need an administrator and admin tools turned on under BuildWire, Safety.', 'buildwire' ) );
+		}
+		/** This filter is documented in includes/class-buildwire-auth.php (grantable_profiles). */
+		$allowed = apply_filters( 'buildwire_grantable_profiles', $profiles, (int) $user->ID, 'change' );
+		if ( ! is_array( $allowed ) || ! isset( $allowed[ $profile ] ) ) {
+			return BuildWire_Util::error( 'bad_profile', __( 'That level is not allowed for this key\'s user.', 'buildwire' ) );
+		}
+		$keys[ $id ]['profile']         = $profile;
+		$keys[ $id ]['profile_changed'] = time();
+		$keys[ $id ]['changed_by']      = get_current_user_id();
+		update_option( self::OPTION, $keys, false );
+		return true;
+	}
+
+	/**
 	 * Delete a key.
 	 *
 	 * @param string $id Key id.
