@@ -262,6 +262,10 @@ Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openve
 * Fixed: HTML parsing in inspect-page, design audits and write-post no longer switches on or clears libxml's error list, which crashed some PHP 7.4 WebAssembly builds (such as WordPress Playground). Results are unchanged.
 * Changed: Cursor is now listed as Grok Build, its new name. Search still finds it by "cursor", and existing setups keep working.
 * Changed: an undo or redo refused by an add-on shows the add-on's reason on the Activity screen.
+* New: Claude.ai, ChatGPT and Le Chat (apps that sign in instead of using a key) show an Access box on the Setup screen and in the setup wizard. An administrator can allow Site admin on the sign-in screen there, after the same warning and ticked box.
+* New: the sign-in screen tells an administrator why Site admin is not offered and where to allow it.
+* New: the setup wizard has a Back link, and steps you have done are clickable, so a click on Next by mistake is easy to undo. Messages now show inside the wizard.
+* New: filters for add-ons to hide BuildWire notices from chosen administrators (buildwire_admin_visible) and to rename the server AI apps see (buildwire_server_name). The sign-in resource name follows the sign-in screen name.
 
 = 1.3.0 =
 * New: 440 new tools, 474 in all, in 24 toolsets: blocks, Elementor, design audits and fixes, media, fonts, content, taxonomies, comments, menus, widgets, search, users, settings, admin screens, plugins, themes, updates, cron, cache, health, database and files.
