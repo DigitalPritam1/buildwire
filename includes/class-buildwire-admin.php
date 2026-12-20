@@ -2385,7 +2385,7 @@ final class BuildWire_Admin {
 		foreach ( $benefits as $item ) {
 			echo '<li><span class="dashicons dashicons-' . esc_attr( $item[0] ) . '" aria-hidden="true"></span>' . esc_html( $item[1] ) . '</li>';
 		}
-		echo '</ul><a class="bw-btn bw-btn--primary bw-pro-card__cta" href="' . esc_url( 'https://www.readymadewp.com/buildwire-pro/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'See BuildWire Pro', 'buildwire' ) . '</a>';
+		echo '</ul><a class="bw-btn bw-btn--primary bw-pro-card__cta" href="' . esc_url( class_exists( 'BuildWire_Nudges' ) ? BuildWire_Nudges::PRO_URL : 'https://buildwire.in/pro/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'See BuildWire Pro', 'buildwire' ) . '</a>';
 		echo '<p class="bw-pro-card__foot"><span>' . esc_html__( 'Separate paid plugin. BuildWire stays free and unlimited.', 'buildwire' ) . '</span><a href="' . esc_url( $hide ) . '">' . esc_html__( 'Hide', 'buildwire' ) . '</a></p></section>';
 	}
 

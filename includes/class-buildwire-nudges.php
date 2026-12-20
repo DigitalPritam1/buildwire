@@ -18,7 +18,7 @@ class BuildWire_Nudges {
 	const META       = 'buildwire_nudges';
 	const SINCE      = 'buildwire_since';
 	const REVIEW_URL = 'https://wordpress.org/support/plugin/buildwire/reviews/#new-post';
-	const PRO_URL    = 'https://www.readymadewp.com/buildwire-pro/';
+	const PRO_URL    = 'https://buildwire.in/pro/';
 
 	/**
 	 * When each prompt becomes due: days since BuildWire was first used, and changes made by AI apps.
@@ -255,7 +255,7 @@ class BuildWire_Nudges {
 			add_filter(
 				'allowed_redirect_hosts',
 				static function ( $hosts ) {
-					return array_merge( $hosts, array( 'wordpress.org', 'www.readymadewp.com' ) );
+					return array_merge( $hosts, array( 'wordpress.org', 'buildwire.in' ) );
 				}
 			);
 			wp_safe_redirect( $target );
