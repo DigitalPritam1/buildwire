@@ -4,7 +4,7 @@ Tags: mcp, ai, elementor, page builder, block editor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,11 @@ Free MCP server: Claude, ChatGPT and other AI apps build Elementor and block pag
 
 == Description ==
 
-**BuildWire** is a free WordPress MCP server (Model Context Protocol) and AI page builder. It connects Claude, ChatGPT, Cursor and any other MCP client or AI agent to your WordPress site so they can build and edit real pages in the builder you already use: **Elementor** (classic containers or the new atomic editor) or the **block editor** (core blocks, **Kadence Blocks** or **GenerateBlocks**).
+**BuildWire** is a free WordPress MCP server (Model Context Protocol) and AI page builder. It connects Claude, ChatGPT, Grok Build (formerly Cursor) and any other MCP client or AI agent to your WordPress site so they can build and edit real pages in the builder you already use: **Elementor** (classic containers or the new atomic editor) or the **block editor** (core blocks, **Kadence Blocks** or **GenerateBlocks**).
+
+Watch the two-minute demo:
+
+https://www.youtube.com/watch?v=PKTHJ5fCPEE
 
 Watch the two-minute demo:
 
@@ -75,13 +79,13 @@ BuildWire 1.3.0 is an all-in-one WordPress MCP server. Page building stays its c
 * Elementor atomic editor (v4) elements: div block, flexbox, heading, paragraph, button, image
 * Block editor with core blocks, Kadence Blocks 3.x, GenerateBlocks 2.x
 * Block themes and classic themes, including Kadence, GeneratePress, Astra, Hello Elementor
-* ChatGPT (custom MCP server), Claude.ai custom connectors, Claude Code, Claude Desktop, Cursor, Windsurf, VS Code, and other MCP clients
+* ChatGPT (custom MCP server), Claude.ai custom connectors, Claude Code, Claude Desktop, Grok Build, Windsurf, VS Code, and other MCP clients
 
 = Quick start =
 
 1. Install and activate BuildWire. A short setup opens: one click installs the free **MCP Adapter** from WordPress.org, you pick your AI app from 16, get its exact config, and the last step turns green when your app makes its first call.
 2. **Claude.ai or ChatGPT:** paste your MCP endpoint as a custom connector (see Connect your AI app below). Sign in to your site, pick a permission and click Allow.
-3. **Claude Code, Cursor and others:** create a key in BuildWire > Setup and copy the ready-made command, for example:
+3. **Claude Code, Grok Build and others:** create a key in BuildWire > Setup and copy the ready-made command, for example:
    `claude mcp add --transport http buildwire https://your-site.com/wp-json/buildwire/mcp --header "Authorization: Bearer YOUR_KEY"`
 4. The setup page turns green as each step completes, and its site check tests HTTPS, permalinks, the endpoint, the Authorization header and the sign-in addresses.
 5. Ask: "Use BuildWire to read my design tokens, then build a draft home page for my bakery and give me the preview link."
@@ -93,7 +97,7 @@ Your MCP endpoint is `https://your-site.com/wp-json/buildwire/mcp`. BuildWire > 
 * **ChatGPT:** open Plugins, Add, Add custom MCP server. Paste the endpoint, keep Authentication on OAuth, then sign in to your site and click Allow.
 * **Claude.ai:** Settings, Connectors, Add custom connector. Paste the endpoint, click Connect, sign in and click Allow.
 * **Claude Code:** `claude mcp add --transport http buildwire https://your-site.com/wp-json/buildwire/mcp --header "Authorization: Bearer YOUR_KEY"`
-* **Claude Desktop, Cursor and Windsurf:** add a server to the app's JSON config that runs `npx mcp-remote` with the endpoint and an `Authorization: Bearer YOUR_KEY` header. BuildWire > Setup gives the exact JSON.
+* **Claude Desktop, Grok Build and Windsurf:** add a server to the app's JSON config that runs `npx mcp-remote` with the endpoint and an `Authorization: Bearer YOUR_KEY` header. BuildWire > Setup gives the exact JSON.
 * **VS Code and other clients:** add an HTTP MCP server with the endpoint and the same Authorization header.
 
 Each app gets its own key, so you can see its changes in the activity log and revoke it on its own. A Read only key only lists the tools that read.
@@ -115,9 +119,20 @@ BuildWire never phones home, has no licence check and does no tracking. It conta
 * **search-images** sends the search words to Openverse (api.openverse.org), the openly licensed media search run by WordPress.org. Terms: https://docs.openverse.org/terms_of_service.html, privacy: https://wordpress.org/about/privacy/
 * **Admin tools** (only with a Site admin key and admin tools switched on): search-wporg-plugins, install-plugin, rollback-plugin, search-wporg-themes and install-theme call the WordPress.org API (api.wordpress.org) and download from downloads.wordpress.org; check-updates, update-plugin, update-theme, update-core and update-translations use WordPress's own update checks; verify-plugin-checksums downloads that plugin's checksum file from downloads.wordpress.org. loopback-test, rest-api-status, wp-cron-status, page-cache-detect and the site check request your own site only. WordPress.org privacy: https://wordpress.org/about/privacy/
 * **Claude Desktop extension** (optional download from BuildWire, Setup): a small Node.js bridge that runs on your computer inside Claude Desktop and sends requests only to the site address you enter, with your BuildWire key. It contacts no other service.
+* **Open in Claude / Open in ChatGPT** links next to the example prompts are plain links. Only when you click one does your browser open claude.ai or chatgpt.com in a new tab with that example prompt filled in; BuildWire itself sends nothing. Anthropic privacy: https://www.anthropic.com/legal/privacy, OpenAI privacy: https://openai.com/policies/privacy-policy/
 * **OAuth sign-in**: when an app identifies itself with a client metadata URL (Claude.ai and ChatGPT do), BuildWire fetches that public document from the address the app gives, at most once a day per app and only after a signed-in editor opens the sign-in screen, to read the app's name and return addresses. The request carries no data about your site or users. Anthropic privacy: https://www.anthropic.com/legal/privacy, OpenAI privacy: https://openai.com/policies/privacy-policy/
 
 BuildWire stores connection key hashes, settings, page snapshots, font files and image credits on your own site. Shared preview links expire and are not indexed. Uninstalling removes BuildWire's data; pages you built stay.
+
+= BuildWire Pro (separate paid add-on) =
+
+BuildWire is complete on its own: every tool, screen and setting described here is free, with no limits and no account. BuildWire Pro is a separate, paid plugin from the same developer that adds more tools on the same connection, such as WooCommerce, forms and CRM, LMS and membership sites, client reports and approval, session undo, backups before risky actions and a security scan. It is not sold or unlocked through this plugin, and nothing in BuildWire is disabled or held back for it. This plugin contains no licensing or payment code and never contacts a licence server; BuildWire Pro handles its own licence and updates through Freemius once you install it. Details: https://buildwire.in/pro/
+
+Where you will see it: a small BuildWire Pro card on the Setup, Logs and Settings screens ("Hide" removes it), and, after you have used BuildWire for a while, at most one short note on the Dashboard and one window on BuildWire's own screens, each shown once and dismissible. Only administrators see them, never more than one a day, and none of them appear once the add-on is active. Your AI app is also told, in one line of its instructions, that the add-on covers WooCommerce, forms, courses, client reports, session undo and backups, so it can mention it when you ask for one of those; it never mentions it otherwise. Turn that off with "Let AI apps mention BuildWire Pro" in Settings. None of this sends anything anywhere.
+
+= For developers =
+
+BuildWire has documented actions and filters for add-ons: change history (buildwire_change_recorded, buildwire_allow_change, buildwire_before_change), permissions (buildwire_ability_permission, buildwire_grantable_profiles, buildwire_oauth_key_profile, buildwire_oauth_brand), the request log (buildwire_log_refusal, buildwire_call_logged) and the admin screens (tabs, header chips, Tools groups, Activity columns and row actions). The full list with parameters and examples: https://github.com/DigitalPritam1/buildwire/blob/main/DEVELOPERS.md
 
 = More free plugins from the same developer =
 
@@ -128,7 +143,7 @@ BuildWire stores connection key hashes, settings, page snapshots, font files and
 
 1. In wp-admin go to Plugins > Add New, search for BuildWire, then click Install Now and Activate. The BuildWire setup screen opens.
 2. Click "Install and activate MCP Adapter". BuildWire installs the free, official MCP Adapter plugin from WordPress.org and activates it.
-3. Connect your AI app: paste the MCP endpoint into Claude.ai or ChatGPT, or create a key for Claude Code, Cursor and other clients.
+3. Connect your AI app: paste the MCP endpoint into Claude.ai or ChatGPT, or create a key for Claude Code, Grok Build and other clients.
 
 Requirements: WordPress 6.9 or newer (for the Abilities API), PHP 7.4 or newer, the MCP Adapter plugin (installed from the setup screen), and HTTPS for remote AI clients.
 
@@ -176,7 +191,7 @@ Yes. There is no limit on pages, edits or AI actions, and no account.
 
 = Which AI clients work? =
 
-Any client that speaks the Model Context Protocol over HTTP: ChatGPT, Claude.ai custom connectors, Claude Code, Claude Desktop (through mcp-remote), Cursor, Windsurf, VS Code and other AI agents.
+Any client that speaks the Model Context Protocol over HTTP: ChatGPT, Claude.ai custom connectors, Claude Code, Claude Desktop (through mcp-remote), Grok Build, Windsurf, VS Code and other AI agents.
 
 = Does it work without Elementor? =
 
@@ -212,7 +227,15 @@ Block themes have no PHP header or footer, so Elementor's "Header and Footer" te
 
 = Does it support Elementor Pro widgets, WooCommerce or Theme Builder templates? =
 
-Elementor Pro widgets that are installed on your site can be written with the raw Elementor tools. WooCommerce and Theme Builder templates are not covered.
+Elementor Pro widgets that are installed on your site can be written with the raw Elementor tools. WooCommerce and Theme Builder templates are not covered by BuildWire; the separate BuildWire Pro add-on has tools for WooCommerce.
+
+= Can I give an AI app full admin access? =
+
+Yes, if you trust it fully. When you create a key on the Setup screen or in the setup wizard, choose "Site admin", read the warning and tick the box. That key can then manage plugins, themes, users, settings, the database and files, and BuildWire turns on "Allow admin tools" on the Safety screen for you. Undo covers page changes only, so take a full backup first. You can revoke the key or turn admin tools off at any time.
+
+= Will BuildWire ask me for a review? =
+
+Once, after about two weeks and ten changes by your AI apps, an administrator sees a short note with "Leave a review", "Maybe later" (asks again in 30 days) and "I already did". Nothing is tracked.
 
 == Screenshots ==
 
@@ -223,14 +246,35 @@ Elementor Pro widgets that are installed on your site can be written with the ra
 5. Safety: read-only mode, the admin tools switch (off by default) and the key levels.
 6. Logs: every request with its app, result and speed, for 24 hours, 7 days or 30 days.
 7. Claude.ai and ChatGPT sign in on your own site: pick what the app may do, then Allow or Deny.
-8. Activity log with one-click undo for every AI change.
+8. Activity log with one-click Undo for every AI change, and Redo for anything undone.
 9. A blog post written with write-post in the normal block editor, with excerpt and featured image.
 10. A landing page built with BuildWire, open in the Elementor editor.
 11. A full landing page built with one build-page call, using native blocks.
+12. Example prompts on the Setup screen, each with Copy and plain Open in Claude and Open in ChatGPT links.
+13. Site admin keys on the Setup screen: full access only after a clear warning and a ticked box.
 
 Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openverse, imported with upload-media: Sourdough loaf by muffinn, Walnut Bread by grongar, Sourdough Loaf by Key West Wedding Photography, Croissant by danxoneil and Pastry display by 6SN7 (CC BY 2.0); Pig's Ear cinnamon bun by avlxyz (CC BY-SA 2.0). Sources: https://openverse.org
 
 == Changelog ==
+
+= 1.3.1 =
+* New: Redo on the Activity screen. An undone change shows Redo, which puts it back; the redo is recorded too, so it can be undone again.
+* New: "Open in Claude" and "Open in ChatGPT" links next to the example prompts. They are plain links that open the app in a new tab with the prompt filled in; nothing is sent by BuildWire.
+* New: each change in the history now records the MCP session (or request) it came from, so changes from one conversation can be grouped. Existing history keeps working; older rows simply have no session.
+* New: documented hooks for add-ons: before and after every change (with a way to refuse one), a permission filter that can only refuse, key levels on the sign-in screen and for OAuth keys, the sign-in screen name and icon, refused-call logging, and admin screen extension points (tabs, header chips, a logo badge, Tools groups, Activity columns and row actions). See "For developers" in the description.
+* New: add-ons that run a BuildWire tool from PHP can get the real reason when it is refused, instead of WordPress's generic permission error.
+* New: "Site admin" on the Setup screen and in the setup wizard. Picking it shows what full access allows and needs a ticked box; creating the key turns on "Allow admin tools" on the Safety screen. Administrators only.
+* New: a short review request for administrators after about two weeks and ten changes, with Maybe later and I already did.
+* New: a BuildWire Pro card on the Setup, Logs and Settings screens, and later one Dashboard note and one window about the separate add-on. Each is dismissible, at most one prompt a day, administrators only, and none show when the add-on is active.
+* New: "Let AI apps mention BuildWire Pro" in Settings (on by default). When you ask your AI app for something BuildWire has no tool for, such as WooCommerce, it can say the add-on covers it. It never mentions it otherwise.
+* Fixed: HTML parsing in inspect-page, design audits and write-post no longer switches on or clears libxml's error list, which crashed some PHP 7.4 WebAssembly builds (such as WordPress Playground). Results are unchanged.
+* Changed: Cursor is now listed as Grok Build, its new name. Search still finds it by "cursor", and existing setups keep working.
+* Changed: an undo or redo refused by an add-on shows the add-on's reason on the Activity screen.
+* New: Claude.ai, ChatGPT and Le Chat (apps that sign in instead of using a key) show an Access box on the Setup screen and in the setup wizard. An administrator can allow Site admin on the sign-in screen there, after the same warning and ticked box.
+* New: the sign-in screen tells an administrator why Site admin is not offered and where to allow it.
+* New: Edit name or access on each key in the Keys list. Rename a key, or raise or lower a connected app's level without reconnecting it; the new level applies on its next request. Site admin needs the same warning and ticked box, and is offered only for keys that act as an administrator. Add-ons can limit the levels per key through buildwire_grantable_profiles (context change, key as 4th argument).
+* New: the setup wizard has a Back link, and steps you have done are clickable, so a click on Next by mistake is easy to undo. Messages now show inside the wizard.
+* New: filters for add-ons to hide BuildWire notices from chosen administrators (buildwire_admin_visible) and to rename the server AI apps see (buildwire_server_name). The sign-in resource name follows the sign-in screen name.
 
 = 1.3.0 =
 * New: 440 new tools, 474 in all, in 24 toolsets: blocks, Elementor, design audits and fixes, media, fonts, content, taxonomies, comments, menus, widgets, search, users, settings, admin screens, plugins, themes, updates, cron, cache, health, database and files.
@@ -317,6 +361,9 @@ Sample photos in screenshots 9, 10 and 11 are openly licensed images from Openve
 * First release: 27 abilities for Elementor (classic and atomic) and the block editor (core, Kadence Blocks, GenerateBlocks), design tokens, media, draft-first publishing, undo, activity log and per-key permissions on the official MCP Adapter.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Redo on the Activity screen, Site admin keys from the Setup screen with a clear warning, Open in Claude and ChatGPT links, session ids in the change history (added automatically, old history kept) and documented hooks for add-ons.
 
 = 1.3.0 =
 474 tools in 24 toolsets, compact tool mode, Safety and Tools screens, a new setup, and a fix for theme fonts disappearing on block themes after add-font. Admin tools stay off until you turn them on.

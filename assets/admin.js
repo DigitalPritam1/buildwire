@@ -60,7 +60,7 @@
 		if ( t.matches && t.matches( '.bw-clients__search' ) ) {
 			var q = t.value.trim().toLowerCase();
 			t.closest( '.bw-clients' ).querySelectorAll( 'button.bw-client-card' ).forEach( function ( c ) {
-				c.hidden = q && c.textContent.toLowerCase().indexOf( q ) === -1;
+				c.hidden = q && ( c.textContent + ' ' + ( c.getAttribute( 'data-also' ) || '' ) ).toLowerCase().indexOf( q ) === -1;
 			} );
 		} else if ( t.matches && t.matches( '.bw-tools-search' ) ) {
 			filterTools();
@@ -120,7 +120,8 @@
 			return false;
 		}
 		var page = url.searchParams.get( 'page' ) || '';
-		return url.origin === window.location.origin && /\/wp-admin\/admin\.php$/.test( url.pathname ) && /^buildwire(-(activity|logs|tools|safety|settings))?$/.test( page ) && ! url.searchParams.get( 'notice' );
+		var pages = labels.pages || [ 'buildwire', 'buildwire-activity', 'buildwire-logs', 'buildwire-tools', 'buildwire-safety', 'buildwire-settings' ];
+		return url.origin === window.location.origin && /\/wp-admin\/admin\.php$/.test( url.pathname ) && pages.indexOf( page ) !== -1 && ! url.searchParams.get( 'notice' );
 	};
 	var loading = false;
 	var go = function ( href, push, link ) {
@@ -133,7 +134,8 @@
 		var page = new URL( href, window.location.href ).searchParams.get( 'page' );
 		var slug = ( page || '' ).replace( /^buildwire-?/, '' ) || 'connect';
 		app.querySelectorAll( '.bw-tab' ).forEach( function ( t ) {
-			t.classList.toggle( 'is-active', t.getAttribute( 'data-bw-tab' ) === slug );
+			var own = t.getAttribute( 'data-bw-page' );
+			t.classList.toggle( 'is-active', own ? own === page : t.getAttribute( 'data-bw-tab' ) === slug );
 		} );
 		app.setAttribute( 'aria-busy', 'true' );
 		var slow = window.setTimeout( function () {
@@ -395,4 +397,50 @@
 		window.history.replaceState( null, '', window.location.pathname + window.location.search );
 		window.setTimeout( start, 400 );
 	}
+}() );
+
+/* BuildWire Pro window: opens once, closes when the add-on page opens in a new tab. */
+( function () {
+	var modal = document.querySelector( '[data-bw-pro-auto]' );
+	if ( ! modal || document.querySelector( '[data-bw-news-auto]' ) ) {
+		if ( modal ) {
+			modal.hidden = true;
+		}
+		return;
+	}
+	var box = modal.querySelector( '.bw-modal__box' );
+	box.focus();
+	var close = modal.querySelector( '.bw-modal__close' );
+	modal.addEventListener( 'click', function ( e ) {
+		if ( e.target === modal ) {
+			window.location.href = close.href;
+		} else if ( e.target.closest && e.target.closest( '[data-bw-pro-go]' ) ) {
+			modal.hidden = true;
+		}
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key && ! modal.hidden ) {
+			window.location.href = close.href;
+		}
+	} );
+}() );
+
+/* Site admin key choice: show the warning and require the box only when it is picked. */
+( function () {
+	var sync = function ( form ) {
+		var pick = form.querySelector( '[data-bw-admin-pick]' );
+		var box = form.querySelector( '[data-bw-admin-caution]' );
+		var tick = form.querySelector( '[data-bw-admin-confirm]' );
+		if ( ! pick || ! box || ! tick ) {
+			return;
+		}
+		box.hidden = ! pick.checked;
+		tick.required = pick.checked;
+	};
+	document.addEventListener( 'change', function ( e ) {
+		if ( e.target && 'key_profile' === e.target.name && e.target.form ) {
+			sync( e.target.form );
+		}
+	} );
+	document.querySelectorAll( 'form' ).forEach( sync );
 }() );

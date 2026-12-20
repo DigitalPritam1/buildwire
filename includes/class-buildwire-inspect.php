@@ -74,10 +74,9 @@ final class BuildWire_Inspect {
 		$warnings = array();
 		if ( '' !== trim( $html ) && class_exists( 'DOMDocument' ) ) {
 			$dom      = new DOMDocument();
-			$previous = libxml_use_internal_errors( true );
-			$dom->loadHTML( '<?xml encoding="utf-8"?><div>' . $html . '</div>' );
-			libxml_clear_errors();
-			libxml_use_internal_errors( $previous );
+			// NOERROR and NOWARNING keep libxml quiet about HTML5 tags, so its error list is never
+			// switched on or cleared (both crash some PHP 7.4 WebAssembly builds, such as Playground).
+			$dom->loadHTML( '<?xml encoding="utf-8"?><div>' . $html . '</div>', LIBXML_NOERROR | LIBXML_NOWARNING );
 			$xpath = new DOMXPath( $dom );
 			foreach ( $xpath->query( '//h1|//h2|//h3|//h4|//h5|//h6' ) as $node ) {
 				$headings[] = array(

@@ -50,7 +50,7 @@ final class BuildWire_Clients {
 			'chatgpt'        => array( 'ChatGPT', 'oauth', 'ChatGPT with developer mode connectors', array( 'In ChatGPT open Settings, Apps and Connectors, Advanced, and turn on developer mode.', 'Create a connector and paste the address below as the MCP server URL, with OAuth.', 'Sign in here and choose a permission.' ), $url, 'https://chatgpt.com/' ),
 			'claude-code'    => array( 'Claude Code', 'command', 'Terminal', array( 'Run this in your project folder.', 'Start a new session so it loads the tools.' ), 'claude mcp add --transport http buildwire ' . $url . ' --header "Authorization: ' . $bearer . '"', '' ),
 			'claude-desktop' => array( 'Claude Desktop', 'json', 'claude_desktop_config.json (Settings, Developer, Edit config)', array( 'macOS: ~/Library/Application Support/Claude/claude_desktop_config.json', 'Windows: %APPDATA%\\Claude\\claude_desktop_config.json', 'Needs Node.js. Restart Claude after saving.' ), $json( array( 'mcpServers' => array( 'buildwire' => $remote ) ) ), '' ),
-			'cursor'         => array( 'Cursor', 'json', '~/.cursor/mcp.json', array( 'Open Cursor Settings, MCP, Add new global MCP server, or edit ~/.cursor/mcp.json.' ), $json( array( 'mcpServers' => array( 'buildwire' => $http ) ) ), '' ),
+			'cursor'         => array( 'Grok Build', 'json', '~/.cursor/mcp.json', array( 'Open Grok Build (formerly Cursor) Settings, MCP, Add new global MCP server, or edit ~/.cursor/mcp.json.' ), $json( array( 'mcpServers' => array( 'buildwire' => $http ) ) ), '' ),
 			'vscode'         => array( 'VS Code (Copilot)', 'json', '.vscode/mcp.json', array( 'Create .vscode/mcp.json in your workspace (or run "MCP: Add Server").', 'Open Copilot Chat in Agent mode.' ), $json( array( 'servers' => array( 'buildwire' => array_merge( array( 'type' => 'http' ), $http ) ) ) ), '' ),
 			'windsurf'       => array( 'Windsurf', 'json', '~/.codeium/windsurf/mcp_config.json', array( 'Open Windsurf Settings, Cascade, MCP servers, View raw config.' ), $json( array( 'mcpServers' => array( 'buildwire' => array( 'serverUrl' => $url, 'headers' => array( 'Authorization' => $bearer ) ) ) ) ), '' ),
 			'gemini-cli'     => array( 'Gemini CLI', 'json', '~/.gemini/settings.json', array( 'Add this to ~/.gemini/settings.json, then run gemini.' ), $json( array( 'mcpServers' => array( 'buildwire' => array( 'httpUrl' => $url, 'headers' => array( 'Authorization' => $bearer ) ) ) ) ), '' ),
@@ -98,7 +98,7 @@ final class BuildWire_Clients {
 			'chatgpt'        => array( 'G', '#0b7a5f' ),
 			'claude-code'    => array( 'CC', '#a8502a' ),
 			'claude-desktop' => array( 'CD', '#a8502a' ),
-			'cursor'         => array( 'Cu', '#1f2328' ),
+			'cursor'         => array( 'GB', '#1f2328' ),
 			'vscode'         => array( 'VS', '#0067b8' ),
 			'windsurf'       => array( 'W', '#0b6f66' ),
 			'gemini-cli'     => array( 'Ge', '#1a66d6' ),
@@ -222,7 +222,7 @@ final class BuildWire_Clients {
 		echo '<div class="bw-clients"><input type="search" class="bw-clients__search" placeholder="' . esc_attr__( 'Find your AI app', 'buildwire' ) . '" aria-label="' . esc_attr__( 'Find your AI app', 'buildwire' ) . '" /><div class="bw-clients__grid" role="tablist">';
 		$first = true;
 		foreach ( self::all( $key ) as $id => $c ) {
-			echo '<button type="button" role="tab" class="bw-client-card' . ( $first ? ' is-active' : '' ) . '" data-client="' . esc_attr( $id ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '">' . wp_kses_post( self::mark( $id ) ) . '<strong>' . esc_html( $c[0] ) . '</strong><span class="bw-tag' . ( 'oauth' === $c[1] ? ' bw-tag--accent' : '' ) . '">' . esc_html( $kinds[ $c[1] ] ) . '</span></button>';
+			echo '<button type="button" role="tab" class="bw-client-card' . ( $first ? ' is-active' : '' ) . '" data-client="' . esc_attr( $id ) . '" data-also="' . esc_attr( 'cursor' === $id ? 'cursor' : '' ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '">' . wp_kses_post( self::mark( $id ) ) . '<strong>' . esc_html( $c[0] ) . '</strong><span class="bw-tag' . ( 'oauth' === $c[1] ? ' bw-tag--accent' : '' ) . '">' . esc_html( $kinds[ $c[1] ] ) . '</span></button>';
 			$first = false;
 		}
 		echo '</div>';
@@ -242,6 +242,9 @@ final class BuildWire_Clients {
 			}
 			if ( 'oauth' === $c[1] && $local ) {
 				echo '<p class="bw-warn">' . esc_html__( 'This site is on a local address (such as localhost). Cloud apps cannot reach it. Use a tunnel (for example Cloudflare Tunnel or ngrok) and set the site address to the tunnel\'s https URL, or connect once the site is live.', 'buildwire' ) . '</p>';
+			}
+			if ( 'oauth' === $c[1] ) {
+				BuildWire_Admin::render_oauth_access( 'connect' );
 			}
 			self::code( 'oauth' === $c[1] ? __( 'MCP address', 'buildwire' ) : ( 'command' === $c[1] ? __( 'Terminal', 'buildwire' ) : __( 'Config', 'buildwire' ) ), $c[4] );
 			if ( '' !== $c[5] ) {

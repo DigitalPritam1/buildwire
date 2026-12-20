@@ -188,10 +188,8 @@ final class BuildWire_Ab_Design {
 		);
 		if ( '' !== trim( $html ) && class_exists( 'DOMDocument' ) ) {
 			$dom      = new DOMDocument();
-			$previous = libxml_use_internal_errors( true );
-			$dom->loadHTML( '<?xml encoding="utf-8"?><div id="bw-root">' . $html . '</div>' );
-			libxml_clear_errors();
-			libxml_use_internal_errors( $previous );
+			// Quiet parse without touching libxml's error list (see BuildWire_Inspect).
+			$dom->loadHTML( '<?xml encoding="utf-8"?><div id="bw-root">' . $html . '</div>', LIBXML_NOERROR | LIBXML_NOWARNING );
 			$root = $dom->getElementById( 'bw-root' );
 			if ( $root ) {
 				self::collect( $root, $model, -1, array() );

@@ -2,6 +2,16 @@
 
 All notable changes to BuildWire. Releases are published on [WordPress.org](https://wordpress.org/plugins/buildwire/).
 
+## 1.3.1
+* New: Redo on the Activity screen. An undone change shows Redo, which puts it back; the redo is recorded too, so it can be undone again.
+* New: "Open in Claude" and "Open in ChatGPT" links next to the example prompts. They are plain links that open the app in a new tab with the prompt filled in; nothing is sent by BuildWire.
+* New: each change in the history records the MCP session (or request) it came from (`request_id` column, database version 3). Existing history keeps working; older rows have an empty value.
+* New: documented hooks for add-ons, listed in [DEVELOPERS.md](DEVELOPERS.md).
+* New: `BuildWire_Abilities::run()` and `BuildWire_Abilities::last_refusal()` give add-ons the real reason a tool was refused.
+* New: one dismissible line on the Settings screen about the separate BuildWire Pro add-on, hidden when the add-on is active.
+* Fixed: HTML parsing no longer switches on or clears libxml's error list (crashed PHP 7.4 WebAssembly builds such as WordPress Playground).
+* Changed: an undo or redo refused by an add-on shows the add-on's reason on the Activity screen.
+
 ## 1.3.0
 * New: 440 new tools, 474 in all, in 24 toolsets: blocks, Elementor, design audits and fixes, media, fonts, content, taxonomies, comments, menus, widgets, search, users, settings, admin screens, plugins, themes, updates, cron, cache, health, database and files.
 * New: compact tool mode. AI apps see one tool per toolset and reach every tool through discover, info and execute, which keeps their context small. Sites updating from 1.2 stay in direct mode until you switch.

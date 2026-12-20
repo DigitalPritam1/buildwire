@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       BuildWire – AI Page Builder MCP Server for Elementor & Block Editor
  * Description:       Free MCP server: Claude, ChatGPT and other AI apps build Elementor and block editor pages and manage your WordPress site. Drafts first, undo, scoped keys.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Author:            Pritam Sonone
@@ -19,8 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BUILDWIRE_VERSION', '1.3.0' );
-define( 'BUILDWIRE_DB_VERSION', '2' );
+define( 'BUILDWIRE_VERSION', '1.3.1' );
+define( 'BUILDWIRE_DB_VERSION', '3' );
 define( 'BUILDWIRE_FILE', __FILE__ );
 define( 'BUILDWIRE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BUILDWIRE_URL', plugin_dir_url( __FILE__ ) );
@@ -63,6 +63,7 @@ require_once BUILDWIRE_DIR . 'includes/class-buildwire-server.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-oauth.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-clients.php';
 require_once BUILDWIRE_DIR . 'includes/class-buildwire-admin.php';
+require_once BUILDWIRE_DIR . 'includes/class-buildwire-nudges.php';
 
 register_activation_hook( __FILE__, 'buildwire_activate' );
 register_deactivation_hook( __FILE__, array( 'BuildWire_History', 'deactivate' ) );
@@ -90,6 +91,7 @@ function buildwire_activate( $network_wide = false ) {
  */
 function buildwire_boot() {
 	BuildWire_History::init();
+	BuildWire_Log::init();
 	BuildWire_Auth::init();
 	BuildWire_Fonts::init();
 	BuildWire_CSS::init();
@@ -108,5 +110,6 @@ function buildwire_boot() {
 	BuildWire_OAuth::init();
 	if ( is_admin() ) {
 		BuildWire_Admin::init();
+		BuildWire_Nudges::init();
 	}
 }

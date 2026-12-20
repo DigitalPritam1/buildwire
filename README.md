@@ -5,7 +5,7 @@
 <h1>BuildWire</h1>
 
 <p><b>The free, all-in-one WordPress MCP server.</b><br>
-Claude, ChatGPT, Cursor and any MCP client build real Elementor and block editor pages and run your whole site:<br>
+Claude, ChatGPT, Grok Build (formerly Cursor) and any MCP client build real Elementor and block editor pages and run your whole site:<br>
 posts, media, menus, SEO links and, when you allow it, plugins, users and settings.<br>
 474 tools. Drafts first. One-click undo. No account, no cloud relay, no limits.</p>
 
@@ -32,7 +32,7 @@ posts, media, menus, SEO links and, when you allow it, plugins, users and settin
 
 </div>
 
-<a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: run your WordPress site with AI prompts. Free all-in-one MCP server for Claude, ChatGPT, Cursor and AI agents." width="100%"></a>
+<a href="https://wordpress.org/plugins/buildwire/"><img src=".github/assets/hero.png" alt="BuildWire: run your WordPress site with AI prompts. Free all-in-one MCP server for Claude, ChatGPT, Grok Build and AI agents." width="100%"></a>
 
 ---
 
@@ -69,7 +69,7 @@ No credits, no account, no API key to buy, no BuildWire server. Your AI client t
 <td valign="top">
 
 **Works with your AI app**<br>
-Ready-made setup for 16 apps: Claude.ai, ChatGPT, Claude Code, a one-click Claude Desktop extension, Cursor, VS Code and more.
+Ready-made setup for 16 apps: Claude.ai, ChatGPT, Claude Code, a one-click Claude Desktop extension, Grok Build, VS Code and more.
 
 </td>
 <td valign="top">
@@ -152,7 +152,7 @@ Compact mode sends one tool per toolset to save context, or switch to direct. Sw
 </td>
 </tr>
 <tr>
-<td><img src=".github/assets/screenshot-whatsnew.jpg" alt="What's new in BuildWire 1.3.0 window"></td>
+<td><img src=".github/assets/screenshot-whatsnew.jpg" alt="What's new in BuildWire window"></td>
 <td><img src=".github/assets/screenshot-tools.jpg" alt="Tools screen with compact and direct modes and collapsible toolsets"></td>
 </tr>
 <tr>
@@ -171,7 +171,7 @@ Requests, success rate, speed and active apps for 24 hours, 7 days or 30 days, w
 </tr>
 <tr>
 <td><img src=".github/assets/screenshot-safety.jpg" alt="Safety screen with read-only mode, the admin tools switch and key levels"></td>
-<td><img src=".github/assets/screenshot-logs.jpg" alt="Logs screen with request stats and the request list"></td>
+<td><img src=".github/assets/screenshot-logs.jpg" alt="Logs screen with request stats, the request list and the BuildWire Pro card"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -182,16 +182,27 @@ Claude.ai and ChatGPT open BuildWire's consent screen on your site. Pick what th
 </td>
 <td width="50%" valign="top">
 
-**Activity log with one-click undo**<br>
-Every AI change, which app made it and on which page. Undo restores the page exactly as it was, and undo is logged too.
+**Activity log with one-click undo and redo**<br>
+Every AI change, which app made it and on which page. Undo restores the page exactly as it was, Redo puts an undone change back, and both are logged too.
 
 </td>
 </tr>
 <tr>
 <td><img src=".github/assets/screenshot-oauth.jpg" alt="BuildWire OAuth consent screen with permission levels"></td>
-<td><img src=".github/assets/screenshot-activity.jpg" alt="BuildWire activity log listing every AI change with an Undo button"></td>
+<td><img src=".github/assets/screenshot-activity.jpg" alt="BuildWire activity log listing every AI change with Undo and Redo buttons"></td>
 </tr>
 </table>
+
+<p align="center"><img src=".github/assets/screenshot-admin-key.jpg" alt="Creating a Site admin key on the Setup screen: a red warning lists what full access allows and a box must be ticked" width="820"></p>
+
+<details>
+<summary><b>First prompts with Open in Claude and Open in ChatGPT</b></summary>
+<br>
+
+Each example prompt on the Setup screen has Copy plus plain Open in Claude and Open in ChatGPT links. They open the app in a new tab with the prompt filled in; BuildWire itself sends nothing.
+
+<img src=".github/assets/screenshot-prompts.jpg" alt="Example prompts on the BuildWire Setup screen with Claude, ChatGPT and Copy buttons">
+</details>
 
 <details>
 <summary><b>Blog posts in the normal editor, and the Settings screen</b></summary>
@@ -201,7 +212,7 @@ Every AI change, which app made it and on which page. Undo restores the page exa
 
 <img src=".github/assets/screenshot-write-post.jpg" alt="A blog post written with write-post, open in the block editor">
 
-<img src=".github/assets/screenshot-settings.jpg" alt="BuildWire settings: connections, OAuth sign-in, undo and log windows, default builder">
+<img src=".github/assets/screenshot-settings.jpg" alt="BuildWire settings: connections, OAuth sign-in, the AI add-on hint switch, undo and log windows, default builder, and the BuildWire Pro card">
 </details>
 
 ## Quick start
@@ -253,7 +264,7 @@ Under BuildWire > Setup > Claude Desktop, click **Download for Claude Desktop**.
 </details>
 
 <details>
-<summary><b>Cursor, Windsurf and Claude Desktop by hand</b></summary>
+<summary><b>Grok Build, Windsurf and Claude Desktop by hand</b></summary>
 <br>
 
 Add this to the app's MCP config. BuildWire > Setup gives you the exact JSON with your endpoint filled in.
@@ -325,7 +336,7 @@ Every tool is a WordPress ability in the `buildwire/` namespace, so other MCP se
 | Page builders | Themes | AI clients |
 | --- | --- | --- |
 | Elementor 3.x and 4.x (Free is enough), including the atomic editor | Block themes and classic themes | Claude.ai, ChatGPT, Claude Code, Claude Desktop (extension) |
-| Block editor with core blocks | Kadence, GeneratePress, Astra, Hello Elementor | Cursor, VS Code, Windsurf, Gemini CLI, OpenAI Codex, Cline |
+| Block editor with core blocks | Kadence, GeneratePress, Astra, Hello Elementor | Grok Build, VS Code, Windsurf, Gemini CLI, OpenAI Codex, Cline |
 | Kadence Blocks 3.x, GenerateBlocks 2.x | Twenty Twenty-Five and other default themes | Zed, LM Studio, Goose, Continue, Mistral Le Chat, any MCP client over HTTP |
 
 ## Privacy
@@ -387,7 +398,8 @@ assets/                  Admin CSS and JS, icons
 assets/mcpb/             Claude Desktop extension (dependency-free Node bridge and icon)
 languages/               Translation template
 uninstall.php            Removes BuildWire data; pages you built stay
-.wordpress-org/          Playground blueprint
+.wordpress-org/          WordPress.org banners, icons, screenshots and Playground blueprint (not shipped)
+DEVELOPERS.md            Hooks for add-ons (not shipped)
 .github/                 README images and GitHub templates (not shipped)
 ```
 
@@ -396,6 +408,10 @@ Run it locally with [WordPress Playground](https://wordpress.github.io/wordpress
 ```bash
 npx @wp-playground/cli@latest server --mount=.:/wordpress/wp-content/plugins/buildwire --login --blueprint=.github/dev-blueprint.json
 ```
+
+### Hooks for add-ons
+
+BuildWire 1.3.1 has documented actions and filters for add-ons: before and after every change (with a veto), a permission filter that can only refuse, the request id of each MCP session on every change, key levels and branding on the OAuth sign-in screen, refused-call logging, and admin screen extension points (tabs, header chips, a logo badge, Tools groups, Activity columns and row actions). Every hook, with parameters and examples, is in [DEVELOPERS.md](DEVELOPERS.md).
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and report security issues privately as described in [SECURITY.md](SECURITY.md).
 

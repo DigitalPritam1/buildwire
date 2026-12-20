@@ -105,14 +105,31 @@ final class BuildWire_Auth {
 	 * Profiles the current user may give a new key. Site admin needs an administrator and the
 	 * admin tools switch on the Safety screen.
 	 *
+	 * @param string $context Where the choice is offered: admin (Setup screen) or oauth (sign-in screen).
 	 * @return array
 	 */
-	public static function grantable_profiles() {
-		$profiles = self::profiles();
+	public static function grantable_profiles( $context = 'admin' ) {
+		$all      = self::profiles();
+		$profiles = $all;
 		if ( empty( BuildWire_Gate::safety()['admin_tools'] ) || ! current_user_can( 'manage_options' ) ) {
 			unset( $profiles['admin'] );
 		}
-		return $profiles;
+		/**
+		 * Filter the key levels the current user may choose. Add-ons can remove levels, for example
+		 * to cap what a role may grant. Levels that BuildWire does not know, or that it already
+		 * removed, are ignored, so this filter can only narrow the choice.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param array  $profiles Profile slug => array( label, help ).
+		 * @param int    $user_id  Current user.
+		 * @param string $context  admin (new key on the Setup screen), oauth (sign-in screen) or
+		 *                         change (moving an existing key; $user_id is then the key user).
+		 * @param array  $key      With context change: the key record (name, profile, user_id,
+		 *                         oauth_client). Empty otherwise.
+		 */
+		$filtered = apply_filters( 'buildwire_grantable_profiles', $profiles, get_current_user_id(), (string) $context, array() );
+		return is_array( $filtered ) ? array_intersect_key( $profiles, $filtered ) : $profiles;
 	}
 
 	/**
@@ -233,6 +250,86 @@ final class BuildWire_Auth {
 		}
 		$keys[ $id ]['oauth_client'] = (string) $client_id;
 		update_option( self::OPTION, $keys, false );
+	}
+
+	/**
+	 * Change the access level of an existing key. The key keeps acting as the same user, so the
+	 * same rules as a new key apply: Site admin needs an administrator key user and admin tools on,
+	 * and add-ons can narrow the levels through buildwire_grantable_profiles (context "change").
+	 * The new level applies from the app's next request; the app does not need to reconnect.
+	 *
+	 * @param string $id      Key id.
+	 * @param string $profile New profile slug.
+	 * @return true|WP_Error
+	 */
+	public static function change_profile( $id, $profile ) {
+		$keys = self::keys();
+		if ( ! isset( $keys[ $id ] ) ) {
+			return BuildWire_Util::error( 'bad_key', __( 'That key no longer exists.', 'buildwire' ) );
+		}
+		$user = get_userdata( (int) $keys[ $id ]['user_id'] );
+		if ( ! $user || ! user_can( $user, 'edit_pages' ) ) {
+			return BuildWire_Util::error( 'bad_user', __( 'The key user must be able to edit pages.', 'buildwire' ) );
+		}
+		if ( 'admin' === $profile && ( empty( BuildWire_Gate::safety()['admin_tools'] ) || ! user_can( $user, 'manage_options' ) ) ) {
+			return BuildWire_Util::error( 'bad_profile', __( 'Site admin keys need an administrator and admin tools turned on under BuildWire, Safety.', 'buildwire' ) );
+		}
+		$choices = self::change_choices( $keys[ $id ], true );
+		if ( ! isset( $choices[ $profile ] ) || ! empty( $choices[ $profile ]['bw_locked'] ) ) {
+			return BuildWire_Util::error( 'bad_profile', __( 'That level is not allowed for this key\'s user.', 'buildwire' ) );
+		}
+		$keys[ $id ]['profile']         = $profile;
+		$keys[ $id ]['profile_changed'] = time();
+		$keys[ $id ]['changed_by']      = get_current_user_id();
+		update_option( self::OPTION, $keys, false );
+		return true;
+	}
+
+	/**
+	 * Levels an existing key may be moved to. Site admin is left in only when the key user is an
+	 * administrator; whether admin tools are on is checked when saving. Add-ons can narrow the
+	 * list through buildwire_grantable_profiles with context "change" and the key as 4th argument.
+	 *
+	 * @param array $key        Key record.
+	 * @param bool  $with_admin Keep Site admin when the key user is an administrator.
+	 * @return array Profile slug => profile.
+	 */
+	public static function change_choices( array $key, $with_admin = true ) {
+		$profiles = self::profiles();
+		$user_id  = isset( $key['user_id'] ) ? (int) $key['user_id'] : 0;
+		if ( ! $with_admin || ! $user_id || ! user_can( $user_id, 'manage_options' ) ) {
+			unset( $profiles['admin'] );
+		}
+		/** This filter is documented in includes/class-buildwire-auth.php (grantable_profiles). */
+		$filtered = apply_filters( 'buildwire_grantable_profiles', $profiles, $user_id, 'change', $key );
+		$out      = is_array( $filtered ) ? array_intersect_key( $profiles, $filtered ) : $profiles;
+		// The level the key has now always stays visible, so the form shows where it stands.
+		if ( isset( $key['profile'] ) && ! isset( $out[ $key['profile'] ] ) && isset( self::profiles()[ $key['profile'] ] ) ) {
+			$out[ $key['profile'] ] = self::profiles()[ $key['profile'] ];
+			$out[ $key['profile'] ]['bw_locked'] = true;
+		}
+		return $out;
+	}
+
+	/**
+	 * Rename a key. Only the label changes; the secret, level and app stay the same.
+	 *
+	 * @param string $id   Key id.
+	 * @param string $name New name.
+	 * @return true|WP_Error
+	 */
+	public static function rename_key( $id, $name ) {
+		$keys = self::keys();
+		$name = trim( sanitize_text_field( (string) $name ) );
+		if ( ! isset( $keys[ $id ] ) ) {
+			return BuildWire_Util::error( 'bad_key', __( 'That key no longer exists.', 'buildwire' ) );
+		}
+		if ( '' === $name ) {
+			return BuildWire_Util::error( 'bad_name', __( 'Give the key a name.', 'buildwire' ) );
+		}
+		$keys[ $id ]['name'] = function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 80 ) : substr( $name, 0, 80 );
+		update_option( self::OPTION, $keys, false );
+		return true;
 	}
 
 	/**

@@ -175,12 +175,18 @@ final class BuildWire_Server {
 		$transport = '\WP\MCP\Transport\HttpTransport';
 		// Log refused and failed calls only while debugging, so bots probing the endpoint do not fill the error log.
 		$errors    = ( defined( 'WP_DEBUG' ) && WP_DEBUG && class_exists( '\WP\MCP\Infrastructure\ErrorHandling\ErrorLogMcpErrorHandler' ) ) ? '\WP\MCP\Infrastructure\ErrorHandling\ErrorLogMcpErrorHandler' : null;
+		/**
+		 * Filter the server name AI apps see when they connect.
+		 *
+		 * @param string $name Server name.
+		 */
+		$name      = sanitize_text_field( (string) apply_filters( 'buildwire_server_name', 'BuildWire' ) );
 		$result    = $adapter->create_server(
 			self::SERVER_ID,
 			self::NS,
 			self::ROUTE,
-			'BuildWire',
-			'Build pages and manage the WordPress site ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '. Start with buildwire-get-started. ' . ( 'compact' === self::mode() ? 'Tools are grouped in toolsets: call a toolset with action discover, then info, then execute. ' : '' ) . 'Every page is created as a draft, every change returns a preview link and a change_id for undo.',
+			'' !== $name ? $name : 'BuildWire',
+			'Build pages and manage the WordPress site ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '. Start with buildwire-get-started. ' . ( 'compact' === self::mode() ? 'Tools are grouped in toolsets: call a toolset with action discover, then info, then execute. ' : '' ) . 'Every page is created as a draft, every change returns a preview link and a change_id for undo.' . BuildWire_Nudges::ai_hint(),
 			BUILDWIRE_VERSION,
 			array( $transport ),
 			$errors,

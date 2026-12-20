@@ -29,13 +29,6 @@ final class BuildWire_Gate {
 	private static $meta = array();
 
 	/**
-	 * Denials already logged in this request, so a permission callback that runs twice logs once.
-	 *
-	 * @var array
-	 */
-	private static $logged = array();
-
-	/**
 	 * Risk classes and the lowest key profile each needs.
 	 *
 	 * @return array
@@ -223,10 +216,8 @@ final class BuildWire_Gate {
 	 * @return WP_Error
 	 */
 	private static function deny( $name, $code, $message ) {
-		if ( ! isset( self::$logged[ $name . $code ] ) ) {
-			self::$logged[ $name . $code ] = true;
-			BuildWire_Log::add( $name, 'execute', false, $code, 0, 0 );
-		}
-		return new WP_Error( $code, $message, array( 'status' => 403 ) );
+		$error = new WP_Error( $code, $message, array( 'status' => 403 ) );
+		BuildWire_Log::refused( $name, $error );
+		return $error;
 	}
 }

@@ -32,6 +32,13 @@ final class BuildWire_Abilities {
 	private static $collisions = array();
 
 	/**
+	 * The last permission refusal of each ability in this request, keyed by ability name.
+	 *
+	 * @var WP_Error[]
+	 */
+	private static $refusals = array();
+
+	/**
 	 * Names that were registered twice.
 	 *
 	 * @return string[]
@@ -46,6 +53,43 @@ final class BuildWire_Abilities {
 	public static function init() {
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register' ) );
+	}
+
+	/**
+	 * The reason the last permission check of an ability failed in this request.
+	 *
+	 * WP_Ability::execute() replaces a permission error with a generic ability_invalid_permissions
+	 * error. Code that runs an ability itself can read the real reason here.
+	 *
+	 * @param string $name Ability name.
+	 * @return WP_Error|null
+	 */
+	public static function last_refusal( $name ) {
+		return isset( self::$refusals[ $name ] ) ? self::$refusals[ $name ] : null;
+	}
+
+	/**
+	 * Run an ability the way BuildWire's own MCP tools do: permission first, so a refusal keeps its
+	 * reason, then execute. For add-ons that call an ability from PHP (batches, background jobs).
+	 *
+	 * @param string $name  Ability name.
+	 * @param mixed  $input Input, or null for abilities without an input schema.
+	 * @return mixed|WP_Error The ability result, or a WP_Error with the real refusal reason.
+	 */
+	public static function run( $name, $input = null ) {
+		$ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( (string) $name ) : null;
+		if ( ! $ability ) {
+			return BuildWire_Util::error( 'unknown_tool', __( 'That tool is not registered on this site.', 'buildwire' ) );
+		}
+		$allowed = $ability->check_permissions( $input );
+		if ( true !== $allowed ) {
+			return is_wp_error( $allowed ) ? $allowed : BuildWire_Util::error( 'forbidden', __( 'This key cannot run that tool.', 'buildwire' ) );
+		}
+		$result = $ability->execute( $input );
+		if ( is_wp_error( $result ) && 'ability_invalid_permissions' === $result->get_error_code() && self::last_refusal( (string) $name ) ) {
+			return self::last_refusal( (string) $name );
+		}
+		return $result;
 	}
 
 	/**
@@ -123,9 +167,32 @@ final class BuildWire_Abilities {
 				$args = is_array( $args ) ? $args : array();
 				$gate = BuildWire_Gate::check( $name, $args );
 				if ( is_wp_error( $gate ) ) {
+					self::$refusals[ $name ] = $gate;
 					return $gate;
 				}
-				return call_user_func( $permission, $args );
+				$allowed = call_user_func( $permission, $args );
+				if ( true === $allowed ) {
+					/**
+					 * Filter a BuildWire tool's permission after BuildWire's own checks passed. Return a
+					 * WP_Error to refuse the call with a reason the AI client can show; anything else
+					 * keeps the call allowed. This filter can only refuse, never widen access.
+					 *
+					 * @since 1.3.1
+					 *
+					 * @param true   $allowed Always true here.
+					 * @param string $name    Ability name, for example buildwire/update-page.
+					 * @param array  $args    Tool input.
+					 */
+					$filtered = apply_filters( 'buildwire_ability_permission', true, $name, $args );
+					if ( is_wp_error( $filtered ) ) {
+						BuildWire_Log::refused( $name, $filtered );
+						$allowed = $filtered;
+					}
+				}
+				if ( is_wp_error( $allowed ) ) {
+					self::$refusals[ $name ] = $allowed;
+				}
+				return $allowed;
 			},
 			'meta'                => array(
 				'show_in_rest' => false,

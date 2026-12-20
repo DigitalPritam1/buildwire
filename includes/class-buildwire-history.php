@@ -17,6 +17,13 @@ final class BuildWire_History {
 	const CRON_HOOK = 'buildwire_prune_history';
 
 	/**
+	 * Request id of this PHP request, set on first use.
+	 *
+	 * @var string
+	 */
+	private static $request_id = '';
+
+	/**
 	 * Post meta keys captured in every snapshot.
 	 *
 	 * @return string[]
@@ -54,6 +61,7 @@ final class BuildWire_History {
 	 * Hooks.
 	 */
 	public static function init() {
+		add_filter( 'rest_request_before_callbacks', array( __CLASS__, 'read_session' ), 5, 3 );
 		add_action( self::CRON_HOOK, array( __CLASS__, 'prune' ) );
 		add_action( self::CRON_HOOK, array( 'BuildWire_Log', 'prune' ) );
 		$installed = get_option( 'buildwire_db_version' );
@@ -94,9 +102,11 @@ final class BuildWire_History {
 			state varchar(20) NOT NULL DEFAULT 'applied',
 			undo_of bigint(20) unsigned NOT NULL DEFAULT 0,
 			undone_by bigint(20) unsigned NOT NULL DEFAULT 0,
+			request_id varchar(100) NOT NULL DEFAULT '',
 			PRIMARY KEY  (id),
 			KEY post_id (post_id),
-			KEY created_at (created_at)
+			KEY created_at (created_at),
+			KEY request_id (request_id)
 		) {$charset};";
 		dbDelta( $sql );
 		BuildWire_Log::install();
@@ -166,6 +176,52 @@ final class BuildWire_History {
 	}
 
 	/**
+	 * Id that groups the changes of one MCP session or, without one, of one PHP request.
+	 *
+	 * An MCP client sends its session id in the Mcp-Session-Id header on every call after
+	 * initialize, so every change made in that session shares "mcp:<id>". Other requests
+	 * (WP-CLI, wp-admin, a client without sessions) get "req:<uuid>", new for each PHP request.
+	 * The header is the client's own claim and is used for grouping only, never to decide access:
+	 * use key_id and user_id for that.
+	 *
+	 * @return string At most 100 characters of A-Z, a-z, 0-9 and . _ : -
+	 */
+	public static function request_id() {
+		if ( '' === self::$request_id ) {
+			$session = isset( $_SERVER['HTTP_MCP_SESSION_ID'] ) ? preg_replace( '/[^A-Za-z0-9._:-]/', '', sanitize_text_field( wp_unslash( $_SERVER['HTTP_MCP_SESSION_ID'] ) ) ) : '';
+			self::$request_id = '' !== $session ? 'mcp:' . substr( $session, 0, 90 ) : 'req:' . wp_generate_uuid4();
+		}
+		/**
+		 * Filter the id that groups the changes of one session or request.
+		 *
+		 * @since 1.3.1
+		 *
+		 * @param string $request_id "mcp:<session id>" or "req:<uuid>".
+		 */
+		$id = (string) apply_filters( 'buildwire_request_id', self::$request_id );
+		return substr( (string) preg_replace( '/[^A-Za-z0-9._:-]/', '', $id ), 0, 100 );
+	}
+
+	/**
+	 * Take the MCP session id from a request to BuildWire's MCP route, also when the request is
+	 * dispatched inside PHP (rest_do_request) rather than over HTTP.
+	 *
+	 * @param mixed           $response Response so far.
+	 * @param array           $handler  Route handler.
+	 * @param WP_REST_Request $request  Request.
+	 * @return mixed Unchanged response.
+	 */
+	public static function read_session( $response, $handler, $request ) {
+		if ( $request instanceof WP_REST_Request && 0 === strpos( (string) $request->get_route(), '/' . BuildWire_Server::NS . '/' ) ) {
+			$session = preg_replace( '/[^A-Za-z0-9._:-]/', '', (string) $request->get_header( 'mcp-session-id' ) );
+			if ( '' !== $session ) {
+				self::$request_id = 'mcp:' . substr( $session, 0, 90 );
+			}
+		}
+		return $response;
+	}
+
+	/**
 	 * Store a change record.
 	 *
 	 * @param string $ability  Ability name.
@@ -177,25 +233,51 @@ final class BuildWire_History {
 	 */
 	public static function record( $ability, $post_id, array $snapshot, $summary, $undo_of = 0 ) {
 		global $wpdb;
-		$key = BuildWire_Auth::current_key();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table insert.
-		$wpdb->insert(
-			self::table(),
-			array(
-				'created_at' => current_time( 'mysql', true ),
-				'user_id'    => get_current_user_id(),
-				'key_id'     => $key ? $key['id'] : '',
-				'key_name'   => $key ? $key['name'] : self::client_label(),
-				'ability'    => substr( (string) $ability, 0, 100 ),
-				'post_id'    => (int) $post_id,
-				'summary'    => substr( sanitize_text_field( $summary ), 0, 255 ),
-				'snapshot'   => wp_json_encode( $snapshot ),
-				'state'      => 'applied',
-				'undo_of'    => (int) $undo_of,
-			),
-			array( '%s', '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d' )
+		$key     = BuildWire_Auth::current_key();
+		$request = self::request_id();
+		$row     = array(
+			'created_at' => current_time( 'mysql', true ),
+			'user_id'    => get_current_user_id(),
+			'key_id'     => $key ? $key['id'] : '',
+			'key_name'   => $key ? $key['name'] : self::client_label(),
+			'ability'    => substr( (string) $ability, 0, 100 ),
+			'post_id'    => (int) $post_id,
+			'summary'    => substr( sanitize_text_field( $summary ), 0, 255 ),
+			'snapshot'   => wp_json_encode( $snapshot ),
+			'state'      => 'applied',
+			'undo_of'    => (int) $undo_of,
+			'request_id' => $request,
 		);
-		return (int) $wpdb->insert_id;
+		$formats = array( '%s', '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%s' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table insert.
+		$wpdb->insert( self::table(), $row, $formats );
+		$change_id = (int) $wpdb->insert_id;
+		if ( ! $change_id && false !== strpos( (string) $wpdb->last_error, 'request_id' ) ) {
+			// The table upgrade has not run yet (for example a read-only database user during the
+			// update): keep recording without the new column rather than losing the change.
+			$insert = $row;
+			unset( $insert['request_id'] );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table insert.
+			$wpdb->insert( self::table(), $insert, array_slice( $formats, 0, 10 ) );
+			$change_id = (int) $wpdb->insert_id;
+			delete_option( 'buildwire_db_version' );
+		}
+		if ( $change_id ) {
+			unset( $row['snapshot'] );
+			$row['id'] = $change_id;
+			/**
+			 * Fires after a change is stored in the history table (also for undo records).
+			 *
+			 * @since 1.3.1
+			 *
+			 * @param int    $change_id Change id.
+			 * @param string $ability   Ability name, for example buildwire/build-page or buildwire/undo.
+			 * @param array  $context   The stored row without the snapshot: id, created_at (UTC), user_id,
+			 *                          key_id, key_name, ability, post_id, summary, state, undo_of, request_id.
+			 */
+			do_action( 'buildwire_change_recorded', $change_id, (string) $ability, $row );
+		}
+		return $change_id;
 	}
 
 	/**
@@ -229,7 +311,7 @@ final class BuildWire_History {
 	/**
 	 * List changes, newest first.
 	 *
-	 * @param array $args post_id, limit, offset.
+	 * @param array $args post_id, request_id, limit, offset.
 	 * @return array
 	 */
 	public static function list_changes( array $args = array() ) {
@@ -237,13 +319,18 @@ final class BuildWire_History {
 		$limit   = isset( $args['limit'] ) ? max( 1, min( 200, (int) $args['limit'] ) ) : 50;
 		$offset  = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
 		$post_id = isset( $args['post_id'] ) ? (int) $args['post_id'] : 0;
-		if ( $post_id ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table read.
-			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_at, user_id, key_name, ability, post_id, summary, state, undo_of, undone_by FROM %i WHERE post_id = %d ORDER BY id DESC LIMIT %d OFFSET %d', self::table(), $post_id, $limit, $offset ), ARRAY_A );
+		$request = isset( $args['request_id'] ) ? substr( (string) preg_replace( '/[^A-Za-z0-9._:-]/', '', (string) $args['request_id'] ), 0, 100 ) : '';
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table read.
+		if ( $post_id && '' !== $request ) {
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_at, user_id, key_name, ability, post_id, summary, state, undo_of, undone_by, request_id FROM %i WHERE post_id = %d AND request_id = %s ORDER BY id DESC LIMIT %d OFFSET %d', self::table(), $post_id, $request, $limit, $offset ), ARRAY_A );
+		} elseif ( $post_id ) {
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_at, user_id, key_name, ability, post_id, summary, state, undo_of, undone_by, request_id FROM %i WHERE post_id = %d ORDER BY id DESC LIMIT %d OFFSET %d', self::table(), $post_id, $limit, $offset ), ARRAY_A );
+		} elseif ( '' !== $request ) {
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_at, user_id, key_name, ability, post_id, summary, state, undo_of, undone_by, request_id FROM %i WHERE request_id = %s ORDER BY id DESC LIMIT %d OFFSET %d', self::table(), $request, $limit, $offset ), ARRAY_A );
 		} else {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table read.
-			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_at, user_id, key_name, ability, post_id, summary, state, undo_of, undone_by FROM %i ORDER BY id DESC LIMIT %d OFFSET %d', self::table(), $limit, $offset ), ARRAY_A );
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_at, user_id, key_name, ability, post_id, summary, state, undo_of, undone_by, request_id FROM %i ORDER BY id DESC LIMIT %d OFFSET %d', self::table(), $limit, $offset ), ARRAY_A );
 		}
+		// phpcs:enable
 		return is_array( $rows ) ? $rows : array();
 	}
 
@@ -321,6 +408,15 @@ final class BuildWire_History {
 			return BuildWire_Util::error( 'undo_expired', __( 'The snapshot for this change has expired.', 'buildwire' ) );
 		}
 		$post_id = (int) $change['post_id'];
+		$allowed = BuildWire_Site::allow_change(
+			'buildwire/undo',
+			$post_id,
+			sprintf( 'Undo change #%d', (int) $change_id ),
+			array( 'undo_of' => (int) $change_id )
+		);
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
 		// Undo may not put a page live that the client could not publish itself.
 		$live     = array( 'publish', 'future', 'private' );
 		$restored = isset( $snapshot['post']['post_status'] ) ? (string) $snapshot['post']['post_status'] : '';
@@ -336,12 +432,22 @@ final class BuildWire_History {
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-		$label   = sprintf(
-			/* translators: 1: change id, 2: original summary. */
-			__( 'Undid change #%1$d: %2$s', 'buildwire' ),
-			(int) $change_id,
-			$change['summary']
-		);
+		$original = self::is_redoable( $change ) ? self::get( (int) $change['undo_of'] ) : null;
+		if ( $original ) {
+			$label = sprintf(
+				/* translators: 1: change id, 2: original summary. */
+				__( 'Redid change #%1$d: %2$s', 'buildwire' ),
+				(int) $original['id'],
+				$original['summary']
+			);
+		} else {
+			$label = sprintf(
+				/* translators: 1: change id, 2: original summary. */
+				__( 'Undid change #%1$d: %2$s', 'buildwire' ),
+				(int) $change_id,
+				$change['summary']
+			);
+		}
 		$undo_id = self::record( 'buildwire/undo', $post_id, $current, $label, (int) $change_id );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table update.
 		$wpdb->update(
@@ -372,6 +478,70 @@ final class BuildWire_History {
 			$out = array_merge( $out, BuildWire_Util::links( $post_id ) );
 		}
 		return $out;
+	}
+
+	/**
+	 * Is this change an undo record that can be reversed (shown as Redo): an applied undo of an
+	 * ordinary change. An applied undo of an undo record is a redo, and reversing it is an undo.
+	 *
+	 * @param array $change Change row.
+	 * @return bool
+	 */
+	public static function is_redoable( array $change ) {
+		if ( 'buildwire/undo' !== (string) $change['ability'] || (int) $change['undo_of'] < 1 || 'applied' !== (string) $change['state'] ) {
+			return false;
+		}
+		$target = self::get( (int) $change['undo_of'] );
+		return $target && 'buildwire/undo' !== (string) $target['ability'];
+	}
+
+	/**
+	 * Follow a change's undo chain to the record that is in effect now.
+	 *
+	 * @param array $change Change row.
+	 * @return array{tip:array,depth:int} The applied record at the end of the chain, and how many
+	 *                                    undo steps lead there (odd: the change is undone now).
+	 */
+	public static function chain( array $change ) {
+		$tip   = $change;
+		$depth = 0;
+		while ( 'undone' === (string) $tip['state'] && (int) $tip['undone_by'] > 0 && $depth < 50 ) {
+			$next = self::get( (int) $tip['undone_by'] );
+			if ( ! $next ) {
+				break;
+			}
+			$tip = $next;
+			++$depth;
+		}
+		return array(
+			'tip'   => $tip,
+			'depth' => $depth,
+		);
+	}
+
+	/**
+	 * Redo an undone change. Accepts the undone change id or the id of the undo record. Runs an
+	 * undo of the record now in effect, with the same checks and history as undo, so a redo can
+	 * be undone again.
+	 *
+	 * @param int $change_id Undone change id, or the id of its undo record.
+	 * @return array|WP_Error
+	 */
+	public static function redo( $change_id ) {
+		$change = self::get( $change_id );
+		if ( ! $change ) {
+			return BuildWire_Util::error( 'undo_not_found', __( 'That change id was not found. List changes with buildwire/activity-log.', 'buildwire' ) );
+		}
+		if ( self::is_redoable( $change ) ) {
+			return self::undo( (int) $change['id'] );
+		}
+		if ( 'buildwire/undo' !== (string) $change['ability'] ) {
+			$chain = self::chain( $change );
+			if ( 1 === $chain['depth'] % 2 && 'applied' === (string) $chain['tip']['state'] ) {
+				return self::undo( (int) $chain['tip']['id'] );
+			}
+		}
+		return BuildWire_Util::error( 'redo_unavailable', __( 'There is nothing to redo for this change. Only an undone change can be redone.', 'buildwire' ) );
 	}
 
 	/**

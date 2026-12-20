@@ -232,7 +232,11 @@ final class BuildWire_Toolsets {
 				}
 			);
 		}
-		return $object->execute( $input );
+		$result = $object->execute( $input );
+		if ( is_wp_error( $result ) && 'ability_invalid_permissions' === $result->get_error_code() && BuildWire_Abilities::last_refusal( $ability ) ) {
+			return BuildWire_Abilities::last_refusal( $ability );
+		}
+		return $result;
 	}
 
 	/**
